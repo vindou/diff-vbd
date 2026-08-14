@@ -113,11 +113,18 @@ def build_surface_topology(tets: jnp.ndarray):
 
 
 def build_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray):
-    """Build per-vertex lumped masses from tet rest volumes with density 1."""
+    """Build per-vertex lumped masses from tet rest volumes with density 1.
+
+    One gather, one vmap, one scatter-add -- deliberately, rather than the obvious loop that
+    accumulates a tet at a time. Each iteration of that loop is a separate device dispatch,
+    so its cost is ~0.8ms per tetrahedron *of pure overhead* and independent of mesh size:
+    fine at a thousand tets, an hour and a half at six million. Setup is a one-off, which is
+    exactly why a quadratic-looking constant like that hides for so long.
+
+    ``repeat(..., 4)`` lines the per-tet quarter volumes up against the flattened connectivity,
+    so every (tet, corner) slot gets its own contribution and the duplicate vertex indices
+    accumulate the way ``.at[].add()`` promises.
+    """
+    quarter_volumes = jax.vmap(tet_volume)(rest_positions[tets]) / 4.0
     masses = jnp.zeros((rest_positions.shape[0],), dtype=rest_positions.dtype)
-    for tet in jax.device_get(tets):
-        tet_vertices = jnp.array(tet, dtype=jnp.int32)
-        tet_rest_positions = rest_positions[tet_vertices]
-        contribution = tet_volume(tet_rest_positions) / 4.0
-        masses = masses.at[tet_vertices].add(contribution)
-    return masses
+    return masses.at[tets.reshape(-1)].add(jnp.repeat(quarter_volumes, 4))

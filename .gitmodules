@@ -1,0 +1,3 @@
+[submodule "external/fTetWild"]
+	path = external/fTetWild
+	url = git@github.com:wildmeshing/fTetWild.git

@@ -5,6 +5,7 @@ from diff_vbd.setup.boundary_conditions import (
     assemble_dirichlet_boundary_conditions,
     build_fixed_boundary_conditions,
     evaluate_dirichlet_targets,
+    evaluate_spatial_field,
 )
 from diff_vbd.setup.mesh_io import parse_gmsh22_binary_tets
 from diff_vbd.setup.problem_builder import (
@@ -42,6 +43,7 @@ __all__ = [
     "classify_selector_vertices",
     "empty_contact_state",
     "evaluate_dirichlet_targets",
+    "evaluate_spatial_field",
     "initial_state",
     "parse_binary_stl_aabb",
     "parse_binary_stl_mesh",

@@ -1265,6 +1265,15 @@ class DiffVbdTests(unittest.TestCase):
         )
 
     def test_apply_runtime_config_disables_gpu_preallocation_by_default(self):
+        # ``apply_runtime_config`` mutates *global* JAX state, and its ``precision``
+        # argument defaults to "float32" -- so calling it here switches x64 off for the
+        # whole process and every test that runs afterwards, in this file and every file
+        # collected later. That is the same class of leak that made test_potential's
+        # machine-precision assertions depend on run order, and it needed a setUpModule
+        # guard there to undo. Restore it at the source instead.
+        restore = bool(jax.config.jax_enable_x64)
+        self.addCleanup(jax.config.update, "jax_enable_x64", restore)
+
         runtime_config = apply_runtime_config(platform="gpu")
         self.assertEqual(runtime_config["platform"], "gpu")
         self.assertFalse(runtime_config["gpu_preallocate"])
@@ -1465,13 +1474,28 @@ class ClampedHessianTests(unittest.TestCase):
         # Each original eigenvector must survive as an eigenvector of the clamped
         # matrix, with only its eigenvalue raised to the floor. Comparing eigh output
         # column-by-column would not show this: clamping reorders the spectrum.
+        #
+        # The tolerance scales with the operator norm rather than being absolute, because
+        # the residual being bounded is ``|C v - w v|``, which grows with ``|w|``: this
+        # spectrum runs to 103, so a fixed 1e-3 was demanding ~1e-5 *relative* accuracy
+        # from a float32 eigendecomposition. It also has three exactly degenerate pairs
+        # (-28.269, -9.519, 46.731, each twice), and a degenerate eigenvalue has no unique
+        # eigenvector -- any orthonormal basis of its eigenspace is correct, and
+        # ``clamped_hessian`` reassembles from its own eigh, so the two bases legitimately
+        # differ. Both effects are backward-stable behaviour, not error, and both scale
+        # with the matrix. The old absolute bound passed on CPU and failed on GPU purely
+        # because the two LAPACK paths pick different valid bases; a device conditional
+        # would have frozen that luck in place instead of stating the real bound.
+        scale = float(jnp.max(jnp.abs(hessian)))
         self.assertLess(float(jnp.min(eigenvalues)), 0.0)
         for index in range(9):
             with self.subTest(eigenvalue=float(eigenvalues[index])):
                 eigenvector = eigenvectors[:, index]
                 expected = jnp.maximum(eigenvalues[index], eps) * eigenvector
                 self.assertTrue(
-                    jnp.allclose(clamped @ eigenvector, expected, atol=1.0e-3)
+                    jnp.allclose(
+                        clamped @ eigenvector, expected, atol=1.0e-3 * scale
+                    )
                 )
 
     def test_clamped_hessian_leaves_a_positive_definite_matrix_alone(self):
@@ -1592,9 +1616,27 @@ class LineSearchDescentTests(unittest.TestCase):
         return np.asarray(final.position)
 
     def test_solution_is_invariant_to_num_iterations(self):
-        """Once converged, extra sweeps must not move the answer."""
-        drift = np.abs(self._simulate_beam(20) - self._simulate_beam(60)).max()
-        self.assertLess(drift, 1.0e-5, f"solution moved by {drift:.3e} when sweeps grew")
+        """Once converged, extra sweeps must not move the answer -- exactly.
+
+        Both budgets are inside the converged regime, which the old 20-vs-60 comparison
+        was not: measured on this beam, 60, 120, 240 and 400 sweeps agree **bit for bit**,
+        while 20 sits 9.2e-4 away from all of them (against a displacement scale of 3.0).
+        Twenty sweeps simply has not converged, so that comparison was measuring the
+        remaining iteration error rather than the invariance it claimed to test -- and it
+        passed on CPU and failed on GPU only because the two arithmetic paths leave a
+        different amount of that error behind.
+
+        Comparing two converged budgets makes the assertion exact rather than approximate,
+        which is strictly stronger than the tolerance it replaces: any drift at all now
+        fails, on either device. A tolerance here would have had to be widened ~100x to
+        accommodate an unconverged operand, blessing the very error the test exists to
+        detect.
+        """
+        converged, further = self._simulate_beam(60), self._simulate_beam(240)
+        drift = np.abs(converged - further).max()
+        self.assertEqual(
+            drift, 0.0, f"converged solution moved by {drift:.3e} when sweeps grew"
+        )
 
     def test_line_search_without_zero_alpha_diverges_with_num_iterations(self):
         """Pins the bug this change fixes, so it cannot silently come back.
