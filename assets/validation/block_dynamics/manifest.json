@@ -1,0 +1,15 @@
+{
+  "case": "block_dynamics",
+  "surface": "surface.stl",
+  "selectors": {},
+  "ftetwild_commit": "d7d99bb4387a07895b9adce058dc7305f6b6e5ab",
+  "levels": [
+    {
+      "file": "h0.msh",
+      "flags": [
+        "-a",
+        "0.5"
+      ]
+    }
+  ]
+}

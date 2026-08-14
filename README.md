@@ -45,6 +45,56 @@ Key flags: `--platform {cpu,gpu}` (default `gpu`), `--steps N` (override the con
 `--out PATH` (NPZ trajectory output), and GPU memory controls
 (`--gpu-preallocate`, `--gpu-mem-fraction`).
 
+## Visualization
+
+Trajectories stream to XDMF + HDF5 as they are computed, which ParaView opens directly:
+
+```bash
+pip install 'diff-vbd[viz]'
+diff-vbd --config examples/block_on_plane.yaml --precision float64 \
+         --paraview-out runs/block --volume-stride 10 --no-npz
+```
+
+```
+runs/block/
+  surface.xdmf      open this to scrub the trajectory
+  volume.xdmf       open this to clip into the interior or threshold J < 0
+  traj.h5           both indices point here; the only large file
+  colliders.vtp     static plane/sphere geometry, load alongside either index
+  diagnostics.csv   min_toi, active pairs, minimum Jacobian per frame
+  config.yaml       copy of the input, so the run can say what produced it
+```
+
+Or from the library, composing sinks yourself:
+
+```python
+from diff_vbd.export import open_run_directory
+
+sink = open_run_directory("runs/block", volume_stride=10)
+final_state, _ = dv.simulate(problem, state, num_steps=1000, sink=sink)
+```
+
+**Two streams, two strides.** The surface is what you scrub through and it is cheap —
+boundary vertices grow as V^(2/3), so a million-vertex mesh has roughly forty thousand of
+them, about 1 MB a frame. The volume carries the tets and per-element fields, is tens of MB
+a frame, and is rarely needed at full temporal resolution. Writing both at every frame for a
+million-vertex, thousand-step run costs ~76 GB; the surface every frame plus the volume every
+fiftieth costs ~2.6 GB and loses nothing you would routinely look at.
+
+Fields are chosen, not assumed — see `POINT_FIELDS` and `CELL_FIELDS` in
+[`export/fields.py`](src/diff_vbd/export/fields.py). The one worth knowing about is
+`jacobian`: stable Neo-Hookean is finite and smooth through inversion by construction, so an
+inverted element raises nothing and keeps simulating. Thresholding `J < 0` in ParaView is the
+only thing that will tell you it happened, and `diagnostics.csv` carries the same signal as
+`min_jacobian`/`inverted_tets` per frame.
+
+Frames are written and forgotten, so `keep_history` defaults to `False` whenever a sink is
+attached — retaining the trajectory is the cost the sink exists to avoid. Pass
+`keep_history=True` for both, which is what the CLI does unless you give it `--no-npz`.
+`sink.close()` runs in a `finally`: `_audit_step` raising mid-run is designed behaviour here,
+and the run that stopped at step 37 leaves 36 readable frames plus the diagnostics explaining
+why it stopped.
+
 ## Configuration
 
 Simulations are described by a YAML config. Minimal cantilever example
@@ -79,6 +129,48 @@ The cantilever example ships with its mesh assets (`examples/beam.msh`,
 `examples/bc_selector.stl`), so it runs as-is. For your own simulations, supply tetrahedral
 meshes and selector geometry and point the config `path` fields at them (relative paths
 resolve against the config file's directory).
+
+Dirichlet `components` are sandboxed expressions evaluated per step. Besides time `t` they
+may reference the constrained vertices' *reference* coordinates `x`, `y`, `z` and the
+cylindrical radius `r = hypot(x, y)`, so a single expression can prescribe a field that
+varies over the selector — e.g. a cylinder bore driven radially outward by 0.05:
+
+```yaml
+dirichlet:
+  - selector: bore
+    mode: position
+    components: ["0.05 * x / r", "0.05 * y / r", "0.0"]
+```
+
+`body_force` accepts the same expression language: three numbers are a uniform
+acceleration (gravity), three strings are a spatially varying acceleration field
+evaluated per vertex over the reference coordinates at assembly — e.g.
+`body_force: ["0.0", "0.0", "-9.81 * r / 10.0"]`. Time dependence is rejected: the
+field is baked into the problem once, and an expression in `t` would silently freeze
+at its initial value. This is the config face of manufactured-solution loading
+(`diff_vbd.validation.manufactured` derives the exact body force for an analytic
+displacement field; see `examples/spatial_body_force.yaml` for the YAML side).
+
+A Dirichlet entry may also constrain only some axes: `axes: [x, y, z]` booleans, default
+all `true`. `axes: [false, false, true]` with zero components is a **roller** — the
+frictionless sliding support that symmetry planes, plane-strain end faces, and uniaxial
+platens need, with the unconstrained axes left to the solver:
+
+```yaml
+dirichlet:
+  - selector: end_faces
+    mode: position
+    components: ["0.0", "0.0", "0.0"]
+    axes: [false, false, true]      # pin u_z only; radial slip is free
+```
+
+Programmatic callers can instead supply an explicit per-vertex displacement array
+(`mode: "array"` plus `dirichlet_values={...}` in `assemble_boundary_conditions`) — the
+escape hatch for fields easier to state as data, such as manufactured solutions. The load a
+prescribed motion transmits is read back with `reaction_forces(problem, state)`: the
+constraint reaction at every vertex, summing to the total load over any driven set
+(displacement-controlled indentation measures `P` this way; a roller's reaction is normal
+to its sliding plane).
 
 ### Contact
 
@@ -222,6 +314,59 @@ pytest
 The test suite is self-contained: it synthesizes small meshes in temp directories, so no
 external data files are required.
 
+## Validation
+
+`tests/test_validation.py` checks the solver against closed-form results, in three tiers that
+fail for different reasons and are fixed in different places.
+
+**Constitutive and reference verification** needs no mesh and always runs. The stable
+Neo-Hookean energy is compared against its plain textbook statement — `solver/materials.py`
+rearranges it to avoid cancellation near `F = I` and claims the result is algebraically
+identical, which is checked rather than assumed (it agrees to ~4e-15, including at `det F < 0`).
+The 4/3 and 5/6 parameter remapping is validated by asserting that the small-strain error
+against linear elasticity falls at first order in strain — the *rate*, not a magnitude, which
+is what distinguishes a correct remapping from a small constant offset.
+
+**Mesh and kinematic verification** runs against the author-supplied asset. It checks the
+mesh first — orientation, volume, clamp planarity, aspect ratios — then makes exact statements
+about the discretisation: the classical patch test (`u = A x + b` must give every element
+exactly `F = I + A`), rigid translation and rotation costing no energy, uniform scaling giving
+`J = s³`, and lumped mass equalling `density × volume`.
+
+**Analytical validation** compares a solved cantilever deflection to Timoshenko beam theory.
+This one is `xfail(strict=True)`: the solver does not currently reach static equilibrium, so
+it records the gap rather than confirming agreement. Strict means fixing convergence makes the
+test XPASS and turn the suite red, forcing the marker off.
+
+### Meshes are authored, not generated
+
+Validation geometry lives in [`assets/validation/`](assets/validation/): CAD surfaces under
+`surfaces/`, boundary-condition selector volumes under `selectors/`, and the tetrahedral
+`.msh` files the loader reads at the root. Surfaces are tetrahedralised with
+[fTetWild](external/fTetWild/), vendored as a submodule, which writes the **Gmsh 2.2 binary**
+the parser requires by default.
+
+`REQUIRED_ASSETS` in [`validation/assets.py`](src/diff_vbd/validation/assets.py) is the
+specification for each mesh — purpose, geometry, meshing, export — and is quoted verbatim into
+the error message when one is missing, so the requirements cannot drift from the code that
+consumes them. Tests that need geometry *skip* with that spec rather than substituting a
+generated mesh.
+
+The geometry is constrained because beam theory is only valid inside a three-sided envelope —
+slenderness `L/h ≥ 20`, small deflection `δ/L < 5%`, and Poisson ratio below ~0.40 (linear
+tets lock near incompressibility). Fixing one side by hand tends to break another:
+`examples/beam.msh` is 100×20×20, slenderness **5**, so it is not usable as a beam-theory
+case; thinning it to 100×5×5 at the same stiffness makes it sag **45%** of its length, which
+is geometrically nonlinear. `BeamReference.violations` checks all three and reports which one
+a case fails:
+
+```python
+from diff_vbd.validation import beam_reference
+print(beam_reference(length=100., height=5., depth=5.,
+                     mu=1.1772e7, lam=1.7658e7, density=1.04).describe())
+# L/h=20.0, delta/L=2.01%, nu=0.300, shear=0.26% -> 2.0052 +-2%
+```
+
 ## Repository layout
 
 ```
@@ -230,9 +375,11 @@ src/diff_vbd/        # the installable package
   setup/             #   mesh & selector I/O, topology, boundary conditions
   problems/          #   ready-made problem builders (e.g. cantilever)
   solver/            #   VBD kinematics, stable Neo-Hookean materials, time integration
-  export/            #   NPZ trajectory export
+  export/            #   NPZ archives, and streaming XDMF/HDF5 for ParaView
+  validation/        #   closed-form references, mesh QA, asset loading
   cli.py             #   `diff-vbd` command-line runner
   runtime_config.py  #   JAX/XLA backend configuration
 examples/            # example YAML configs
+assets/validation/   # author-supplied validation meshes (Gmsh 2.2 binary)
 tests/               # unit tests
 ```

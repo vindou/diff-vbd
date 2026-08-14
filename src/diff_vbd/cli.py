@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 from pathlib import Path
 
 from diff_vbd.runtime_config import apply_runtime_config, collect_runtime_report
@@ -97,6 +98,52 @@ def parse_args() -> argparse.Namespace:
             "Default if unset: YAML output or simulation_export.npz."
         ),
     )
+    parser.add_argument(
+        "--paraview-out",
+        type=Path,
+        default=None,
+        help=(
+            "Directory for a streaming XDMF/HDF5 export readable by ParaView. Open "
+            "surface.xdmf to scrub the trajectory or volume.xdmf to clip into the interior. "
+            "Frames are written as they are produced, so a run that fails mid-way still "
+            "leaves everything up to the failure."
+        ),
+    )
+    parser.add_argument(
+        "--surface-stride",
+        type=int,
+        default=1,
+        help="Write every Nth frame to the surface stream. Default: 1 (every frame).",
+    )
+    parser.add_argument(
+        "--volume-stride",
+        type=int,
+        default=1,
+        help=(
+            "Write every Nth frame to the volume stream. The volume carries the tets and "
+            "per-element fields and is tens of MB a frame on a large mesh, so this is the "
+            "knob that decides whether a long run is gigabytes or hundreds of them. "
+            "Default: 1 (every frame)."
+        ),
+    )
+    parser.add_argument(
+        "--no-volume",
+        action="store_true",
+        help=(
+            "Skip the volume stream entirely. The surface is what you scrub through; drop "
+            "the volume when you do not need to clip inside the mesh or look for inverted "
+            "elements."
+        ),
+    )
+    parser.add_argument(
+        "--no-npz",
+        action="store_true",
+        help=(
+            "Skip the NPZ export. The NPZ needs the whole trajectory resident in memory, "
+            "which is the one thing the streaming export exists to avoid -- pass this for "
+            "any run large enough to care."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -119,6 +166,7 @@ def main() -> int:
         load_config,
         simulate,
     )
+    from diff_vbd.config.loader import resolve_body_force
     from diff_vbd.setup import (
         SelectorClassificationOptions,
         SelectorVertexMembership,
@@ -231,6 +279,7 @@ def main() -> int:
                 selector_name=entry.selector,
                 mode=entry.mode,
                 components=entry.components,
+                constrained_axes=entry.axes,
             )
             for entry in config.dirichlet
         ),
@@ -250,7 +299,7 @@ def main() -> int:
         tets,
         boundary_conditions,
         dt=config.solver.dt,
-        external_acceleration=config.body_force,
+        external_acceleration=resolve_body_force(config.body_force, rest_positions),
         mu=config.material.mu,
         lam=config.material.lam,
         density=config.material.density,
@@ -287,10 +336,41 @@ def main() -> int:
     _log_stage_detail(4, total_stages, "Initializing simulation state")
     state = initial_state(problem)
     num_steps = args.steps if args.steps is not None else config.simulation.steps
+    sink = None
+    if args.paraview_out is not None:
+        from diff_vbd.export import open_run_directory
+
+        _log_stage_detail(
+            5, total_stages, f"Streaming ParaView export to {args.paraview_out}"
+        )
+        sink = open_run_directory(
+            args.paraview_out,
+            volume=not args.no_volume,
+            surface_stride=args.surface_stride,
+            volume_stride=args.volume_stride,
+        )
+        # The config is copied beside the run because a run directory that cannot say what
+        # produced it is worth very little a week later.
+        args.paraview_out.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(args.config, args.paraview_out / "config.yaml")
+
     _log_stage(5, total_stages, f"Running simulation for {num_steps} steps")
-    final_state, history = simulate(problem, state, num_steps=num_steps, show_progress=True)
-    _log_stage(6, total_stages, f"Exporting trajectory to {output_path}")
-    output_path = export_simulation_npz(output_path, problem, history)
+    final_state, history = simulate(
+        problem,
+        state,
+        num_steps=num_steps,
+        show_progress=True,
+        sink=sink,
+        # The NPZ needs the whole trajectory at once, so it is the thing that forces history
+        # to be retained. Without it the streaming sink can forget each frame as it lands.
+        keep_history=not args.no_npz,
+    )
+
+    if args.no_npz:
+        output_path = None
+    else:
+        _log_stage(6, total_stages, f"Exporting trajectory to {output_path}")
+        output_path = export_simulation_npz(output_path, problem, history)
 
     print(f"backend: {runtime_report['default_backend']}")
     print(f"devices: {runtime_report['devices']}")
@@ -298,7 +378,9 @@ def main() -> int:
     print(f"steps: {num_steps}")
     print(f"final_time: {float(final_state.time):.6f}")
     print(f"output: {output_path}")
-    print(f"frames: {history.time.shape[0]}")
+    if args.paraview_out is not None:
+        print(f"paraview: {args.paraview_out / 'surface.xdmf'}")
+    print(f"frames: {num_steps if history is None else history.time.shape[0]}")
     print(f"vertices: {problem.mesh.rest_positions.shape[0]}")
     return 0
 

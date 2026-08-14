@@ -37,6 +37,16 @@ from diff_vbd.solver import vbd
 from diff_vbd.solver.materials import tet_energy
 
 
+def setUpModule():
+    # conftest declares x64 for the whole suite, but ``diff_vbd.runtime_config`` flips
+    # the *global* ``jax_enable_x64`` flag, so the CLI tests in test_diff_vbd leave the
+    # process in float32. That pollution is exactly what made this module's
+    # machine-precision tests (stress-free rest, central differences, the 4x incidence
+    # identity) fail when run after test_diff_vbd; restore the declared state so the
+    # assertions mean the same thing in every order.
+    jax.config.update("jax_enable_x64", True)
+
+
 def _beam(nx=5, ny=2, nz=2, spacing=0.5):
     """A Kuhn-split tetrahedral beam with binary-exact coordinates.
 
@@ -307,11 +317,16 @@ class VariationalEnergyTests(unittest.TestCase):
                 )
             )
             self.assertTrue(np.isfinite(total))
-            self.assertTrue(
+            # Not `>= 0.0` exactly: during free fall the block is rigid, every per-tet
+            # energy is analytically zero, and the summed float64 roundoff (~1e-16) has
+            # a coin-flip sign. The strict form used to pass only because a scatter bug
+            # froze vertex 0 and deformed the falling block into genuinely positive
+            # energy; with that fixed, exact zero-energy states are reachable.
+            self.assertGreaterEqual(
                 float(
                     potential_energy(problem, next_state.position, state.position)
-                )
-                >= 0.0
+                ),
+                -1.0e-12,
             )
             state = next_state
 

@@ -171,6 +171,21 @@ def solve_local_vertex_step(
     hessian = vertex_local_hessian(
         problem, block_position, inertial_target, previous_position, vertex_index, x_i_iter
     )
+
+    # Restrict the 3x3 Newton system to this vertex's free axes. A partially
+    # constrained vertex (a roller) is solved like any other, but its step must live in
+    # the free subspace: with f the free-axis indicator, ``f f^T \circ H + diag(1 - f)``
+    # and ``f \circ g`` form exactly the reduced system H_ff dx_f = -g_f with dx_c = 0,
+    # at static shape. The constrained axes' unit diagonal survives the eigenvalue
+    # floor below (eps << 1), and the gradient there -- the constraint reaction -- is
+    # masked out rather than descended along. For a fully free vertex f = (1, 1, 1)
+    # and both lines are the float-exact identity, so nothing pre-existing moves.
+    free_axes = 1.0 - problem.boundary_conditions.dirichlet_component_mask[
+        vertex_index
+    ].astype(x_i_iter.dtype)
+    gradient = gradient * free_axes
+    hessian = free_axes[:, None] * hessian * free_axes[None, :] + jnp.diag(1.0 - free_axes)
+
     regularized_hessian = clamped_hessian(hessian, problem.solver.eps)
     delta_x = jnp.linalg.solve(regularized_hessian, -gradient)
 
@@ -270,11 +285,18 @@ def apply_color_block(
         color_vertices,
         color_mask,
     )
+    # Padded slots must not be written AT ALL, so they are redirected out of bounds and
+    # dropped. The previous where-based self-write looked harmless -- an invalid slot
+    # scattered the vertex's own current value -- but padding reuses vertex index 0, and
+    # when vertex 0 is a real member of the same colour the scatter carries duplicate
+    # indices with different values. Which duplicate wins is unspecified; in practice the
+    # stale padding write beat vertex 0's freshly solved update, silently freezing the
+    # mesh's first vertex on any mesh where it is free and its colour row is padded.
     valid_mask = color_mask.astype(bool)
-    scatter_values = jnp.where(
-        valid_mask[:, None], updated_positions, working_position[color_vertices]
+    scatter_indices = jnp.where(
+        valid_mask, color_vertices, working_position.shape[0]
     )
-    return working_position.at[color_vertices].set(scatter_values)
+    return working_position.at[scatter_indices].set(updated_positions, mode="drop")
 
 
 @jax.jit
@@ -309,8 +331,10 @@ def _apply_position_constraints(
     prescribed_position: jnp.ndarray,
 ) -> jnp.ndarray:
     projected_position = project_rigid_regions(problem, position)
-    dirichlet_mask = problem.boundary_conditions.dirichlet_mask.astype(bool)
-    return jnp.where(dirichlet_mask[:, None], prescribed_position, projected_position)
+    # Per component, not per vertex: a roller overwrites only its constrained axes and
+    # leaves the others to whatever the solve produced.
+    component_mask = problem.boundary_conditions.dirichlet_component_mask
+    return jnp.where(component_mask, prescribed_position, projected_position)
 
 
 @jax.jit
@@ -320,12 +344,19 @@ def _compute_initial_position(
     inertial_target: jnp.ndarray,
     prescribed_position: jnp.ndarray,
 ) -> jnp.ndarray:
-    dirichlet_mask = problem.boundary_conditions.dirichlet_mask.astype(bool)
-    locked_mask = jnp.logical_or(dirichlet_mask, problem.boundary_conditions.rigid_mask)
+    # "Locked" here means the solver owns none of the vertex: a roller has free axes,
+    # so its row takes the free-vertex guess and only its constrained components are
+    # then overwritten below.
+    locked_mask = jnp.logical_or(
+        problem.boundary_conditions.fully_constrained_mask,
+        problem.boundary_conditions.rigid_mask,
+    )
     free_mask = jnp.logical_not(locked_mask)[:, None].astype(state.position.dtype)
     initial_position = inertial_target + free_mask * (state.position - inertial_target)
     initial_position = jnp.where(
-        dirichlet_mask[:, None], prescribed_position, initial_position
+        problem.boundary_conditions.dirichlet_component_mask,
+        prescribed_position,
+        initial_position,
     )
     return project_rigid_regions(problem, initial_position)
 
@@ -338,8 +369,12 @@ def _raw_vbd_iteration(
     previous_position: jnp.ndarray,
     prescribed_position: jnp.ndarray,
 ) -> jnp.ndarray:
-    dirichlet_mask = problem.boundary_conditions.dirichlet_mask.astype(bool)
-    locked_mask = jnp.logical_or(dirichlet_mask, problem.boundary_conditions.rigid_mask)
+    # Only *fully* held vertices are excluded from the local solves; a roller is solved
+    # with its Newton system restricted to the free axes (see solve_local_vertex_step).
+    locked_mask = jnp.logical_or(
+        problem.boundary_conditions.fully_constrained_mask,
+        problem.boundary_conditions.rigid_mask,
+    )
     num_colors = problem.topology.color_groups.shape[0]
     color_indices = jnp.arange(num_colors, dtype=jnp.int32)
 
@@ -390,9 +425,12 @@ def _sweep_positions_impl(
         problem, state, inertial_target, prescribed_position
     )
     # The displacement clamp binds only the vertices the solver is actually free to move.
-    # A prescribed row is overwritten after the filter anyway, so clamping it would freeze
-    # the mesh to no purpose; `_audit_step` on the host covers those instead.
-    free_mask = ~problem.boundary_conditions.dirichlet_mask.astype(bool)
+    # A fully prescribed row is overwritten after the filter anyway, so clamping it would
+    # freeze the mesh to no purpose; `_audit_step` on the host covers those instead. A
+    # *partially* constrained vertex is clamped -- its free axes are solver motion like
+    # any other -- and the per-component reprojection afterwards can only move its
+    # prescribed components, which the same audit covers.
+    free_mask = ~problem.boundary_conditions.fully_constrained_mask
 
     # The *initial guess* has to be filtered too, and this is easy to miss. The guess is the
     # inertial target -- where the mesh would go with no forces at all -- and it is taken in
@@ -539,7 +577,7 @@ def update_velocity(
     """Update velocity from discrete displacement and Dirichlet prescriptions."""
     raw_velocity = (next_position - state.position) / problem.solver.dt
     return jnp.where(
-        problem.boundary_conditions.dirichlet_mask[:, None],
+        problem.boundary_conditions.dirichlet_component_mask,
         prescribed_velocity,
         raw_velocity,
     )
@@ -618,7 +656,14 @@ def redetect_contacts(
             problem.boundary_conditions.dirichlet_mask
         ).astype(bool)
         if dirichlet.any():
-            moved = np.asarray(prescribed_position)[dirichlet] - positions[dirichlet]
+            # Only the constrained components are prescribed motion; a roller's free
+            # axes move with the solve and are already accounted for by `predicted`.
+            component_mask = np.asarray(
+                problem.boundary_conditions.dirichlet_component_mask
+            ).astype(bool)
+            moved = (
+                np.asarray(prescribed_position)[dirichlet] - positions[dirichlet]
+            ) * component_mask[dirichlet]
             prescribed = float(np.max(np.linalg.norm(moved, axis=-1), initial=0.0))
 
     band, max_displacement = derive_detection_band(d_hat, predicted, prescribed)
@@ -699,21 +744,36 @@ def _audit_step(
         )
 
 
-def step(
+def _step_impl(
     problem: SimulationProblem,
     state: SimulationState,
-) -> SimulationState:
-    """Advance the mesh by one timestep with Dirichlet targets applied."""
+) -> tuple[SimulationProblem, SimulationState, jnp.ndarray]:
+    """One timestep, returning everything the step produced rather than just the state.
+
+    ``step`` throws two of these three away, which is right for a solver call and wrong for
+    an observer: the detected problem holds the *active contact set for this frame*, which
+    exists nowhere else once the step returns, and ``min_toi`` is the only signal that the
+    sweep is grinding. Both are free here and unrecoverable afterwards, so the seam is here.
+    """
     prescribed_position, prescribed_velocity = evaluate_dirichlet_targets(
         problem.boundary_conditions, float(state.time), float(problem.solver.dt)
     )
     # Detection needs the prescribed targets: a Dirichlet vertex's motion is known exactly,
     # and it has to be inside the band the pair set is built with.
-    problem = redetect_contacts(problem, state, prescribed_position)
+    detected = redetect_contacts(problem, state, prescribed_position)
     next_state, min_toi = _advance_step(
-        problem, state, prescribed_position, prescribed_velocity
+        detected, state, prescribed_position, prescribed_velocity
     )
-    _audit_step(problem, state.position, next_state.position, min_toi)
+    _audit_step(detected, state.position, next_state.position, min_toi)
+    return detected, next_state, min_toi
+
+
+def step(
+    problem: SimulationProblem,
+    state: SimulationState,
+) -> SimulationState:
+    """Advance the mesh by one timestep with Dirichlet targets applied."""
+    _detected, next_state, _min_toi = _step_impl(problem, state)
     return next_state
 
 
@@ -727,10 +787,27 @@ def simulate(
     num_steps: int,
     *,
     show_progress: bool = True,
-) -> tuple[SimulationState, SimulationState]:
-    """Run a fixed number of timesteps and return final state plus history."""
+    sink=None,
+    keep_history: bool | None = None,
+) -> tuple[SimulationState, SimulationState | None]:
+    """Run a fixed number of timesteps, returning the final state and (optionally) history.
+
+    ``sink`` is a ``diff_vbd.export.TrajectorySink``: it receives each frame as it is produced
+    and is expected to write and forget. ``keep_history`` defaults to *False* whenever a sink
+    is attached, because holding the trajectory in device memory is exactly the cost the sink
+    exists to avoid -- a million vertices over a thousand frames is ~24 GB of positions and
+    velocities whose only purpose is to be written once. Pass ``keep_history=True`` explicitly
+    to have both.
+
+    ``sink.close()`` runs in a ``finally``. That is deliberate and it is most of the value:
+    ``_audit_step`` raising mid-run is designed behaviour here, and the run that stopped at
+    step 37 is the one worth opening. Without the ``finally`` it is the one run that produces
+    an unreadable file.
+    """
     if num_steps <= 0:
         raise ValueError("num_steps must be a positive integer")
+    if keep_history is None:
+        keep_history = sink is None
 
     history = []
     current_state = state
@@ -740,8 +817,51 @@ def simulate(
         unit="step",
         disable=not show_progress,
     )
-    for _ in progress:
-        current_state = step(problem, current_state)
-        history.append(current_state)
 
-    return current_state, _stack_state_history(history)
+    if sink is None:
+        for _ in progress:
+            current_state = step(problem, current_state)
+            history.append(current_state)
+        return current_state, _stack_state_history(history)
+
+    from diff_vbd.export.sink import FrameDiagnostics
+
+    # ``open`` is inside the ``try`` so that a sink which fails part way through opening --
+    # a full disk, a directory that cannot be created -- is still closed. ``MultiSink`` opens
+    # its children in order, so a late failure leaves earlier ones holding file handles.
+    try:
+        sink.open(problem, state)
+        for step_index in progress:
+            previous_position = current_state.position
+            # The *original* problem goes in every step, exactly as the sink-free path does.
+            # ``redetect_contacts`` rebuilds the pair set from the state each time, so the
+            # detected problem is an output to observe, never an input to thread onwards --
+            # feeding it back would make the export change what the solver computes.
+            detected, current_state, min_toi = _step_impl(problem, current_state)
+            # Reduced on device, so this pulls back one scalar rather than two (V, 3) arrays
+            # every step. At a million vertices the host-side version would move ~24 MB per
+            # step purely to compute a single number.
+            max_travel = jnp.max(
+                jnp.linalg.norm(current_state.position - previous_position, axis=-1),
+                initial=0.0,
+            )
+            sink.write_frame(
+                detected,
+                current_state,
+                FrameDiagnostics(
+                    step_index=step_index,
+                    time=float(current_state.time),
+                    min_toi=float(min_toi),
+                    active_pairs=int(
+                        np.count_nonzero(np.asarray(detected.contact.state.pair_valid))
+                    ),
+                    detection_band=float(detected.contact.ccd.detection_band),
+                    max_travel=float(max_travel),
+                ),
+            )
+            if keep_history:
+                history.append(current_state)
+    finally:
+        sink.close()
+
+    return current_state, (_stack_state_history(history) if keep_history else None)

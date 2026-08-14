@@ -15,9 +15,24 @@ from diff_vbd.setup import (
     SelectorVertexMembership,
     assemble_problem,
     classify_selector_vertices,
+    evaluate_spatial_field,
     parse_binary_stl_mesh,
     parse_gmsh22_binary_tets,
 )
+
+
+def resolve_body_force(body_force, rest_positions):
+    """Return what ``assemble_problem`` expects for ``external_acceleration``.
+
+    A numeric triplet passes through untouched (the builder tiles it); an expression
+    triplet is evaluated over the reference positions to a dense ``(V, 3)`` field.
+    Evaluated here, once, at load time -- the field is baked into the problem exactly
+    like a uniform gravity is, so nothing about the step path changes shape or
+    retraces.
+    """
+    if any(isinstance(component, str) for component in body_force):
+        return jnp.asarray(evaluate_spatial_field(body_force, rest_positions))
+    return body_force
 
 
 @dataclass(frozen=True)
@@ -71,6 +86,7 @@ class DirichletConfig:
     selector: str
     mode: str
     components: tuple[str, str, str]
+    axes: tuple[bool, bool, bool] = (True, True, True)
 
 
 @dataclass(frozen=True)
@@ -97,7 +113,10 @@ class ProblemConfig:
     material: MaterialConfig
     solver: SolverConfig
     simulation: SimulationConfig
-    body_force: tuple[float, float, float]
+    #: either three numbers (a uniform acceleration, e.g. gravity) or three sandboxed
+    #: expressions of the reference coordinates (a spatially varying acceleration
+    #: field, e.g. a manufactured-solution load); resolved by ``resolve_body_force``.
+    body_force: tuple[float, float, float] | tuple[str, str, str]
     dirichlet: tuple[DirichletConfig, ...]
     rigid: tuple[str, ...]
     contact: ContactConfig
@@ -150,6 +169,15 @@ def _require_numeric_triplet(data: Any, context: str) -> tuple[float, float, flo
     return tuple(
         _require_float(value, f"{context}[{index}]") for index, value in enumerate(data)
     )
+
+
+def _require_bool_triplet(data: Any, context: str) -> tuple[bool, bool, bool]:
+    if not isinstance(data, (list, tuple)) or len(data) != 3:
+        raise ValueError(f"{context} must have exactly 3 entries")
+    for index, value in enumerate(data):
+        if not isinstance(value, bool):
+            raise ValueError(f"{context}[{index}] must be a boolean")
+    return tuple(bool(value) for value in data)
 
 
 def _resolve_path(base_dir: Path, raw_path: Any, context: str) -> Path:
@@ -359,6 +387,42 @@ def _parse_contact_config(data: Any) -> ContactConfig:
     )
 
 
+def _parse_body_force(data: Any) -> tuple[float, float, float] | tuple[str, str, str]:
+    """Parse ``body_force`` as numbers (uniform) or expressions (spatially varying).
+
+    All-or-nothing on the two forms: a mixed entry like ``[0.0, 0.0, "sin(x)"]`` is
+    coerced to expressions rather than rejected, since a number is a valid expression
+    -- but a *time*-dependent one is rejected outright. The field is evaluated once at
+    assembly and baked into the problem, so an expression in ``t`` would silently
+    freeze at its t=0 value, which is worse than refusing.
+    """
+    if data is None:
+        return (0.0, 0.0, -9.81)
+    if not isinstance(data, (list, tuple)) or len(data) != 3:
+        raise ValueError("body_force must have exactly 3 entries")
+    if not any(isinstance(value, str) for value in data):
+        return _require_numeric_triplet(data, "body_force")
+
+    components = tuple(
+        value if isinstance(value, str) else repr(_require_float(value, f"body_force[{index}]"))
+        for index, value in enumerate(data)
+    )
+    import ast
+
+    for index, source in enumerate(components):
+        try:
+            parsed = ast.parse(source, mode="eval")
+        except SyntaxError as exc:
+            raise ValueError(f"body_force[{index}] is not a valid expression: {exc}") from exc
+        for node in ast.walk(parsed):
+            if isinstance(node, ast.Name) and node.id == "t":
+                raise ValueError(
+                    f"body_force[{index}] references 't', but the body force is "
+                    f"evaluated once at assembly and cannot vary in time"
+                )
+    return components
+
+
 def _parse_simulation_config(data: Any) -> SimulationConfig:
     section = _require_mapping(data, "simulation")
     steps = _require_int(section.get("steps"), "simulation.steps")
@@ -391,6 +455,19 @@ def _parse_dirichlet_config(
                 f"Duplicate Dirichlet entry for selector {selector_name!r}"
             )
         seen_selectors.add(selector_name)
+        # Optional per-axis constraint selection: [x, y, z] booleans, default all
+        # constrained. `axes: [false, false, true]` with zero components is a z-roller.
+        axes_raw = entry.get("axes")
+        axes = (
+            (True, True, True)
+            if axes_raw is None
+            else _require_bool_triplet(axes_raw, f"dirichlet[{index}].axes")
+        )
+        if not any(axes):
+            raise ValueError(
+                f"dirichlet[{index}].axes constrains no axis at all; drop the entry "
+                f"instead of disabling every component"
+            )
         dirichlet_entries.append(
             DirichletConfig(
                 selector=selector_name,
@@ -398,6 +475,7 @@ def _parse_dirichlet_config(
                 components=_require_string_triplet(
                     entry.get("components"), f"dirichlet[{index}].components"
                 ),
+                axes=axes,
             )
         )
     return tuple(dirichlet_entries)
@@ -450,9 +528,7 @@ def load_config(path: str | Path) -> ProblemConfig:
     material = _parse_material_config(raw_config.get("material"))
     solver = _parse_solver_config(raw_config.get("solver"))
     simulation = _parse_simulation_config(raw_config.get("simulation"))
-    body_force = _require_numeric_triplet(
-        raw_config.get("body_force", (0.0, 0.0, -9.81)), "body_force"
-    )
+    body_force = _parse_body_force(raw_config.get("body_force"))
     dirichlet = _parse_dirichlet_config(raw_config.get("dirichlet"), set(selectors))
     rigid = _parse_rigid_config(raw_config.get("rigid"), set(selectors))
     contact = _parse_contact_config(raw_config.get("contact"))
@@ -512,6 +588,7 @@ def load_problem_from_yaml(
                 selector_name=entry.selector,
                 mode=entry.mode,
                 components=entry.components,
+                constrained_axes=entry.axes,
             )
             for entry in config.dirichlet
         ),
@@ -522,7 +599,7 @@ def load_problem_from_yaml(
         tets,
         boundary_conditions,
         dt=config.solver.dt,
-        external_acceleration=config.body_force,
+        external_acceleration=resolve_body_force(config.body_force, rest_positions),
         mu=config.material.mu,
         lam=config.material.lam,
         density=config.material.density,

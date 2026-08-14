@@ -27,6 +27,9 @@ dependencies = [
 [project.optional-dependencies]
 cuda = ["jax[cuda12]>=0.4.28"]
 dev = ["pytest>=8.0"]
+# XDMF/HDF5 trajectory export. scipy is only used to label disconnected bodies, and there is
+# a pure-Python fallback, but the fallback is interpreter-bound and a large mesh will feel it.
+viz = ["h5py>=3.0", "scipy>=1.10"]
 
 [project.scripts]
 diff-vbd = "diff_vbd.cli:main"
