@@ -25,9 +25,38 @@ class TopologyData:
 
 @dataclass(frozen=True)
 class DirichletSpec:
+    """How one Dirichlet group's prescribed displacement is produced.
+
+    ``mode`` selects the source:
+
+    * ``"position"`` -- ``components`` are expressions for the displacement from the
+      reference positions, evaluated per step. They may use time ``t`` and the reference
+      coordinates ``x``/``y``/``z``/``r``, so one expression can prescribe a field that
+      varies over the group (a radially driven bore, a manufactured solution).
+    * ``"velocity"`` -- ``components`` are expressions for the velocity, integrated in
+      time to a displacement.
+    * ``"array"`` -- the displacement is the explicit per-vertex array stored in
+      ``BoundaryConditions.dirichlet_values`` and ``components`` are ignored. This is the
+      programmatic escape hatch for fields that are easier to supply as data than as
+      expressions; it is not reachable from the YAML config path, which is exactly why
+      the expression route above exists alongside it.
+
+    ``constrained_axes`` selects WHICH components are prescribed; the others stay solver
+    degrees of freedom. ``(False, False, True)`` with zero components is a z-roller: the
+    frictionless sliding support that plane-strain end faces and symmetry planes need,
+    and that a whole-vector constraint cannot express. Axis-aligned only, deliberately:
+    a constraint along an arbitrary direction changes the local solve from a masked
+    system to a projected one, and nothing in the validation suite needs it.
+
+    The spec itself stays static (strings and bools only): it rides in the pytree's
+    aux_data, where an array would break hashing the moment the problem reaches a jitted
+    function.
+    """
+
     selector_name: str
     mode: str
-    components: tuple[str, str, str]
+    components: tuple[str, str, str] = ("0.0", "0.0", "0.0")
+    constrained_axes: tuple[bool, bool, bool] = (True, True, True)
 
 
 @dataclass(frozen=True)
@@ -50,6 +79,8 @@ class BoundaryConditions:
         dirichlet_specs: tuple[DirichletSpec, ...] = (),
         rigid_region_indices: jnp.ndarray | None = None,
         rigid_region_specs: tuple[RigidRegionSpec, ...] = (),
+        dirichlet_values: jnp.ndarray | None = None,
+        dirichlet_component_mask: jnp.ndarray | None = None,
     ):
         reference_positions = jnp.asarray(reference_positions)
         self.dirichlet_mask = jnp.asarray(dirichlet_mask).astype(bool)
@@ -64,6 +95,24 @@ class BoundaryConditions:
             )
         self.rigid_region_indices = jnp.asarray(rigid_region_indices, dtype=jnp.int32)
         self.rigid_region_specs = tuple(rigid_region_specs)
+        # Per-vertex prescribed displacement for "array"-mode Dirichlet groups. Always a
+        # dense (V, 3) array (zeros where unused) rather than None or a ragged per-group
+        # list: it is a pytree *child*, so its shape must be stable however many groups
+        # use it, and a dense leaf is what keeps jit retraces off the table.
+        if dirichlet_values is None:
+            dirichlet_values = jnp.zeros_like(reference_positions)
+        self.dirichlet_values = jnp.asarray(
+            dirichlet_values, dtype=reference_positions.dtype
+        )
+        # Which components of each vertex are prescribed. ``dirichlet_mask`` stays the
+        # "any component" mask (group bookkeeping, target evaluation); this is the mask
+        # the solver actually constrains with. Defaulted to the broadcast of the vertex
+        # mask so every pre-existing whole-vector constraint keeps its exact behaviour.
+        if dirichlet_component_mask is None:
+            dirichlet_component_mask = jnp.broadcast_to(
+                self.dirichlet_mask[:, None], reference_positions.shape
+            )
+        self.dirichlet_component_mask = jnp.asarray(dirichlet_component_mask).astype(bool)
 
     def tree_flatten(self):
         children = [
@@ -71,6 +120,8 @@ class BoundaryConditions:
             self.dirichlet_group_indices,
             self.reference_positions,
             self.rigid_region_indices,
+            self.dirichlet_values,
+            self.dirichlet_component_mask,
         ]
         for spec in self.rigid_region_specs:
             children.extend(
@@ -89,11 +140,16 @@ class BoundaryConditions:
     @classmethod
     def tree_unflatten(cls, aux_data, children):
         dirichlet_specs, rigid_selector_names = aux_data
-        dirichlet_mask, dirichlet_group_indices, reference_positions, rigid_region_indices = (
-            children[:4]
-        )
+        (
+            dirichlet_mask,
+            dirichlet_group_indices,
+            reference_positions,
+            rigid_region_indices,
+            dirichlet_values,
+            dirichlet_component_mask,
+        ) = children[:6]
         rigid_region_specs = []
-        child_index = 4
+        child_index = 6
         for selector_name in rigid_selector_names:
             rigid_region_specs.append(
                 RigidRegionSpec(
@@ -111,11 +167,22 @@ class BoundaryConditions:
             dirichlet_specs=dirichlet_specs,
             rigid_region_indices=rigid_region_indices,
             rigid_region_specs=tuple(rigid_region_specs),
+            dirichlet_values=dirichlet_values,
+            dirichlet_component_mask=dirichlet_component_mask,
         )
 
     @property
     def constrained_mask(self) -> jnp.ndarray:
         return self.dirichlet_mask
+
+    @property
+    def fully_constrained_mask(self) -> jnp.ndarray:
+        """Vertices with every component prescribed: the ones the solver never solves.
+
+        A partially constrained vertex (a roller) is *not* in this mask -- it takes part
+        in the local solves with its Newton system restricted to the free axes.
+        """
+        return jnp.all(self.dirichlet_component_mask, axis=1)
 
     @property
     def group_indices(self) -> jnp.ndarray:

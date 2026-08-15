@@ -1,0 +1,38 @@
+{
+  "case": "bar_axial",
+  "surface": "surface.stl",
+  "selectors": {
+    "top": "selector_top.stl",
+    "bottom": "selector_bottom.stl"
+  },
+  "ftetwild_commit": "d7d99bb4387a07895b9adce058dc7305f6b6e5ab",
+  "levels": [
+    {
+      "file": "h0.msh",
+      "flags": [
+        "-a",
+        "3.0",
+        "-e",
+        "1e-4"
+      ]
+    },
+    {
+      "file": "h1.msh",
+      "flags": [
+        "-a",
+        "2.0",
+        "-e",
+        "1e-4"
+      ]
+    },
+    {
+      "file": "h2.msh",
+      "flags": [
+        "-a",
+        "1.25",
+        "-e",
+        "1e-4"
+      ]
+    }
+  ]
+}

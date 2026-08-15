@@ -118,6 +118,23 @@ def _validate_boundary_conditions(
             "boundary_conditions.reference_positions must have shape "
             f"({num_vertices}, 3), got {boundary_conditions.reference_positions.shape}"
         )
+    if boundary_conditions.dirichlet_values.shape != (num_vertices, 3):
+        raise ValueError(
+            "boundary_conditions.dirichlet_values must have shape "
+            f"({num_vertices}, 3), got {boundary_conditions.dirichlet_values.shape}"
+        )
+    if boundary_conditions.dirichlet_component_mask.shape != (num_vertices, 3):
+        raise ValueError(
+            "boundary_conditions.dirichlet_component_mask must have shape "
+            f"({num_vertices}, 3), got {boundary_conditions.dirichlet_component_mask.shape}"
+        )
+    component_any = jnp.any(boundary_conditions.dirichlet_component_mask, axis=1)
+    if bool(jnp.any(component_any != boundary_conditions.dirichlet_mask)):
+        raise ValueError(
+            "boundary_conditions.dirichlet_mask must equal the any-component reduction "
+            "of dirichlet_component_mask; a vertex with no constrained component must "
+            "not be marked Dirichlet (and vice versa)"
+        )
     for rigid_region in boundary_conditions.rigid_region_specs:
         if rigid_region.vertex_indices.ndim != 1:
             raise ValueError("rigid_region.vertex_indices must be rank 1")
@@ -140,7 +157,14 @@ def _validate_boundary_conditions(
         boundary_conditions.rigid_mask,
     )
     restricted_count = int(jnp.sum(restricted_mask))
-    free_count = int(jnp.sum(~restricted_mask))
+    # A vertex with any free axis is still a degree of freedom: a mesh whose entire
+    # boundary is rollers is a perfectly solvable problem, so only *fully* held
+    # vertices count against "everything is locked".
+    fully_locked_mask = jnp.logical_or(
+        boundary_conditions.fully_constrained_mask,
+        boundary_conditions.rigid_mask,
+    )
+    free_count = int(jnp.sum(~fully_locked_mask))
     # A body held up only by a collider needs no Dirichlet vertex at all -- resting on the
     # ground is a perfectly well-posed problem -- so the requirement is waived once contact
     # can supply the support.

@@ -1,0 +1,52 @@
+# The cantilever beam under a spatially varying load instead of uniform gravity:
+# body_force entries may be sandboxed expressions of the reference coordinates
+# (x, y, z, and r = hypot(x, y)), evaluated once per vertex at assembly. Here the
+# downward acceleration ramps linearly along the beam's length, so the tip carries
+# the full load and the clamp end almost none -- visually, a beam sagging under a
+# load that grows towards the free end.
+#
+# This is the config face of manufactured-solution loading. A full MMS case needs
+# the body force -div P(F) of the nonlinear material, which has no closed form the
+# expression language could hold -- that force is derived by autodiff in
+# diff_vbd.validation.manufactured and driven from Python (see
+# tests/test_validation.py). What the config path gives you is any load field you
+# CAN write down, with the same language and sandbox the Dirichlet expressions use.
+
+mesh:
+  path: beam.msh
+
+selectors:
+  clamp:
+    path: bc_selector.stl
+
+material:
+  mu: 4.638e5
+  lam: 4.174e6
+  density: 1.04
+
+simulation:
+  steps: 100
+
+solver:
+  dt: 0.02
+  num_iterations: 3
+  eps: 1.0e-6
+  acceleration:
+    enabled: false
+    rho: 0.95
+  line_search:
+    enabled: true
+    num_alphas: 9
+
+body_force:
+  - "0.0"
+  - "0.0"
+  - "-9.81 * x / 100.0"   # beam spans x in [0, 100]: zero at the clamp, -9.81 at the tip
+
+dirichlet:
+  - selector: clamp
+    mode: position
+    components:
+      - "0.0"
+      - "0.0"
+      - "0.0"
