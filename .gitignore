@@ -224,6 +224,19 @@ __marimo__/
 *.obj
 runtime_report.json
 
+# Validation geometry is the exception: it is *authored*, not regenerable output. The CAD
+# surfaces are the source of truth for the discretisation under test, and the tetrahedral
+# meshes are committed alongside them so the validation baseline is fixed -- fTetWild is
+# pinned as a submodule but runs on oneTBB, so re-meshing is not guaranteed to reproduce a
+# mesh bit-for-bit, and a benchmark tolerance should not move because someone re-ran it.
+!assets/validation/**/*.stl
+!assets/validation/**/*.msh
+
 # ...but do track the bundled cantilever example assets
 !examples/beam.msh
 !examples/bc_selector.stl
+
+# Simulation run directories (XDMF/HDF5 exports)
+runs/
+
+docs/
