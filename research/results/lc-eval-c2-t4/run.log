@@ -1,0 +1,183 @@
+lc-c2: 243 coarse unknowns on 375 vertices
+W1208 07:01:10.857920  132101 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+E1208 07:01:55.483749  132095 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 07:01:55.646405  132092 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 07:01:55.909113  132102 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3                    lc-c2:v0                             K= 50  steps  20  ratio 4.618e-07    82.0s
+lc-c2: 810 coarse unknowns on 1250 vertices
+E1208 07:03:30.431196  132100 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 07:03:30.498817  132100 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 07:03:30.500705  132100 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack10                   lc-c2:v0                             K= 10  steps  20  ratio 6.361e-01   146.8s
+lc-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   lc-c2:v0                             K= 20  steps  20  ratio 1.321e-01   103.4s
+lc-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   lc-c2:v0                             K= 30  steps  20  ratio 5.043e-02   126.3s
+lc-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   lc-c2:v0                             K= 50  steps  20  ratio 8.476e-03   193.4s
+lc-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      lc-c2:v0                             K= 10  steps  20  ratio 1.227e-01    14.3s
+lc-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      lc-c2:v0                             K= 20  steps  20  ratio 2.185e-02     1.6s
+lc-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      lc-c2:v0                             K= 30  steps  20  ratio 5.381e-03     2.3s
+lc-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      lc-c2:v0                             K= 50  steps  20  ratio 3.701e-04     1.8s
+TRACE DONE
+SUITE_EXIT 0

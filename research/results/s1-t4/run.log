@@ -1,0 +1,374 @@
+pncg-lag-c1: 72 coarse unknowns on 375 vertices
+W1208 05:10:00.819894 1128191 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+E1208 05:10:56.009988 1128188 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:10:56.015053 1128192 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:10:56.178302 1128186 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3                    pncg-lag-c1                          K= 10  steps  20  ratio 3.758e-02    85.3s
+pncg-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c1                          K= 20  steps  20  ratio 1.980e-03     8.3s
+pncg-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c1                          K= 30  steps  20  ratio 1.197e-04     9.9s
+pncg-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c1                          K= 50  steps  20  ratio 4.034e-07    14.2s
+bb-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c1                            K= 10  steps  20  ratio 6.716e-02    55.8s
+bb-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c1                            K= 20  steps  20  ratio 9.097e-03     7.8s
+bb-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c1                            K= 30  steps  20  ratio 1.322e-03    10.4s
+bb-lag-c1: 72 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c1                            K= 50  steps  20  ratio 1.259e-05    14.6s
+pncg-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c2                          K= 10  steps  20  ratio 1.249e-02    68.9s
+pncg-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c2                          K= 20  steps  20  ratio 2.876e-04     8.5s
+pncg-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c2                          K= 30  steps  20  ratio 6.611e-06    10.9s
+pncg-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    pncg-lag-c2                          K= 50  steps  20  ratio 5.668e-09    15.6s
+bb-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c2                            K= 10  steps  20  ratio 3.596e-02    55.8s
+bb-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c2                            K= 20  steps  20  ratio 3.033e-03     8.9s
+bb-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c2                            K= 30  steps  20  ratio 1.766e-04    10.8s
+bb-lag-c2: 243 coarse unknowns on 375 vertices
+T4-stack3                    bb-lag-c2                            K= 50  steps  20  ratio 2.040e-07    15.5s
+pncg-lag-c1: 240 coarse unknowns on 1250 vertices
+E1208 05:17:40.695261 1128185 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:17:40.699214 1128185 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:17:40.702999 1128185 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack10                   pncg-lag-c1                          K= 10  steps  20  ratio 2.242e-01   103.7s
+pncg-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c1                          K= 20  steps  20  ratio 4.070e-02    31.0s
+pncg-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c1                          K= 30  steps  20  ratio 1.027e-02    35.5s
+pncg-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c1                          K= 50  steps  20  ratio 8.015e-04    44.0s
+bb-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c1                            K= 10  steps  20  ratio 4.076e-01    77.7s
+bb-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c1                            K= 20  steps  20  ratio 1.596e-01    40.1s
+bb-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c1                            K= 30  steps  20  ratio 5.237e-02    55.5s
+bb-lag-c1: 240 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c1                            K= 50  steps  20  ratio 7.441e-03    79.5s
+pncg-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c2                          K= 10  steps  20  ratio 1.437e-01    94.8s
+pncg-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c2                          K= 20  steps  20  ratio 1.826e-02    48.8s
+pncg-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c2                          K= 30  steps  20  ratio 3.082e-03    52.3s
+pncg-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   pncg-lag-c2                          K= 50  steps  20  ratio 2.845e-04    61.5s
+bb-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c2                            K= 10  steps  20  ratio 4.279e-01    97.6s
+bb-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c2                            K= 20  steps  20  ratio 1.384e-01    64.1s
+bb-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c2                            K= 30  steps  20  ratio 3.511e-02    78.4s
+bb-lag-c2: 810 coarse unknowns on 1250 vertices
+T4-stack10                   bb-lag-c2                            K= 50  steps  20  ratio 4.633e-03   110.9s
+pncg-lag-c1: 480 coarse unknowns on 1280 vertices
+E1208 05:35:32.035942 1128186 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:35:32.058112 1128188 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:35:32.104224 1128183 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-pile20                    pncg-lag-c1                          K= 10  steps  20  ratio 1.089e-01   118.5s
+pncg-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c1                          K= 20  steps  20  ratio 2.987e-02    57.3s
+pncg-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c1                          K= 30  steps  20  ratio 9.394e-03    61.5s
+pncg-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c1                          K= 50  steps  20  ratio 1.063e-03    79.7s
+bb-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c1                            K= 10  steps  20  ratio 1.697e-01    88.2s
+bb-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c1                            K= 20  steps  20  ratio 6.101e-02    56.9s
+bb-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c1                            K= 30  steps  20  ratio 1.833e-02    61.1s
+bb-lag-c1: 480 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c1                            K= 50  steps  20  ratio 3.325e-03    68.5s
+pncg-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c2                          K= 10  steps  20  ratio 7.698e-02   181.6s
+pncg-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c2                          K= 20  steps  20  ratio 1.863e-02   126.6s
+pncg-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c2                          K= 30  steps  20  ratio 4.488e-03   135.4s
+pncg-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    pncg-lag-c2                          K= 50  steps  20  ratio 5.945e-04   148.4s
+bb-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c2                            K= 10  steps  20  ratio 1.443e-01   174.7s
+bb-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c2                            K= 20  steps  20  ratio 4.389e-02   126.5s
+bb-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c2                            K= 30  steps  20  ratio 1.368e-02   141.8s
+bb-lag-c2: 1620 coarse unknowns on 1280 vertices
+T4-pile20                    bb-lag-c2                            K= 50  steps  20  ratio 1.622e-03   155.9s
+pncg-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c1                          K= 10  steps  20  ratio 1.746e-01    15.4s
+pncg-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c1                          K= 20  steps  20  ratio 6.114e-02     2.1s
+pncg-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c1                          K= 30  steps  20  ratio 1.983e-02     3.3s
+pncg-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c1                          K= 50  steps  20  ratio 2.041e-03     3.8s
+bb-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c1                            K= 10  steps  20  ratio 1.808e-01     8.5s
+bb-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c1                            K= 20  steps  20  ratio 8.101e-02     2.0s
+bb-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c1                            K= 30  steps  20  ratio 5.235e-02     2.7s
+bb-lag-c1: 24 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c1                            K= 50  steps  20  ratio 1.268e-02     3.8s
+pncg-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c2                          K= 10  steps  20  ratio 1.147e-01    16.6s
+pncg-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c2                          K= 20  steps  20  ratio 2.209e-02     2.5s
+pncg-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c2                          K= 30  steps  20  ratio 4.239e-03     2.8s
+pncg-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      pncg-lag-c2                          K= 50  steps  20  ratio 1.638e-04     4.3s
+bb-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c2                            K= 10  steps  20  ratio 1.562e-01     9.9s
+bb-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c2                            K= 20  steps  20  ratio 5.695e-02     2.6s
+bb-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c2                            K= 30  steps  20  ratio 1.202e-02     2.6s
+bb-lag-c2: 81 coarse unknowns on 512 vertices
+T4-bowl                      bb-lag-c2                            K= 50  steps  20  ratio 7.434e-04     3.9s
+TRACE DONE
+SUITE_EXIT 0

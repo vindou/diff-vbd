@@ -1,0 +1,22 @@
+{
+  "arguments": {
+    "command": "meanflow",
+    "tiers": [
+      "T1"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "at": [
+      2,
+      8,
+      14
+    ],
+    "out": "/home/chang940/nedo-runs/suite/o5-meanflow"
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T07:57:20-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T06:00:07-0500",
+  "mem_fraction": "0.80"
+}

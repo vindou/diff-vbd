@@ -1,0 +1,38 @@
+oracle-coarse4: 60 coarse modes on 825 vertices
+T2-cantilever-k4             oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 3.222e-05    15.9s
+oracle-coarse8: 108 coarse modes on 825 vertices
+T2-cantilever-k4             oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 3.003e-05     8.0s
+oracle-coarse16: 459 coarse modes on 825 vertices
+T2-cantilever-k4             oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 3.030e-05     9.0s
+oracle-coarse4: 60 coarse modes on 825 vertices
+T2-twist-k4                  oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 2.863e-06     7.3s
+oracle-coarse8: 108 coarse modes on 825 vertices
+T2-twist-k4                  oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 2.356e-06     5.5s
+oracle-coarse16: 459 coarse modes on 825 vertices
+T2-twist-k4                  oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 2.715e-06     7.1s
+oracle-coarse4: 60 coarse modes on 5265 vertices
+T2-cantilever-k8             oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 2.050e+14    38.6s
+oracle-coarse8: 108 coarse modes on 5265 vertices
+T2-cantilever-k8             oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 7.565e+14    43.7s
+oracle-coarse16: 459 coarse modes on 5265 vertices
+T2-cantilever-k8             oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 1.022e+15   123.9s
+oracle-coarse4: 60 coarse modes on 5265 vertices
+T2-twist-k8                  oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 2.047e-06    15.7s
+oracle-coarse8: 108 coarse modes on 5265 vertices
+T2-twist-k8                  oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 2.046e-06    11.5s
+oracle-coarse16: 459 coarse modes on 5265 vertices
+T2-twist-k8                  oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 1.707e-06    17.4s
+oracle-coarse4: 60 coarse modes on 37281 vertices
+T2-cantilever-k16            oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 1.348e+16   120.8s
+oracle-coarse8: 108 coarse modes on 37281 vertices
+T2-cantilever-k16            oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 2.440e+16   173.1s
+oracle-coarse16: 459 coarse modes on 37281 vertices
+T2-cantilever-k16            oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 5.121e+16   639.6s
+oracle-coarse4: 60 coarse modes on 37281 vertices
+T2-twist-k16                 oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 4.059e-02   108.6s
+oracle-coarse8: 108 coarse modes on 37281 vertices
+T2-twist-k16                 oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 7.531e+15   171.3s
+oracle-coarse16: 459 coarse modes on 37281 vertices
+T2-twist-k16                 oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 5.048e+06   477.3s
+TRACE DONE
+SUITE_EXIT 0

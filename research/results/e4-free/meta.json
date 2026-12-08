@@ -1,0 +1,46 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [],
+    "scenes": [
+      "T2-cantilever-k4",
+      "T2-twist-k4",
+      "T2-drop-n10",
+      "T3-cantilever-poisson0.49",
+      "T3-drop-poisson0.49",
+      "T4-stack3",
+      "T4-bowl"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "safe-halve1@nedo:shipped=assets/nedo/nedo.eqx",
+      "safe-jacobi1@nedo:shipped=assets/nedo/nedo.eqx"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      0.03333333,
+      0.01666667
+    ],
+    "stop_ratio": null,
+    "budgets": [
+      3,
+      5,
+      10
+    ],
+    "protocol": "free",
+    "reference": null,
+    "steps": 100,
+    "level": 0,
+    "out": "/home/chang940/nedo-runs/suite/e4-free"
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T08:29:18-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T06:00:07-0500",
+  "mem_fraction": "0.80"
+}

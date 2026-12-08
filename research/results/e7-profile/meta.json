@@ -1,0 +1,24 @@
+{
+  "arguments": {
+    "command": "profile",
+    "tiers": [],
+    "scenes": [
+      "T2-drop-n20",
+      "T2-cantilever-k16",
+      "T2-drop-n40"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "checkpoint": "assets/nedo/nedo.eqx",
+    "widths": [
+      32,
+      48
+    ],
+    "repeats": 20,
+    "out": "/home/chang940/nedo-runs/suite/e7-profile"
+  },
+  "host": "linbox03",
+  "started": "2026-12-07T06:55:11-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T06:00:10-0500",
+  "mem_fraction": "0.80"
+}

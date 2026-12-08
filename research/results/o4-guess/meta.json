@@ -1,0 +1,45 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [
+      "T1"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "nedo:shipped=assets/nedo/nedo.eqx"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive",
+      "previous",
+      "velocity",
+      "acceleration",
+      "inertial",
+      "oracle:0.3",
+      "oracle:0.1",
+      "oracle:0.01"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": null,
+    "budgets": [
+      5,
+      10,
+      20
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": null,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/o4-guess"
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T07:12:11-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T06:00:07-0500",
+  "mem_fraction": "0.80"
+}

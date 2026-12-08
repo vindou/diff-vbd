@@ -1,0 +1,1303 @@
+{
+  "invalid": [
+    "T1-drop_on_sphere-1: starts inside a collider (signed distance -0.0111)"
+  ],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08219229387412343,
+      "low": 0.04073119237853004,
+      "high": 0.16921368913422136,
+      "worst": 0.8944717802454953,
+      "energy_gap": 0.007063756366643371,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.199078496545553
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.007216615610280162,
+      "low": 0.0017341649009831365,
+      "high": 0.03121134667989362,
+      "worst": 0.5013961032650184,
+      "energy_gap": 5.713169285542887e-05,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 10.834547996637411
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00024310453947862484,
+      "low": 2.4554624482812008e-05,
+      "high": 0.0029784662433804295,
+      "worst": 0.14568089724583938,
+      "energy_gap": 7.433953129874607e-08,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.04255349957384
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1491299971445324,
+      "low": 0.04280203199348014,
+      "high": 0.6184498518360683,
+      "worst": 34.120645167195406,
+      "energy_gap": 0.012572994960364995,
+      "ge_per_step": 294.77403530583547,
+      "failures": 0,
+      "ms_per_step": 27.410141003201716
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.006827400685634918,
+      "low": 0.0016161156741642338,
+      "high": 0.030602037159103247,
+      "worst": 0.4161740635437371,
+      "energy_gap": 3.773740868371595e-05,
+      "ge_per_step": 593.1203360522379,
+      "failures": 0,
+      "ms_per_step": 47.92060899490025
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0001106527674106356,
+      "low": 8.357827841825924e-06,
+      "high": 0.0015021715407720702,
+      "worst": 0.06459575689068016,
+      "energy_gap": 7.66011751008152e-09,
+      "ge_per_step": 1192.7922164867741,
+      "failures": 0,
+      "ms_per_step": 91.27720200194744
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08673887476077126,
+      "low": 0.040039151901911804,
+      "high": 0.183518128252865,
+      "worst": 0.8777206569276654,
+      "energy_gap": 0.007466467606562908,
+      "ge_per_step": 89.16057730561494,
+      "failures": 0,
+      "ms_per_step": 16.763428000558633
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.007097576165108826,
+      "low": 0.001697735175106213,
+      "high": 0.029891633334007076,
+      "worst": 0.6016367022437491,
+      "energy_gap": 5.674596077816949e-05,
+      "ge_per_step": 179.95904070680447,
+      "failures": 0,
+      "ms_per_step": 27.88065750064561
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00012618503644611995,
+      "low": 7.080342482008661e-06,
+      "high": 0.002385503288299114,
+      "worst": 0.3060053791479752,
+      "energy_gap": 1.5719462216454427e-08,
+      "ge_per_step": 364.5137267795861,
+      "failures": 0,
+      "ms_per_step": 49.441689501691144
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.008656687436261891,
+      "low": 0.0004225467147443675,
+      "high": 0.09385561141466377,
+      "worst": 0.6437716041397639,
+      "energy_gap": 6.835657712466293e-05,
+      "ge_per_step": 308.3856432727555,
+      "failures": 0,
+      "ms_per_step": 29.871662001824006
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.00044101757661259256,
+      "low": 3.4885916024913005e-06,
+      "high": 0.0206174984960304,
+      "worst": 0.5155120948142713,
+      "energy_gap": 7.395463495417327e-07,
+      "ge_per_step": 623.5236811935438,
+      "failures": 0,
+      "ms_per_step": 55.35077600507066
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 7.768842482365635e-05,
+      "low": 6.465080440513248e-07,
+      "high": 0.005618649294946323,
+      "worst": 0.48612325837585585,
+      "energy_gap": 1.859221250543028e-08,
+      "ge_per_step": 1276.9238394151228,
+      "failures": 0,
+      "ms_per_step": 112.60901900095632
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.008932524700926958,
+      "low": 0.0004463846396759908,
+      "high": 0.0850132610026337,
+      "worst": 0.7086252577475808,
+      "energy_gap": 7.962272817208134e-05,
+      "ge_per_step": 290.3006263032516,
+      "failures": 0,
+      "ms_per_step": 28.763091999280732
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0005577770668122597,
+      "low": 5.454859398487343e-06,
+      "high": 0.026422160181661398,
+      "worst": 0.5606551050011567,
+      "energy_gap": 1.0468474260195808e-06,
+      "ge_per_step": 588.1761769142115,
+      "failures": 0,
+      "ms_per_step": 52.14358949160669
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 7.926224022475804e-05,
+      "low": 6.751917089838959e-07,
+      "high": 0.006856525084663382,
+      "worst": 0.5117558851890982,
+      "energy_gap": 2.529205348992237e-08,
+      "ge_per_step": 1201.9822823809247,
+      "failures": 0,
+      "ms_per_step": 100.96737250569277
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.020444812557278886,
+      "low": 0.0013234586823173142,
+      "high": 0.1610033299029213,
+      "worst": 1.0214438431124002,
+      "energy_gap": 0.0004387137664294164,
+      "ge_per_step": 52.6488690814002,
+      "failures": 0,
+      "ms_per_step": 10.507148501346819
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0006228406359941963,
+      "low": 2.809287476261421e-06,
+      "high": 0.03843014779552258,
+      "worst": 0.5841404650056727,
+      "energy_gap": 3.645087500521646e-06,
+      "ge_per_step": 105.2977381628004,
+      "failures": 0,
+      "ms_per_step": 14.030965001438744
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 1.0511016265281327e-05,
+      "low": 1.7721630759607963e-08,
+      "high": 0.0021560073124488096,
+      "worst": 0.30958382281763697,
+      "energy_gap": 1.9107238527323197e-08,
+      "ge_per_step": 210.59547632560077,
+      "failures": 0,
+      "ms_per_step": 20.029411993164103
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.13980790494171313,
+      "low": 0.048418635404902925,
+      "high": 0.33015699330177506,
+      "worst": 0.9454252157409051,
+      "energy_gap": 0.027310825900595425,
+      "ge_per_step": 71.41377274313116,
+      "failures": 0,
+      "ms_per_step": 9.719887995743193
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.04463324603895436,
+      "low": 0.004244303492630472,
+      "high": 0.3549400194211995,
+      "worst": 10.967677143907151,
+      "energy_gap": 0.0026740214652166403,
+      "ge_per_step": 142.82754548626232,
+      "failures": 0,
+      "ms_per_step": 13.791902507364284
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.011537703089241333,
+      "low": 0.00013418801179281747,
+      "high": 0.542907403023986,
+      "worst": 259.65368778999976,
+      "energy_gap": 0.00016202828452080705,
+      "ge_per_step": 285.65509097252465,
+      "failures": 0,
+      "ms_per_step": 22.75993650255259
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.16832036878173984,
+      "low": 0.06257964163336578,
+      "high": 0.40877096934993434,
+      "worst": 1.4445148689092884,
+      "energy_gap": 0.016033474997021655,
+      "ge_per_step": 71.41377274313116,
+      "failures": 0,
+      "ms_per_step": 9.789950505364686
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.03261915432196746,
+      "low": 0.0047147973212570546,
+      "high": 0.17486711740237235,
+      "worst": 1.3151110041954308,
+      "energy_gap": 0.000709127121084102,
+      "ge_per_step": 142.82754548626232,
+      "failures": 0,
+      "ms_per_step": 14.12249850545777
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0029671708787947183,
+      "low": 0.00012790569813466611,
+      "high": 0.04408992221025886,
+      "worst": 0.8751678227887556,
+      "energy_gap": 7.86863882282825e-06,
+      "ge_per_step": 285.65509097252465,
+      "failures": 0,
+      "ms_per_step": 22.771193005610257
+    }
+  ],
+  "tiers": {},
+  "per_scene": {
+    "T1-cantilever-0|5": {
+      "nedo:shipped": 0.8944717802454953,
+      "oracle-affine@nedo:shipped": 34.120645167195406,
+      "oracle-ls@nedo:shipped": 0.8777206569276654,
+      "oracle-qn+@nedo:shipped": 0.6341095116627331,
+      "oracle-qn@nedo:shipped": 0.6099881051102592,
+      "pncg": 1.0214438431124002,
+      "swap-jlen@nedo:shipped": 0.5644457559975327,
+      "swap-nlen@nedo:shipped": 1.4445148689092884
+    },
+    "T1-cantilever-1|5": {
+      "nedo:shipped": 0.15459357492780615,
+      "oracle-affine@nedo:shipped": 1.23357894487428,
+      "oracle-ls@nedo:shipped": 0.1616876043349383,
+      "oracle-qn+@nedo:shipped": 0.10974589604920469,
+      "oracle-qn@nedo:shipped": 0.11190254274576104,
+      "pncg": 0.14708879973300587,
+      "swap-jlen@nedo:shipped": 0.3111679924379003,
+      "swap-nlen@nedo:shipped": 0.4145673731211961
+    },
+    "T1-drop_on_plane-0|5": {
+      "nedo:shipped": 0.16885127391772925,
+      "oracle-affine@nedo:shipped": 0.22131617534472642,
+      "oracle-ls@nedo:shipped": 0.1953927883577862,
+      "oracle-qn+@nedo:shipped": 0.08475304946013729,
+      "oracle-qn@nedo:shipped": 0.09401810686585581,
+      "pncg": 0.2050666389266694,
+      "swap-jlen@nedo:shipped": 0.44090961182870964,
+      "swap-nlen@nedo:shipped": 0.4307832883007294
+    },
+    "T1-drop_on_plane-1|5": {
+      "nedo:shipped": 0.011637968521643833,
+      "oracle-affine@nedo:shipped": 0.009808887167294956,
+      "oracle-ls@nedo:shipped": 0.012453129743146439,
+      "oracle-qn+@nedo:shipped": 4.746641872162573e-08,
+      "oracle-qn@nedo:shipped": 4.873731155058091e-08,
+      "pncg": 2.213520597145981e-07,
+      "swap-jlen@nedo:shipped": 0.0072684269552046364,
+      "swap-nlen@nedo:shipped": 0.0069370854328170105
+    },
+    "T1-drop_on_sphere-0|5": {
+      "nedo:shipped": 0.011835076971005077,
+      "oracle-affine@nedo:shipped": 0.012404645966823119,
+      "oracle-ls@nedo:shipped": 0.010385843892419443,
+      "oracle-qn+@nedo:shipped": 4.9584593855029515e-05,
+      "oracle-qn@nedo:shipped": 4.933451395778033e-05,
+      "pncg": 0.00015334288450145344,
+      "swap-jlen@nedo:shipped": 0.0047490263495189615,
+      "swap-nlen@nedo:shipped": 0.009184352498361628
+    },
+    "T1-pulled_bar-0|5": {
+      "nedo:shipped": 0.21123402954050977,
+      "oracle-affine@nedo:shipped": 0.27268504451572045,
+      "oracle-ls@nedo:shipped": 0.22402661661747833,
+      "oracle-qn+@nedo:shipped": 0.6437716041397639,
+      "oracle-qn@nedo:shipped": 0.7086252577475808,
+      "pncg": 0.3079790748585556,
+      "swap-jlen@nedo:shipped": 0.35919801634296317,
+      "swap-nlen@nedo:shipped": 0.8654556386083622
+    },
+    "T1-pulled_bar-1|5": {
+      "nedo:shipped": 0.038420107188390513,
+      "oracle-affine@nedo:shipped": 0.03483939957814335,
+      "oracle-ls@nedo:shipped": 0.039161717621109024,
+      "oracle-qn+@nedo:shipped": 0.016159180345131346,
+      "oracle-qn@nedo:shipped": 0.016707291681514507,
+      "pncg": 0.02697538219164589,
+      "swap-jlen@nedo:shipped": 0.11934405808664567,
+      "swap-nlen@nedo:shipped": 0.08471945620891158
+    },
+    "T1-stacked_bodies-0|5": {
+      "nedo:shipped": 0.046916005707517534,
+      "oracle-affine@nedo:shipped": 0.027852371353732638,
+      "oracle-ls@nedo:shipped": 0.03433433914824497,
+      "oracle-qn+@nedo:shipped": 0.004155558995156666,
+      "oracle-qn@nedo:shipped": 0.0045349144062596216,
+      "pncg": 0.025020132907436696,
+      "swap-jlen@nedo:shipped": 0.08140392452769278,
+      "swap-nlen@nedo:shipped": 0.0849382968466523
+    },
+    "T1-stacked_bodies-1|5": {
+      "nedo:shipped": 0.05395937045183753,
+      "oracle-affine@nedo:shipped": 0.10018608578350156,
+      "oracle-ls@nedo:shipped": 0.054899626010270916,
+      "oracle-qn+@nedo:shipped": 0.011709990908988704,
+      "oracle-qn@nedo:shipped": 0.012639996418697471,
+      "pncg": 0.04818022267685877,
+      "swap-jlen@nedo:shipped": 0.138411714832715,
+      "swap-nlen@nedo:shipped": 0.1949139902417457
+    },
+    "T1-twisted_bar-0|5": {
+      "nedo:shipped": 0.12075222821219686,
+      "oracle-affine@nedo:shipped": 0.1457748031425409,
+      "oracle-ls@nedo:shipped": 0.18870451313995942,
+      "oracle-qn+@nedo:shipped": 0.03159151864828397,
+      "oracle-qn@nedo:shipped": 0.031161513711803236,
+      "pncg": 0.13062429064544012,
+      "swap-jlen@nedo:shipped": 0.3267812989521904,
+      "swap-nlen@nedo:shipped": 0.3657711761787065
+    },
+    "T1-twisted_bar-1|5": {
+      "nedo:shipped": 0.14495256633148332,
+      "oracle-affine@nedo:shipped": 0.18523780332217438,
+      "oracle-ls@nedo:shipped": 0.1868306073570005,
+      "oracle-qn+@nedo:shipped": 0.0921553030259129,
+      "oracle-qn@nedo:shipped": 0.08852663650003122,
+      "pncg": 0.1906808064291008,
+      "swap-jlen@nedo:shipped": 0.9454252157409051,
+      "swap-nlen@nedo:shipped": 0.4210346446016294
+    },
+    "T1-cantilever-0|10": {
+      "nedo:shipped": 0.5013961032650184,
+      "oracle-affine@nedo:shipped": 0.4161740635437371,
+      "oracle-ls@nedo:shipped": 0.6016367022437491,
+      "oracle-qn+@nedo:shipped": 0.3029376665366111,
+      "oracle-qn@nedo:shipped": 0.34172039606541904,
+      "pncg": 0.5841404650056727,
+      "swap-jlen@nedo:shipped": 0.4624157323451173,
+      "swap-nlen@nedo:shipped": 1.3151110041954308
+    },
+    "T1-cantilever-1|10": {
+      "nedo:shipped": 0.09379389844416018,
+      "oracle-affine@nedo:shipped": 0.19591115348491922,
+      "oracle-ls@nedo:shipped": 0.0910556070518717,
+      "oracle-qn+@nedo:shipped": 0.09001576577477585,
+      "oracle-qn@nedo:shipped": 0.08908984104895849,
+      "pncg": 0.10436967094186021,
+      "swap-jlen@nedo:shipped": 0.2813637899224897,
+      "swap-nlen@nedo:shipped": 0.194632398671336
+    },
+    "T1-drop_on_plane-0|10": {
+      "nedo:shipped": 0.026181344790052,
+      "oracle-affine@nedo:shipped": 0.023242356839766096,
+      "oracle-ls@nedo:shipped": 0.027421946212855118,
+      "oracle-qn+@nedo:shipped": 0.008734730494580694,
+      "oracle-qn@nedo:shipped": 0.012058183812964866,
+      "pncg": 0.05591366644863646,
+      "swap-jlen@nedo:shipped": 0.8520330922363627,
+      "swap-nlen@nedo:shipped": 0.23910397495251878
+    },
+    "T1-drop_on_plane-1|10": {
+      "nedo:shipped": 0.00016768610351334853,
+      "oracle-affine@nedo:shipped": 0.0003100879830705084,
+      "oracle-ls@nedo:shipped": 0.00030131448914389835,
+      "oracle-qn+@nedo:shipped": 1.9209160600166445e-11,
+      "oracle-qn@nedo:shipped": 2.948338914830415e-11,
+      "pncg": 1.4077479085693081e-13,
+      "swap-jlen@nedo:shipped": 6.067381529532882e-05,
+      "swap-nlen@nedo:shipped": 8.90978003389319e-05
+    },
+    "T1-drop_on_sphere-0|10": {
+      "nedo:shipped": 0.00016511635488535213,
+      "oracle-affine@nedo:shipped": 0.0002555638064455329,
+      "oracle-ls@nedo:shipped": 0.0002141136168294002,
+      "oracle-qn+@nedo:shipped": 5.986564887240123e-09,
+      "oracle-qn@nedo:shipped": 7.026612529902532e-09,
+      "pncg": 3.073998174991714e-08,
+      "swap-jlen@nedo:shipped": 2.6035529233041946e-05,
+      "swap-nlen@nedo:shipped": 7.993205532565006e-05
+    },
+    "T1-pulled_bar-0|10": {
+      "nedo:shipped": 0.059170137737855094,
+      "oracle-affine@nedo:shipped": 0.01753467823497544,
+      "oracle-ls@nedo:shipped": 0.05980563606189239,
+      "oracle-qn+@nedo:shipped": 0.5155120948142713,
+      "oracle-qn@nedo:shipped": 0.5606551050011567,
+      "pncg": 0.13568604550311394,
+      "swap-jlen@nedo:shipped": 0.21880669765913136,
+      "swap-nlen@nedo:shipped": 0.5242058065768467
+    },
+    "T1-pulled_bar-1|10": {
+      "nedo:shipped": 0.00090038243184441,
+      "oracle-affine@nedo:shipped": 0.0009382944080636852,
+      "oracle-ls@nedo:shipped": 0.0007587939856521025,
+      "oracle-qn+@nedo:shipped": 0.0036148192852039495,
+      "oracle-qn@nedo:shipped": 0.0052277451026450155,
+      "pncg": 0.0009124023394262774,
+      "swap-jlen@nedo:shipped": 0.027532679549597414,
+      "swap-nlen@nedo:shipped": 0.009862333835451109
+    },
+    "T1-stacked_bodies-0|10": {
+      "nedo:shipped": 0.002015163041678123,
+      "oracle-affine@nedo:shipped": 0.0012323692537127048,
+      "oracle-ls@nedo:shipped": 0.001332225743998474,
+      "oracle-qn+@nedo:shipped": 6.458891528037794e-05,
+      "oracle-qn@nedo:shipped": 8.116581739106876e-05,
+      "pncg": 0.0010544020033454054,
+      "swap-jlen@nedo:shipped": 0.023284566764380094,
+      "swap-nlen@nedo:shipped": 0.015412523594292092
+    },
+    "T1-stacked_bodies-1|10": {
+      "nedo:shipped": 0.0024054638459803106,
+      "oracle-affine@nedo:shipped": 0.0025170606642003555,
+      "oracle-ls@nedo:shipped": 0.0015975407367570724,
+      "oracle-qn+@nedo:shipped": 0.00017191767005401886,
+      "oracle-qn@nedo:shipped": 0.00021243313555941812,
+      "pncg": 0.0025854655706694183,
+      "swap-jlen@nedo:shipped": 0.03403295962145376,
+      "swap-nlen@nedo:shipped": 0.043289496122582184
+    },
+    "T1-twisted_bar-0|10": {
+      "nedo:shipped": 0.005652116572248517,
+      "oracle-affine@nedo:shipped": 0.005263895542985483,
+      "oracle-ls@nedo:shipped": 0.004991098724137901,
+      "oracle-qn+@nedo:shipped": 0.004033602883456938,
+      "oracle-qn@nedo:shipped": 0.0058038125178237815,
+      "pncg": 0.011757248248955689,
+      "swap-jlen@nedo:shipped": 0.15273078635008963,
+      "swap-nlen@nedo:shipped": 0.12776574646608901
+    },
+    "T1-twisted_bar-1|10": {
+      "nedo:shipped": 0.055562902394881424,
+      "oracle-affine@nedo:shipped": 0.03724191077751647,
+      "oracle-ls@nedo:shipped": 0.0492850461255127,
+      "oracle-qn+@nedo:shipped": 0.053692093737183116,
+      "oracle-qn@nedo:shipped": 0.07288594924438702,
+      "pncg": 0.09348372640363917,
+      "swap-jlen@nedo:shipped": 10.967677143907151,
+      "swap-nlen@nedo:shipped": 0.23157683709479485
+    },
+    "T1-cantilever-0|20": {
+      "nedo:shipped": 0.14568089724583938,
+      "oracle-affine@nedo:shipped": 0.06459575689068016,
+      "oracle-ls@nedo:shipped": 0.3060053791479752,
+      "oracle-qn+@nedo:shipped": 0.1139023528265231,
+      "oracle-qn@nedo:shipped": 0.13298416173121014,
+      "pncg": 0.30958382281763697,
+      "swap-jlen@nedo:shipped": 0.3387590766413119,
+      "swap-nlen@nedo:shipped": 0.8751678227887556
+    },
+    "T1-cantilever-1|20": {
+      "nedo:shipped": 0.07258520190265745,
+      "oracle-affine@nedo:shipped": 0.06060914536136728,
+      "oracle-ls@nedo:shipped": 0.07291733431745245,
+      "oracle-qn+@nedo:shipped": 0.06517900368462891,
+      "oracle-qn@nedo:shipped": 0.06524924389500393,
+      "pncg": 0.07065012668189699,
+      "swap-jlen@nedo:shipped": 0.5786712433138922,
+      "swap-nlen@nedo:shipped": 0.13563233391283072
+    },
+    "T1-drop_on_plane-0|20": {
+      "nedo:shipped": 0.0011960870060761547,
+      "oracle-affine@nedo:shipped": 0.0014490377595128786,
+      "oracle-ls@nedo:shipped": 0.0010881767252843317,
+      "oracle-qn+@nedo:shipped": 0.00011983764969035324,
+      "oracle-qn@nedo:shipped": 0.00022220889065653916,
+      "pncg": 0.00302954681878576,
+      "swap-jlen@nedo:shipped": 25.001314065779955,
+      "swap-nlen@nedo:shipped": 0.07743042046142887
+    },
+    "T1-drop_on_plane-1|20": {
+      "nedo:shipped": 1.9344163972298497e-06,
+      "oracle-affine@nedo:shipped": 4.306149963949396e-07,
+      "oracle-ls@nedo:shipped": 1.4194739708524053e-07,
+      "oracle-qn+@nedo:shipped": 7.58014790459641e-12,
+      "oracle-qn@nedo:shipped": 2.4057136011408044e-12,
+      "pncg": 7.174595508726439e-14,
+      "swap-jlen@nedo:shipped": 5.718156917141929e-08,
+      "swap-nlen@nedo:shipped": 2.42042204363245e-07
+    },
+    "T1-drop_on_sphere-0|20": {
+      "nedo:shipped": 1.3172480538216643e-06,
+      "oracle-affine@nedo:shipped": 1.7377955405170687e-07,
+      "oracle-ls@nedo:shipped": 8.768316656530152e-08,
+      "oracle-qn+@nedo:shipped": 1.255823955727789e-09,
+      "oracle-qn@nedo:shipped": 9.266025291966146e-10,
+      "pncg": 3.945172720409879e-14,
+      "swap-jlen@nedo:shipped": 2.3473027164287724e-08,
+      "swap-nlen@nedo:shipped": 5.111226852106843e-07
+    },
+    "T1-pulled_bar-0|20": {
+      "nedo:shipped": 0.0033113045792339427,
+      "oracle-affine@nedo:shipped": 0.0008638331901139435,
+      "oracle-ls@nedo:shipped": 0.0048590398379332435,
+      "oracle-qn+@nedo:shipped": 0.48612325837585585,
+      "oracle-qn@nedo:shipped": 0.5117558851890982,
+      "pncg": 0.022227358425482017,
+      "swap-jlen@nedo:shipped": 0.11967336631810468,
+      "swap-nlen@nedo:shipped": 0.26206518832826775
+    },
+    "T1-pulled_bar-1|20": {
+      "nedo:shipped": 7.3325066554858985e-06,
+      "oracle-affine@nedo:shipped": 3.0204322442990285e-06,
+      "oracle-ls@nedo:shipped": 1.6246961495390244e-06,
+      "oracle-qn+@nedo:shipped": 0.003937126088031408,
+      "oracle-qn@nedo:shipped": 0.005269271799504127,
+      "pncg": 1.014135206293225e-06,
+      "swap-jlen@nedo:shipped": 0.0023290617707854384,
+      "swap-nlen@nedo:shipped": 0.00014952666513398546
+    },
+    "T1-stacked_bodies-0|20": {
+      "nedo:shipped": 1.450620451231744e-05,
+      "oracle-affine@nedo:shipped": 6.7968421225227125e-06,
+      "oracle-ls@nedo:shipped": 4.775090333694134e-06,
+      "oracle-qn+@nedo:shipped": 1.4085270769042258e-07,
+      "oracle-qn@nedo:shipped": 1.3740526812036889e-07,
+      "pncg": 1.8866068767141007e-06,
+      "swap-jlen@nedo:shipped": 0.004196556994171092,
+      "swap-nlen@nedo:shipped": 0.0005986647217112099
+    },
+    "T1-stacked_bodies-1|20": {
+      "nedo:shipped": 1.4308839945832823e-05,
+      "oracle-affine@nedo:shipped": 8.525732639788713e-06,
+      "oracle-ls@nedo:shipped": 7.634578356414222e-06,
+      "oracle-qn+@nedo:shipped": 5.186469059801076e-06,
+      "oracle-qn@nedo:shipped": 4.727418104289647e-06,
+      "pncg": 5.1615850547043655e-06,
+      "swap-jlen@nedo:shipped": 0.0036993011276589384,
+      "swap-nlen@nedo:shipped": 0.0018185527828408236
+    },
+    "T1-twisted_bar-0|20": {
+      "nedo:shipped": 5.679415718595053e-05,
+      "oracle-affine@nedo:shipped": 4.699645212062215e-05,
+      "oracle-ls@nedo:shipped": 6.343529145070693e-05,
+      "oracle-qn+@nedo:shipped": 0.0013197435396269167,
+      "oracle-qn@nedo:shipped": 0.002233448090413865,
+      "pncg": 0.00014065453448709473,
+      "swap-jlen@nedo:shipped": 0.0652553731488334,
+      "swap-nlen@nedo:shipped": 0.020215853759005153
+    },
+    "T1-twisted_bar-1|20": {
+      "nedo:shipped": 0.019001123346123472,
+      "oracle-affine@nedo:shipped": 0.010094212625385417,
+      "oracle-ls@nedo:shipped": 0.023407945500326478,
+      "oracle-qn+@nedo:shipped": 0.03981319922565085,
+      "oracle-qn@nedo:shipped": 0.046135881600510936,
+      "pncg": 0.029878412791250537,
+      "swap-jlen@nedo:shipped": 259.65368778999976,
+      "swap-nlen@nedo:shipped": 0.1600501333048422
+    }
+  },
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.759090909090909,
+      "iterations": 11.0,
+      "ge": 63.96620129316459
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.5045454545454545,
+      "iterations": 17.0,
+      "ge": 98.85685654398164
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.08181818181818182,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.7909090909090909,
+      "iterations": 11.0,
+      "ge": 685.0546257667402
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.5409090909090909,
+      "iterations": 16.0,
+      "ge": 888.2536008547152
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.17727272727272728,
+      "iterations": 19.0,
+      "ge": 985.5132880140781
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.7272727272727273,
+      "iterations": 10.0,
+      "ge": 189.82059802289479
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.5,
+      "iterations": 15.0,
+      "ge": 255.2456262194181
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.2,
+      "iterations": 18.0,
+      "ge": 310.713457309465
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.5727272727272728,
+      "iterations": 5.0,
+      "ge": 409.7808131084706
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.41818181818181815,
+      "iterations": 9.5,
+      "ge": 740.9569784101941
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.2818181818181818,
+      "iterations": 8.0,
+      "ge": 433.67767424843504
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.5772727272727273,
+      "iterations": 6.0,
+      "ge": 398.43820898878755
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.39090909090909093,
+      "iterations": 8.5,
+      "ge": 647.6941886918005
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.2909090909090909,
+      "iterations": 8.0,
+      "ge": 408.1865908214755
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.6545454545454545,
+      "iterations": 7.0,
+      "ge": 73.70841671396028
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.4681818181818182,
+      "iterations": 14.0,
+      "ge": 147.41683342792055
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.2590909090909091,
+      "iterations": 8.0,
+      "ge": 84.23819053024032
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.4090909090909091,
+      "iterations": 11.0,
+      "ge": 157.11030003488852
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.18181818181818182,
+      "iterations": 13.0,
+      "ge": 185.67580913214098
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.16818181818181818,
+      "iterations": 17.0,
+      "ge": 242.8068273266459
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.4863636363636364,
+      "iterations": 11.0,
+      "ge": 157.11030003488852
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.22272727272727272,
+      "iterations": 15.0,
+      "ge": 214.24131822939344
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.17272727272727273,
+      "iterations": 19.0,
+      "ge": 271.37233642389833
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 78,
+      "length": 73,
+      "direction": 5
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 53,
+      "length": 51,
+      "direction": 2
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 170,
+      "length": 153,
+      "direction": 17
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 2,
+      "length": 2
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 8,
+      "length": 2,
+      "direction": 6
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 1,
+      "length": 1
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 13,
+      "length": 5,
+      "direction": 8
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 30,
+      "length": 30
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 186,
+      "length": 186
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 54,
+      "length": 53,
+      "direction": 1
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 294,
+      "length": 279,
+      "direction": 15
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 1001,
+      "direction": 118,
+      "length": 883
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 83,
+      "length": 83
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 174,
+      "length": 174
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 559,
+      "length": 559
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 69,
+      "length": 69
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 301,
+      "length": 277,
+      "direction": 24
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 10,
+      "length": 4,
+      "direction": 6
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 14,
+      "length": 6,
+      "direction": 8
+    },
+    {
+      "method": "pncg",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 216,
+      "length": 216
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 1349,
+      "length": 1215,
+      "direction": 134
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 816,
+      "length": 816
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 48,
+      "length": 48
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 284,
+      "length": 260,
+      "direction": 24
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 3,
+      "length": 3
+    },
+    {
+      "method": "oracle-affine@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 14,
+      "length": 14
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200
+    },
+    {
+      "method": "oracle-ls@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 5,
+      "length": 3,
+      "direction": 2
+    },
+    {
+      "method": "oracle-qn+@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 5,
+      "direction": 4,
+      "length": 1
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 2,
+      "length": 2
+    },
+    {
+      "method": "oracle-qn@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 12,
+      "length": 4,
+      "direction": 8
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 60,
+      "length": 60
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 156,
+      "length": 156
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 423,
+      "length": 327,
+      "direction": 96
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 397,
+      "length": 382,
+      "direction": 15
+    },
+    {
+      "method": "swap-jlen@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 529,
+      "direction": 23,
+      "length": 506
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 257,
+      "length": 257
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 195,
+      "length": 195
+    },
+    {
+      "method": "swap-nlen@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 364,
+      "length": 364
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+T1-cantilever-0|nedo:shipped|5|forced
+T1-cantilever-0|nedo:shipped|10|forced
+T1-cantilever-0|vbd|5|forced
+T1-cantilever-0|vbd|10|forced
+T1-drop_on_plane-0|nedo:shipped|5|forced
+T1-drop_on_plane-0|nedo:shipped|10|forced
+T1-drop_on_plane-0|vbd|5|forced
+T1-drop_on_plane-0|vbd|10|forced

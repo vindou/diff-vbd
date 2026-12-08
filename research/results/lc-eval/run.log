@@ -1,0 +1,263 @@
+T1-cantilever-0              bb-lag                               K=  5  steps  20  ratio 4.363e-01     4.1s
+T1-cantilever-0              bb-lag                               K= 10  steps  20  ratio 3.809e-01     0.4s
+T1-cantilever-0              bb-lag                               K= 20  steps  20  ratio 2.291e-01     0.6s
+T1-cantilever-0              bb-lag                               K= 30  steps  20  ratio 1.976e-01     0.6s
+T1-cantilever-0              lc:v0                                K=  5  steps  20  ratio 4.316e-01     2.0s
+T1-cantilever-0              lc:v0                                K= 10  steps  20  ratio 3.061e-01     0.4s
+T1-cantilever-0              lc:v0                                K= 20  steps  20  ratio 4.533e-01     0.6s
+T1-cantilever-0              lc:v0                                K= 30  steps  20  ratio 2.718e-01     0.7s
+T1-cantilever-1              bb-lag                               K=  5  steps  20  ratio 2.128e-01     3.4s
+T1-cantilever-1              bb-lag                               K= 10  steps  20  ratio 8.709e-02     0.3s
+T1-cantilever-1              bb-lag                               K= 20  steps  20  ratio 4.773e-02     0.5s
+T1-cantilever-1              bb-lag                               K= 30  steps  20  ratio 2.793e-02     0.5s
+T1-cantilever-1              lc:v0                                K=  5  steps  20  ratio 1.371e-01     1.9s
+T1-cantilever-1              lc:v0                                K= 10  steps  20  ratio 7.907e-02     0.5s
+T1-cantilever-1              lc:v0                                K= 20  steps  20  ratio 5.089e-02     0.5s
+T1-cantilever-1              lc:v0                                K= 30  steps  20  ratio 4.955e-02     0.8s
+T1-pulled_bar-0              bb-lag                               K=  5  steps  20  ratio 3.010e-01     3.2s
+T1-pulled_bar-0              bb-lag                               K= 10  steps  20  ratio 1.315e-01     0.3s
+T1-pulled_bar-0              bb-lag                               K= 20  steps  20  ratio 5.766e-02     0.6s
+T1-pulled_bar-0              bb-lag                               K= 30  steps  20  ratio 2.534e-02     0.5s
+T1-pulled_bar-0              lc:v0                                K=  5  steps  20  ratio 2.391e-01     1.8s
+T1-pulled_bar-0              lc:v0                                K= 10  steps  20  ratio 9.823e-02     0.5s
+T1-pulled_bar-0              lc:v0                                K= 20  steps  20  ratio 6.570e-02     0.5s
+T1-pulled_bar-0              lc:v0                                K= 30  steps  20  ratio 4.892e-02     0.7s
+T1-pulled_bar-1              bb-lag                               K=  5  steps  20  ratio 5.138e-02     3.4s
+T1-pulled_bar-1              bb-lag                               K= 10  steps  20  ratio 4.218e-03     0.3s
+T1-pulled_bar-1              bb-lag                               K= 20  steps  20  ratio 1.326e-05     0.5s
+T1-pulled_bar-1              bb-lag                               K= 30  steps  20  ratio 1.139e-07     0.6s
+T1-pulled_bar-1              lc:v0                                K=  5  steps  20  ratio 3.478e-02     1.9s
+T1-pulled_bar-1              lc:v0                                K= 10  steps  20  ratio 1.896e-03     0.4s
+T1-pulled_bar-1              lc:v0                                K= 20  steps  20  ratio 1.643e-05     0.6s
+T1-pulled_bar-1              lc:v0                                K= 30  steps  20  ratio 7.485e-07     0.7s
+T1-twisted_bar-0             bb-lag                               K=  5  steps  20  ratio 2.346e-01     3.4s
+T1-twisted_bar-0             bb-lag                               K= 10  steps  20  ratio 6.893e-02     0.4s
+T1-twisted_bar-0             bb-lag                               K= 20  steps  20  ratio 1.172e-03     0.4s
+T1-twisted_bar-0             bb-lag                               K= 30  steps  20  ratio 4.347e-05     0.6s
+T1-twisted_bar-0             lc:v0                                K=  5  steps  20  ratio 1.255e-01     1.8s
+T1-twisted_bar-0             lc:v0                                K= 10  steps  20  ratio 3.872e-02     0.4s
+T1-twisted_bar-0             lc:v0                                K= 20  steps  20  ratio 1.187e-03     0.6s
+T1-twisted_bar-0             lc:v0                                K= 30  steps  20  ratio 5.337e-05     0.8s
+T1-twisted_bar-1             bb-lag                               K=  5  steps  20  ratio 1.473e-01     3.2s
+T1-twisted_bar-1             bb-lag                               K= 10  steps  20  ratio 7.099e-02     0.3s
+T1-twisted_bar-1             bb-lag                               K= 20  steps  20  ratio 3.955e-02     0.5s
+T1-twisted_bar-1             bb-lag                               K= 30  steps  20  ratio 1.408e-02     0.6s
+T1-twisted_bar-1             lc:v0                                K=  5  steps  20  ratio 1.381e-01     1.9s
+T1-twisted_bar-1             lc:v0                                K= 10  steps  20  ratio 6.687e-02     0.4s
+T1-twisted_bar-1             lc:v0                                K= 20  steps  20  ratio 2.021e-02     0.6s
+T1-twisted_bar-1             lc:v0                                K= 30  steps  20  ratio 1.803e-02     0.7s
+T1-drop_on_plane-0           bb-lag                               K=  5  steps  20  ratio 2.258e-01     6.1s
+T1-drop_on_plane-0           bb-lag                               K= 10  steps  20  ratio 9.628e-02     0.4s
+T1-drop_on_plane-0           bb-lag                               K= 20  steps  20  ratio 2.321e-02     0.7s
+T1-drop_on_plane-0           bb-lag                               K= 30  steps  20  ratio 3.720e-03     0.7s
+T1-drop_on_plane-0           lc:v0                                K=  5  steps  20  ratio 2.063e-01     3.1s
+T1-drop_on_plane-0           lc:v0                                K= 10  steps  20  ratio 6.092e-02     0.6s
+T1-drop_on_plane-0           lc:v0                                K= 20  steps  20  ratio 5.401e-03     0.8s
+T1-drop_on_plane-0           lc:v0                                K= 30  steps  20  ratio 9.777e-04     1.0s
+T1-drop_on_plane-1           bb-lag                               K=  5  steps  20  ratio 8.491e-07     4.9s
+T1-drop_on_plane-1           bb-lag                               K= 10  steps  20  ratio 2.106e-12     0.5s
+T1-drop_on_plane-1           bb-lag                               K= 20  steps  20  ratio 9.127e-13     0.5s
+T1-drop_on_plane-1           bb-lag                               K= 30  steps  20  ratio 6.157e-13     0.8s
+T1-drop_on_plane-1           lc:v0                                K=  5  steps  20  ratio 7.437e-06     2.8s
+T1-drop_on_plane-1           lc:v0                                K= 10  steps  20  ratio 1.084e-10     0.5s
+T1-drop_on_plane-1           lc:v0                                K= 20  steps  20  ratio 1.109e-12     0.7s
+T1-drop_on_plane-1           lc:v0                                K= 30  steps  20  ratio 9.500e-13     0.9s
+T1-drop_on_sphere-0          bb-lag                               K=  5  steps  20  ratio 6.662e-04     6.1s
+T1-drop_on_sphere-0          bb-lag                               K= 10  steps  20  ratio 5.912e-07     0.4s
+T1-drop_on_sphere-0          bb-lag                               K= 20  steps  20  ratio 1.270e-13     0.6s
+T1-drop_on_sphere-0          bb-lag                               K= 30  steps  20  ratio 3.923e-14     0.8s
+T1-drop_on_sphere-0          lc:v0                                K=  5  steps  20  ratio 4.362e-04     3.1s
+T1-drop_on_sphere-0          lc:v0                                K= 10  steps  20  ratio 7.872e-07     0.5s
+T1-drop_on_sphere-0          lc:v0                                K= 20  steps  20  ratio 1.901e-12     0.8s
+T1-drop_on_sphere-0          lc:v0                                K= 30  steps  20  ratio 5.399e-14     0.9s
+T1-drop_on_sphere-1: skipped, starts inside a collider (signed distance -0.0111)
+E1208 05:56:19.290649   41099 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:56:19.321995   41101 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:56:19.322663   41101 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-0          bb-lag                               K=  5  steps  20  ratio 5.160e-02    26.7s
+T1-stacked_bodies-0          bb-lag                               K= 10  steps  20  ratio 9.980e-03     2.1s
+T1-stacked_bodies-0          bb-lag                               K= 20  steps  20  ratio 2.774e-05     3.3s
+T1-stacked_bodies-0          bb-lag                               K= 30  steps  20  ratio 3.502e-07     4.4s
+T1-stacked_bodies-0          lc:v0                                K=  5  steps  20  ratio 2.824e-02    16.7s
+T1-stacked_bodies-0          lc:v0                                K= 10  steps  20  ratio 3.897e-03     2.4s
+T1-stacked_bodies-0          lc:v0                                K= 20  steps  20  ratio 7.352e-05     3.7s
+T1-stacked_bodies-0          lc:v0                                K= 30  steps  20  ratio 6.898e-06     4.8s
+E1208 05:57:23.342615   41101 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:57:23.342840   41102 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 05:57:23.342919   41100 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-1          bb-lag                               K=  5  steps  20  ratio 9.433e-02    26.6s
+T1-stacked_bodies-1          bb-lag                               K= 10  steps  20  ratio 1.113e-02     2.0s
+T1-stacked_bodies-1          bb-lag                               K= 20  steps  20  ratio 4.124e-05     3.1s
+T1-stacked_bodies-1          bb-lag                               K= 30  steps  20  ratio 5.179e-07     4.1s
+T1-stacked_bodies-1          lc:v0                                K=  5  steps  20  ratio 5.074e-02    17.0s
+T1-stacked_bodies-1          lc:v0                                K= 10  steps  20  ratio 4.475e-03     2.2s
+T1-stacked_bodies-1          lc:v0                                K= 20  steps  20  ratio 9.035e-05     3.5s
+T1-stacked_bodies-1          lc:v0                                K= 30  steps  20  ratio 1.781e-05     4.8s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/chang940/diff-vbd-suite/research/suite/cli.py", line 476, in <module>
+    main()
+  File "/home/chang940/diff-vbd-suite/research/suite/cli.py", line 427, in main
+    reference = reference_store.load(arguments.reference, scene)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chang940/diff-vbd-suite/research/suite/reference.py", line 118, in load
+    raise FileNotFoundError(
+FileNotFoundError: no reference for T3-cantilever-poisson0.45 in /home/chang940/nedo-runs/suite/reference; run `cli reference` for it first
+SUITE_EXIT 1

@@ -1,0 +1,650 @@
+W1207 07:16:36.010074  334682 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1207 07:16:36.090581  334682 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+T1-cantilever-0              nedo:shipped                         K=  5  steps  20  ratio 8.945e-01     5.9s
+T1-cantilever-0              nedo:shipped                         K= 10  steps  20  ratio 5.056e-01     0.3s
+T1-cantilever-0              nedo:shipped                         K= 20  steps  20  ratio 1.515e-01     0.4s
+T1-cantilever-0              nedo:shipped                         K= 30  steps  20  ratio 5.329e-02     0.4s
+T1-cantilever-0              nedo:shipped[anchor=always]          K=  5  steps  20  ratio 8.945e-01     0.2s
+T1-cantilever-0              nedo:shipped[anchor=always]          K= 10  steps  20  ratio 5.003e-01     0.2s
+T1-cantilever-0              nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.523e-01     0.3s
+T1-cantilever-0              nedo:shipped[anchor=always]          K= 30  steps  20  ratio 5.346e-02     0.4s
+T1-cantilever-0              pncg                                 K=  5  steps  20  ratio 1.021e+00     2.4s
+T1-cantilever-0              pncg                                 K= 10  steps  20  ratio 5.841e-01     0.3s
+T1-cantilever-0              pncg                                 K= 20  steps  20  ratio 3.096e-01     0.4s
+T1-cantilever-0              pncg                                 K= 30  steps  20  ratio 1.168e-01     0.5s
+T1-cantilever-0              pncg[anchor=always]                  K=  5  steps  20  ratio 1.021e+00     0.2s
+T1-cantilever-0              pncg[anchor=always]                  K= 10  steps  20  ratio 5.841e-01     0.3s
+T1-cantilever-0              pncg[anchor=always]                  K= 20  steps  20  ratio 3.096e-01     0.4s
+T1-cantilever-0              pncg[anchor=always]                  K= 30  steps  20  ratio 1.168e-01     0.5s
+T1-cantilever-1              nedo:shipped                         K=  5  steps  20  ratio 1.546e-01     5.3s
+T1-cantilever-1              nedo:shipped                         K= 10  steps  20  ratio 9.392e-02     0.2s
+T1-cantilever-1              nedo:shipped                         K= 20  steps  20  ratio 7.172e-02     0.3s
+T1-cantilever-1              nedo:shipped                         K= 30  steps  20  ratio 6.201e-02     0.4s
+T1-cantilever-1              nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.546e-01     0.2s
+T1-cantilever-1              nedo:shipped[anchor=always]          K= 10  steps  20  ratio 9.450e-02     0.2s
+T1-cantilever-1              nedo:shipped[anchor=always]          K= 20  steps  20  ratio 7.180e-02     0.3s
+T1-cantilever-1              nedo:shipped[anchor=always]          K= 30  steps  20  ratio 6.191e-02     0.4s
+T1-cantilever-1              pncg                                 K=  5  steps  20  ratio 1.471e-01     1.9s
+T1-cantilever-1              pncg                                 K= 10  steps  20  ratio 1.044e-01     0.3s
+T1-cantilever-1              pncg                                 K= 20  steps  20  ratio 7.065e-02     0.4s
+T1-cantilever-1              pncg                                 K= 30  steps  20  ratio 5.920e-02     0.5s
+T1-cantilever-1              pncg[anchor=always]                  K=  5  steps  20  ratio 1.471e-01     0.2s
+T1-cantilever-1              pncg[anchor=always]                  K= 10  steps  20  ratio 1.044e-01     0.3s
+T1-cantilever-1              pncg[anchor=always]                  K= 20  steps  20  ratio 7.065e-02     0.4s
+T1-cantilever-1              pncg[anchor=always]                  K= 30  steps  20  ratio 5.920e-02     0.5s
+T1-pulled_bar-0              nedo:shipped                         K=  5  steps  20  ratio 2.112e-01     5.5s
+T1-pulled_bar-0              nedo:shipped                         K= 10  steps  20  ratio 5.917e-02     0.2s
+T1-pulled_bar-0              nedo:shipped                         K= 20  steps  20  ratio 3.307e-03     0.3s
+T1-pulled_bar-0              nedo:shipped                         K= 30  steps  20  ratio 2.207e-04     0.4s
+T1-pulled_bar-0              nedo:shipped[anchor=always]          K=  5  steps  20  ratio 2.112e-01     0.2s
+T1-pulled_bar-0              nedo:shipped[anchor=always]          K= 10  steps  20  ratio 5.917e-02     0.2s
+T1-pulled_bar-0              nedo:shipped[anchor=always]          K= 20  steps  20  ratio 3.137e-03     0.3s
+T1-pulled_bar-0              nedo:shipped[anchor=always]          K= 30  steps  20  ratio 2.362e-04     0.4s
+T1-pulled_bar-0              pncg                                 K=  5  steps  20  ratio 3.080e-01     1.9s
+T1-pulled_bar-0              pncg                                 K= 10  steps  20  ratio 1.357e-01     0.3s
+T1-pulled_bar-0              pncg                                 K= 20  steps  20  ratio 2.223e-02     0.3s
+T1-pulled_bar-0              pncg                                 K= 30  steps  20  ratio 3.214e-03     0.4s
+T1-pulled_bar-0              pncg[anchor=always]                  K=  5  steps  20  ratio 3.080e-01     0.2s
+T1-pulled_bar-0              pncg[anchor=always]                  K= 10  steps  20  ratio 1.357e-01     0.3s
+T1-pulled_bar-0              pncg[anchor=always]                  K= 20  steps  20  ratio 2.223e-02     0.3s
+T1-pulled_bar-0              pncg[anchor=always]                  K= 30  steps  20  ratio 3.214e-03     0.4s
+T1-pulled_bar-1              nedo:shipped                         K=  5  steps  20  ratio 3.842e-02     5.3s
+T1-pulled_bar-1              nedo:shipped                         K= 10  steps  20  ratio 9.004e-04     0.2s
+T1-pulled_bar-1              nedo:shipped                         K= 20  steps  20  ratio 7.324e-06     0.3s
+T1-pulled_bar-1              nedo:shipped                         K= 30  steps  20  ratio 4.194e-08     0.4s
+T1-pulled_bar-1              nedo:shipped[anchor=always]          K=  5  steps  20  ratio 3.842e-02     0.2s
+T1-pulled_bar-1              nedo:shipped[anchor=always]          K= 10  steps  20  ratio 9.004e-04     0.2s
+T1-pulled_bar-1              nedo:shipped[anchor=always]          K= 20  steps  20  ratio 7.526e-06     0.3s
+T1-pulled_bar-1              nedo:shipped[anchor=always]          K= 30  steps  20  ratio 3.730e-08     0.4s
+T1-pulled_bar-1              pncg                                 K=  5  steps  20  ratio 2.698e-02     1.9s
+T1-pulled_bar-1              pncg                                 K= 10  steps  20  ratio 9.124e-04     0.2s
+T1-pulled_bar-1              pncg                                 K= 20  steps  20  ratio 1.014e-06     0.3s
+T1-pulled_bar-1              pncg                                 K= 30  steps  20  ratio 7.778e-10     0.4s
+T1-pulled_bar-1              pncg[anchor=always]                  K=  5  steps  20  ratio 2.698e-02     0.2s
+T1-pulled_bar-1              pncg[anchor=always]                  K= 10  steps  20  ratio 9.124e-04     0.3s
+T1-pulled_bar-1              pncg[anchor=always]                  K= 20  steps  20  ratio 1.014e-06     0.4s
+T1-pulled_bar-1              pncg[anchor=always]                  K= 30  steps  20  ratio 7.778e-10     0.4s
+T1-twisted_bar-0             nedo:shipped                         K=  5  steps  20  ratio 1.208e-01     5.8s
+T1-twisted_bar-0             nedo:shipped                         K= 10  steps  20  ratio 5.653e-03     0.3s
+T1-twisted_bar-0             nedo:shipped                         K= 20  steps  20  ratio 5.874e-05     0.4s
+T1-twisted_bar-0             nedo:shipped                         K= 30  steps  20  ratio 7.916e-07     0.5s
+T1-twisted_bar-0             nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.208e-01     0.2s
+T1-twisted_bar-0             nedo:shipped[anchor=always]          K= 10  steps  20  ratio 5.644e-03     0.3s
+T1-twisted_bar-0             nedo:shipped[anchor=always]          K= 20  steps  20  ratio 5.949e-05     0.4s
+T1-twisted_bar-0             nedo:shipped[anchor=always]          K= 30  steps  20  ratio 7.963e-07     0.5s
+T1-twisted_bar-0             pncg                                 K=  5  steps  20  ratio 1.306e-01     2.3s
+T1-twisted_bar-0             pncg                                 K= 10  steps  20  ratio 1.176e-02     0.3s
+T1-twisted_bar-0             pncg                                 K= 20  steps  20  ratio 1.407e-04     0.5s
+T1-twisted_bar-0             pncg                                 K= 30  steps  20  ratio 1.691e-06     0.6s
+T1-twisted_bar-0             pncg[anchor=always]                  K=  5  steps  20  ratio 1.306e-01     0.3s
+T1-twisted_bar-0             pncg[anchor=always]                  K= 10  steps  20  ratio 1.176e-02     0.3s
+T1-twisted_bar-0             pncg[anchor=always]                  K= 20  steps  20  ratio 1.407e-04     0.5s
+T1-twisted_bar-0             pncg[anchor=always]                  K= 30  steps  20  ratio 1.691e-06     0.6s
+T1-twisted_bar-1             nedo:shipped                         K=  5  steps  20  ratio 1.450e-01     5.8s
+T1-twisted_bar-1             nedo:shipped                         K= 10  steps  20  ratio 5.556e-02     0.3s
+T1-twisted_bar-1             nedo:shipped                         K= 20  steps  20  ratio 1.831e-02     0.3s
+T1-twisted_bar-1             nedo:shipped                         K= 30  steps  20  ratio 8.298e-03     0.4s
+T1-twisted_bar-1             nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.450e-01     0.2s
+T1-twisted_bar-1             nedo:shipped[anchor=always]          K= 10  steps  20  ratio 5.556e-02     0.2s
+T1-twisted_bar-1             nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.865e-02     0.3s
+T1-twisted_bar-1             nedo:shipped[anchor=always]          K= 30  steps  20  ratio 8.696e-03     0.4s
+T1-twisted_bar-1             pncg                                 K=  5  steps  20  ratio 1.907e-01     2.0s
+T1-twisted_bar-1             pncg                                 K= 10  steps  20  ratio 9.348e-02     0.3s
+T1-twisted_bar-1             pncg                                 K= 20  steps  20  ratio 2.988e-02     0.4s
+T1-twisted_bar-1             pncg                                 K= 30  steps  20  ratio 1.635e-02     0.5s
+T1-twisted_bar-1             pncg[anchor=always]                  K=  5  steps  20  ratio 1.907e-01     0.2s
+T1-twisted_bar-1             pncg[anchor=always]                  K= 10  steps  20  ratio 9.348e-02     0.3s
+T1-twisted_bar-1             pncg[anchor=always]                  K= 20  steps  20  ratio 2.988e-02     0.4s
+T1-twisted_bar-1             pncg[anchor=always]                  K= 30  steps  20  ratio 1.635e-02     0.5s
+T1-drop_on_plane-0           nedo:shipped                         K=  5  steps  20  ratio 1.689e-01     7.3s
+T1-drop_on_plane-0           nedo:shipped                         K= 10  steps  20  ratio 2.618e-02     0.3s
+T1-drop_on_plane-0           nedo:shipped                         K= 20  steps  20  ratio 1.229e-03     0.4s
+T1-drop_on_plane-0           nedo:shipped                         K= 30  steps  20  ratio 9.188e-05     0.5s
+T1-drop_on_plane-0           nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.689e-01     0.2s
+T1-drop_on_plane-0           nedo:shipped[anchor=always]          K= 10  steps  20  ratio 2.618e-02     0.3s
+T1-drop_on_plane-0           nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.217e-03     0.4s
+T1-drop_on_plane-0           nedo:shipped[anchor=always]          K= 30  steps  20  ratio 9.179e-05     0.5s
+T1-drop_on_plane-0           pncg                                 K=  5  steps  20  ratio 2.051e-01     3.2s
+T1-drop_on_plane-0           pncg                                 K= 10  steps  20  ratio 5.591e-02     0.3s
+T1-drop_on_plane-0           pncg                                 K= 20  steps  20  ratio 3.030e-03     0.5s
+T1-drop_on_plane-0           pncg                                 K= 30  steps  20  ratio 1.511e-04     0.7s
+T1-drop_on_plane-0           pncg[anchor=always]                  K=  5  steps  20  ratio 2.051e-01     0.3s
+T1-drop_on_plane-0           pncg[anchor=always]                  K= 10  steps  20  ratio 5.591e-02     0.3s
+T1-drop_on_plane-0           pncg[anchor=always]                  K= 20  steps  20  ratio 3.030e-03     0.5s
+T1-drop_on_plane-0           pncg[anchor=always]                  K= 30  steps  20  ratio 1.511e-04     0.7s
+T1-drop_on_plane-1           nedo:shipped                         K=  5  steps  20  ratio 1.164e-02     5.8s
+T1-drop_on_plane-1           nedo:shipped                         K= 10  steps  20  ratio 1.677e-04     0.3s
+T1-drop_on_plane-1           nedo:shipped                         K= 20  steps  20  ratio 2.253e-06     0.4s
+T1-drop_on_plane-1           nedo:shipped                         K= 30  steps  20  ratio 9.827e-09     0.5s
+T1-drop_on_plane-1           nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.164e-02     0.2s
+T1-drop_on_plane-1           nedo:shipped[anchor=always]          K= 10  steps  20  ratio 1.677e-04     0.3s
+T1-drop_on_plane-1           nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.854e-06     0.4s
+T1-drop_on_plane-1           nedo:shipped[anchor=always]          K= 30  steps  20  ratio 1.054e-08     0.5s
+T1-drop_on_plane-1           pncg                                 K=  5  steps  20  ratio 2.214e-07     2.8s
+T1-drop_on_plane-1           pncg                                 K= 10  steps  20  ratio 1.408e-13     0.3s
+T1-drop_on_plane-1           pncg                                 K= 20  steps  20  ratio 7.175e-14     0.5s
+T1-drop_on_plane-1           pncg                                 K= 30  steps  20  ratio 7.174e-14     0.6s
+T1-drop_on_plane-1           pncg[anchor=always]                  K=  5  steps  20  ratio 2.214e-07     0.2s
+T1-drop_on_plane-1           pncg[anchor=always]                  K= 10  steps  20  ratio 1.408e-13     0.3s
+T1-drop_on_plane-1           pncg[anchor=always]                  K= 20  steps  20  ratio 7.174e-14     0.5s
+T1-drop_on_plane-1           pncg[anchor=always]                  K= 30  steps  20  ratio 7.174e-14     0.6s
+T1-drop_on_sphere-0          nedo:shipped                         K=  5  steps  20  ratio 1.184e-02     7.0s
+T1-drop_on_sphere-0          nedo:shipped                         K= 10  steps  20  ratio 1.651e-04     0.3s
+T1-drop_on_sphere-0          nedo:shipped                         K= 20  steps  20  ratio 1.410e-06     0.4s
+T1-drop_on_sphere-0          nedo:shipped                         K= 30  steps  20  ratio 5.153e-09     0.5s
+T1-drop_on_sphere-0          nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.184e-02     0.2s
+T1-drop_on_sphere-0          nedo:shipped[anchor=always]          K= 10  steps  20  ratio 1.651e-04     0.3s
+T1-drop_on_sphere-0          nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.390e-06     0.4s
+T1-drop_on_sphere-0          nedo:shipped[anchor=always]          K= 30  steps  20  ratio 5.111e-09     0.5s
+T1-drop_on_sphere-0          pncg                                 K=  5  steps  20  ratio 1.533e-04     3.4s
+T1-drop_on_sphere-0          pncg                                 K= 10  steps  20  ratio 3.074e-08     0.3s
+T1-drop_on_sphere-0          pncg                                 K= 20  steps  20  ratio 3.957e-14     0.5s
+T1-drop_on_sphere-0          pncg                                 K= 30  steps  20  ratio 3.784e-14     0.6s
+T1-drop_on_sphere-0          pncg[anchor=always]                  K=  5  steps  20  ratio 1.533e-04     0.3s
+T1-drop_on_sphere-0          pncg[anchor=always]                  K= 10  steps  20  ratio 3.074e-08     0.3s
+T1-drop_on_sphere-0          pncg[anchor=always]                  K= 20  steps  20  ratio 3.976e-14     0.5s
+T1-drop_on_sphere-0          pncg[anchor=always]                  K= 30  steps  20  ratio 3.790e-14     0.6s
+T1-drop_on_sphere-1: skipped, starts inside a collider (signed distance -0.0111)
+T1-stacked_bodies-0          nedo:shipped                         K=  5  steps  20  ratio 4.692e-02    18.7s
+T1-stacked_bodies-0          nedo:shipped                         K= 10  steps  20  ratio 2.015e-03     1.5s
+T1-stacked_bodies-0          nedo:shipped                         K= 20  steps  20  ratio 1.455e-05     2.2s
+T1-stacked_bodies-0          nedo:shipped                         K= 30  steps  20  ratio 2.411e-07     2.9s
+T1-stacked_bodies-0          nedo:shipped[anchor=always]          K=  5  steps  20  ratio 4.692e-02     3.1s
+T1-stacked_bodies-0          nedo:shipped[anchor=always]          K= 10  steps  20  ratio 2.022e-03     6.1s
+T1-stacked_bodies-0          nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.590e-05    11.8s
+T1-stacked_bodies-0          nedo:shipped[anchor=always]          K= 30  steps  20  ratio 1.804e-07    17.6s
+E1207 07:19:55.032114  334683 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:19:55.032727  334683 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:19:55.033308  334683 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-0          pncg                                 K=  5  steps  20  ratio 2.502e-02    18.5s
+T1-stacked_bodies-0          pncg                                 K= 10  steps  20  ratio 1.054e-03     2.5s
+T1-stacked_bodies-0          pncg                                 K= 20  steps  20  ratio 1.887e-06     4.0s
+T1-stacked_bodies-0          pncg                                 K= 30  steps  20  ratio 3.832e-09     5.7s
+T1-stacked_bodies-0          pncg[anchor=always]                  K=  5  steps  20  ratio 2.502e-02     3.8s
+T1-stacked_bodies-0          pncg[anchor=always]                  K= 10  steps  20  ratio 1.054e-03     7.3s
+T1-stacked_bodies-0          pncg[anchor=always]                  K= 20  steps  20  ratio 1.887e-06    14.2s
+T1-stacked_bodies-0          pncg[anchor=always]                  K= 30  steps  20  ratio 3.832e-09    21.4s
+T1-stacked_bodies-1          nedo:shipped                         K=  5  steps  20  ratio 5.396e-02    18.8s
+T1-stacked_bodies-1          nedo:shipped                         K= 10  steps  20  ratio 2.405e-03     1.4s
+T1-stacked_bodies-1          nedo:shipped                         K= 20  steps  20  ratio 1.364e-05     2.2s
+T1-stacked_bodies-1          nedo:shipped                         K= 30  steps  20  ratio 1.051e-07     3.0s
+T1-stacked_bodies-1          nedo:shipped[anchor=always]          K=  5  steps  20  ratio 5.396e-02     2.6s
+T1-stacked_bodies-1          nedo:shipped[anchor=always]          K= 10  steps  20  ratio 2.407e-03     4.9s
+T1-stacked_bodies-1          nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.391e-05     9.7s
+T1-stacked_bodies-1          nedo:shipped[anchor=always]          K= 30  steps  20  ratio 1.052e-07    14.5s
+E1207 07:22:08.581033  334684 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:22:08.581144  334682 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:22:08.581202  334686 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-1          pncg                                 K=  5  steps  20  ratio 4.818e-02    17.7s
+T1-stacked_bodies-1          pncg                                 K= 10  steps  20  ratio 2.585e-03     2.3s
+T1-stacked_bodies-1          pncg                                 K= 20  steps  20  ratio 5.162e-06     3.7s
+T1-stacked_bodies-1          pncg                                 K= 30  steps  20  ratio 1.057e-08     5.4s
+T1-stacked_bodies-1          pncg[anchor=always]                  K=  5  steps  20  ratio 4.818e-02     3.1s
+T1-stacked_bodies-1          pncg[anchor=always]                  K= 10  steps  20  ratio 2.585e-03     5.9s
+T1-stacked_bodies-1          pncg[anchor=always]                  K= 20  steps  20  ratio 5.162e-06    11.7s
+T1-stacked_bodies-1          pncg[anchor=always]                  K= 30  steps  20  ratio 1.057e-08    17.2s
+T4-stack3                    nedo:shipped                         K=  5  steps  20  ratio 7.298e-01    18.8s
+T4-stack3                    nedo:shipped                         K= 10  steps  20  ratio 4.579e-01     1.9s
+T4-stack3                    nedo:shipped                         K= 20  steps  20  ratio 1.296e-01     2.5s
+T4-stack3                    nedo:shipped                         K= 30  steps  20  ratio 5.135e-02     3.1s
+T4-stack3                    nedo:shipped[anchor=always]          K=  5  steps  20  ratio 7.415e-01     4.1s
+T4-stack3                    nedo:shipped[anchor=always]          K= 10  steps  20  ratio 4.296e-01     7.8s
+T4-stack3                    nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.227e-01    15.5s
+T4-stack3                    nedo:shipped[anchor=always]          K= 30  steps  20  ratio 4.729e-02    23.0s
+E1207 07:24:34.545937  334688 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:24:34.548205  334681 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:24:34.564567  334688 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3                    pncg                                 K=  5  steps  20  ratio 5.865e-01    19.1s
+T4-stack3                    pncg                                 K= 10  steps  20  ratio 4.457e-01     3.1s
+T4-stack3                    pncg                                 K= 20  steps  20  ratio 2.533e-01     4.9s
+T4-stack3                    pncg                                 K= 30  steps  20  ratio 1.391e-01     6.9s
+T4-stack3                    pncg[anchor=always]                  K=  5  steps  20  ratio 6.241e-01     4.9s
+T4-stack3                    pncg[anchor=always]                  K= 10  steps  20  ratio 4.747e-01     9.5s
+T4-stack3                    pncg[anchor=always]                  K= 20  steps  20  ratio 2.628e-01    18.7s
+T4-stack3                    pncg[anchor=always]                  K= 30  steps  20  ratio 1.367e-01    27.5s
+T4-stack10                   nedo:shipped                         K=  5  steps  20  ratio 1.045e+00    27.0s
+T4-stack10                   nedo:shipped                         K= 10  steps  20  ratio 4.857e-01    11.0s
+T4-stack10                   nedo:shipped                         K= 20  steps  20  ratio 1.713e-01    12.8s
+T4-stack10                   nedo:shipped                         K= 30  steps  20  ratio 5.462e-02    14.7s
+T4-stack10                   nedo:shipped[anchor=always]          K=  5  steps  20  ratio 9.417e-01    13.8s
+T4-stack10                   nedo:shipped[anchor=always]          K= 10  steps  20  ratio 6.043e-01    27.0s
+T4-stack10                   nedo:shipped[anchor=always]          K= 20  steps  20  ratio 1.800e-01    53.9s
+T4-stack10                   nedo:shipped[anchor=always]          K= 30  steps  20  ratio 6.552e-02    80.7s
+E1207 07:30:12.152365  334681 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:30:12.171149  334683 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:30:12.177432  334682 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack10                   pncg                                 K=  5  steps  20  ratio 6.638e-01    24.7s
+T4-stack10                   pncg                                 K= 10  steps  20  ratio 4.506e-01    10.8s
+T4-stack10                   pncg                                 K= 20  steps  20  ratio 3.534e-01    16.7s
+T4-stack10                   pncg                                 K= 30  steps  20  ratio 2.845e-01    22.6s
+T4-stack10                   pncg[anchor=always]                  K=  5  steps  20  ratio 7.489e-01    15.6s
+T4-stack10                   pncg[anchor=always]                  K= 10  steps  20  ratio 5.061e-01    30.7s
+T4-stack10                   pncg[anchor=always]                  K= 20  steps  20  ratio 4.013e-01    61.0s
+T4-stack10                   pncg[anchor=always]                  K= 30  steps  20  ratio 2.431e-01    91.4s
+T4-pile20                    nedo:shipped                         K=  5  steps  20  ratio 4.780e-01    27.5s
+T4-pile20                    nedo:shipped                         K= 10  steps  20  ratio 2.556e-01    10.8s
+T4-pile20                    nedo:shipped                         K= 20  steps  20  ratio 1.023e-01    13.9s
+T4-pile20                    nedo:shipped                         K= 30  steps  20  ratio 4.900e-02    17.5s
+T4-pile20                    nedo:shipped[anchor=always]          K=  5  steps  20  ratio 5.114e-01    20.8s
+T4-pile20                    nedo:shipped[anchor=always]          K= 10  steps  20  ratio 2.515e-01    40.6s
+T4-pile20                    nedo:shipped[anchor=always]          K= 20  steps  20  ratio 9.250e-02    80.5s
+T4-pile20                    nedo:shipped[anchor=always]          K= 30  steps  20  ratio 3.543e-02   120.6s
+E1207 07:40:19.670274  334685 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:40:19.670363  334683 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:40:19.670473  334681 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-pile20                    pncg                                 K=  5  steps  20  ratio 3.930e-01    27.9s
+T4-pile20                    pncg                                 K= 10  steps  20  ratio 2.998e-01    14.6s
+T4-pile20                    pncg                                 K= 20  steps  20  ratio 1.868e-01    23.1s
+T4-pile20                    pncg                                 K= 30  steps  20  ratio 1.046e-01    31.7s
+T4-pile20                    pncg[anchor=always]                  K=  5  steps  20  ratio 3.464e-01    23.4s
+T4-pile20                    pncg[anchor=always]                  K= 10  steps  20  ratio 2.627e-01    46.6s
+T4-pile20                    pncg[anchor=always]                  K= 20  steps  20  ratio 1.748e-01    92.1s
+T4-pile20                    pncg[anchor=always]                  K= 30  steps  20  ratio 9.823e-02   138.0s
+T4-bowl                      nedo:shipped                         K=  5  steps  20  ratio 1.156e+00     7.3s
+T4-bowl                      nedo:shipped                         K= 10  steps  20  ratio 6.259e-01     0.3s
+T4-bowl                      nedo:shipped                         K= 20  steps  20  ratio 2.198e-01     0.4s
+T4-bowl                      nedo:shipped                         K= 30  steps  20  ratio 1.325e-01     0.6s
+T4-bowl                      nedo:shipped[anchor=always]          K=  5  steps  20  ratio 1.099e+00     0.2s
+T4-bowl                      nedo:shipped[anchor=always]          K= 10  steps  20  ratio 6.135e-01     0.3s
+T4-bowl                      nedo:shipped[anchor=always]          K= 20  steps  20  ratio 2.096e-01     0.5s
+T4-bowl                      nedo:shipped[anchor=always]          K= 30  steps  20  ratio 1.087e-01     0.6s
+T4-bowl                      pncg                                 K=  5  steps  20  ratio 5.458e-01     3.4s
+T4-bowl                      pncg                                 K= 10  steps  20  ratio 4.562e-01     0.4s
+T4-bowl                      pncg                                 K= 20  steps  20  ratio 4.576e-01     0.6s
+T4-bowl                      pncg                                 K= 30  steps  20  ratio 2.992e-01     0.7s
+T4-bowl                      pncg[anchor=always]                  K=  5  steps  20  ratio 4.758e-01     0.3s
+T4-bowl                      pncg[anchor=always]                  K= 10  steps  20  ratio 3.993e-01     0.4s
+T4-bowl                      pncg[anchor=always]                  K= 20  steps  20  ratio 4.170e-01     0.6s
+T4-bowl                      pncg[anchor=always]                  K= 30  steps  20  ratio 2.514e-01     0.7s
+TRACE DONE
+SUITE_EXIT 0

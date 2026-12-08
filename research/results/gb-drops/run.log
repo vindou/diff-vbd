@@ -1,0 +1,17 @@
+T2-drop-n10                  pncg-lag+g[anchor=always][guess=best] K=300  steps   6  ratio 3.850e-03    19.7s
+pncg-lag-c1+g: 24 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c1+g[anchor=always][guess=best] K=300  steps   6  ratio 3.972e-03    30.1s
+pncg-lag-c2+g: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2+g[anchor=always][guess=best] K=300  steps   6  ratio 2.888e-03    34.3s
+T2-drop-n20                  pncg-lag+g[anchor=always][guess=best] K=300  steps   6  ratio 1.146e-01    37.5s
+pncg-lag-c1+g: 24 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c1+g[anchor=always][guess=best] K=300  steps   6  ratio 1.056e-01    27.9s
+pncg-lag-c2+g: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2+g[anchor=always][guess=best] K=300  steps   6  ratio 1.036e-01    23.6s
+T2-drop-n40                  pncg-lag+g[anchor=always][guess=best] K=300  steps   6  ratio 1.487e-01    54.0s
+pncg-lag-c1+g: 24 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c1+g[anchor=always][guess=best] K=300  steps   6  ratio 1.242e-01    53.5s
+pncg-lag-c2+g: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2+g[anchor=always][guess=best] K=300  steps   6  ratio 1.232e-01    55.6s
+TRACE DONE
+SUITE_EXIT 0

@@ -1,0 +1,257 @@
+T1-cantilever-0: building
+T1-cantilever-0: 624 vertices, 20 steps
+W1207 00:14:21.435174  183668 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+  step    0: ratio 2.74e-12 in   6 Newton iterations, 0 re-detections, 2.7s
+  step    1: ratio 8.41e-11 in   8 Newton iterations, 0 re-detections, 0.1s
+  step    2: ratio 1.10e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    3: ratio 8.42e-12 in   5 Newton iterations, 0 re-detections, 0.1s
+  step    4: ratio 1.20e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    5: ratio 1.79e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    6: ratio 3.68e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    7: ratio 4.16e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    8: ratio 5.22e-09 in   9 Newton iterations, 0 re-detections, 0.2s
+  step    9: ratio 1.87e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   10: ratio 1.92e-10 in  17 Newton iterations, 0 re-detections, 0.2s
+  step   11: ratio 2.13e-10 in  23 Newton iterations, 0 re-detections, 0.4s
+  step   12: ratio 9.92e-07 in   9 Newton iterations, 0 re-detections, 0.1s
+  step   13: ratio 2.97e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   14: ratio 1.20e-06 in   9 Newton iterations, 0 re-detections, 0.1s
+  step   15: ratio 3.71e-10 in  12 Newton iterations, 0 re-detections, 0.2s
+  step   16: ratio 4.29e-11 in   5 Newton iterations, 0 re-detections, 0.1s
+  step   17: ratio 8.54e-07 in  10 Newton iterations, 0 re-detections, 0.2s
+  step   18: ratio 2.69e-07 in  12 Newton iterations, 0 re-detections, 0.2s
+  step   19: ratio 1.31e-09 in  10 Newton iterations, 0 re-detections, 0.1s
+{"scene": "T1-cantilever-0", "vertices": 624, "steps": 20, "worst_ratio": 1.199647922091314e-06, "median_iterations": 7.0, "seconds": 25.3}
+T1-cantilever-1: building
+T1-cantilever-1: 744 vertices, 20 steps
+  step    0: ratio 3.12e-06 in  11 Newton iterations, 0 re-detections, 2.4s
+  step    1: ratio 1.52e-07 in  12 Newton iterations, 0 re-detections, 0.4s
+  step    2: ratio 8.22e-10 in  11 Newton iterations, 0 re-detections, 0.3s
+  step    3: ratio 1.65e-09 in  12 Newton iterations, 0 re-detections, 0.4s
+  step    4: ratio 2.68e-09 in  15 Newton iterations, 0 re-detections, 0.5s
+  step    5: ratio 9.26e-11 in   9 Newton iterations, 0 re-detections, 0.3s
+  step    6: ratio 6.74e-07 in   9 Newton iterations, 0 re-detections, 0.3s
+  step    7: ratio 1.81e-07 in  11 Newton iterations, 0 re-detections, 0.3s
+  step    8: ratio 9.81e-08 in   9 Newton iterations, 0 re-detections, 0.3s
+  step    9: ratio 3.90e-11 in   5 Newton iterations, 0 re-detections, 0.2s
+  step   10: ratio 9.66e-08 in  10 Newton iterations, 0 re-detections, 0.3s
+  step   11: ratio 6.22e-11 in   9 Newton iterations, 0 re-detections, 0.3s
+  step   12: ratio 1.00e-08 in  13 Newton iterations, 0 re-detections, 0.4s
+  step   13: ratio 3.24e-11 in   5 Newton iterations, 0 re-detections, 0.2s
+  step   14: ratio 2.82e-11 in   5 Newton iterations, 0 re-detections, 0.1s
+  step   15: ratio 1.99e-10 in  11 Newton iterations, 0 re-detections, 0.3s
+  step   16: ratio 5.92e-09 in  18 Newton iterations, 0 re-detections, 0.6s
+  step   17: ratio 3.20e-11 in   7 Newton iterations, 0 re-detections, 0.3s
+  step   18: ratio 7.89e-11 in  10 Newton iterations, 0 re-detections, 0.3s
+  step   19: ratio 3.17e-11 in   5 Newton iterations, 0 re-detections, 0.2s
+{"scene": "T1-cantilever-1", "vertices": 744, "steps": 20, "worst_ratio": 3.1249399828554744e-06, "median_iterations": 10.0, "seconds": 8.4}
+T1-pulled_bar-0: building
+T1-pulled_bar-0: 400 vertices, 20 steps
+  step    0: ratio 3.19e-12 in   5 Newton iterations, 0 re-detections, 2.1s
+  step    1: ratio 5.22e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    2: ratio 1.99e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    3: ratio 2.50e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    4: ratio 2.96e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    5: ratio 3.95e-11 in   3 Newton iterations, 0 re-detections, 0.1s
+  step    6: ratio 2.91e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    7: ratio 1.85e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    8: ratio 1.16e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    9: ratio 7.41e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   10: ratio 5.08e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   11: ratio 5.71e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   12: ratio 5.56e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   13: ratio 5.13e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   14: ratio 5.17e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   15: ratio 4.49e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   16: ratio 4.85e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   17: ratio 5.21e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   18: ratio 5.58e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   19: ratio 5.70e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-pulled_bar-0", "vertices": 400, "steps": 20, "worst_ratio": 3.950679220266437e-11, "median_iterations": 3.0, "seconds": 2.6}
+T1-pulled_bar-1: building
+T1-pulled_bar-1: 288 vertices, 20 steps
+  step    0: ratio 2.48e-11 in   5 Newton iterations, 0 re-detections, 2.3s
+  step    1: ratio 1.07e-13 in   5 Newton iterations, 0 re-detections, 0.0s
+  step    2: ratio 1.13e-13 in   5 Newton iterations, 0 re-detections, 0.0s
+  step    3: ratio 2.21e-11 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    4: ratio 1.65e-11 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    5: ratio 2.56e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    6: ratio 5.40e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    7: ratio 1.96e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    8: ratio 7.48e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    9: ratio 1.01e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   10: ratio 8.51e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   11: ratio 5.61e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   12: ratio 8.19e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   13: ratio 6.98e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   14: ratio 5.13e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   15: ratio 4.26e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   16: ratio 3.71e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   17: ratio 3.37e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   18: ratio 3.90e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   19: ratio 2.62e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-pulled_bar-1", "vertices": 288, "steps": 20, "worst_ratio": 2.483716308252475e-11, "median_iterations": 4.0, "seconds": 2.6}
+T1-twisted_bar-0: building
+T1-twisted_bar-0: 1085 vertices, 20 steps
+  step    0: ratio 8.80e-11 in   4 Newton iterations, 0 re-detections, 2.0s
+  step    1: ratio 4.90e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    2: ratio 1.22e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    3: ratio 1.77e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    4: ratio 3.22e-07 in   9 Newton iterations, 0 re-detections, 0.1s
+  step    5: ratio 1.42e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    6: ratio 1.62e-07 in  12 Newton iterations, 0 re-detections, 0.1s
+  step    7: ratio 7.48e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    8: ratio 8.34e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    9: ratio 6.74e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   10: ratio 5.98e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   11: ratio 2.67e-11 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   12: ratio 2.52e-11 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   13: ratio 4.74e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   14: ratio 2.87e-09 in  14 Newton iterations, 0 re-detections, 0.1s
+  step   15: ratio 3.88e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   16: ratio 3.72e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   17: ratio 1.84e-08 in  13 Newton iterations, 0 re-detections, 0.1s
+  step   18: ratio 3.05e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   19: ratio 3.00e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-twisted_bar-0", "vertices": 1085, "steps": 20, "worst_ratio": 3.222222275792321e-07, "median_iterations": 4.0, "seconds": 2.7}
+T1-twisted_bar-1: building
+T1-twisted_bar-1: 770 vertices, 20 steps
+  step    0: ratio 1.61e-11 in  22 Newton iterations, 0 re-detections, 2.5s
+  step    1: ratio 1.59e-11 in  12 Newton iterations, 0 re-detections, 0.1s
+  step    2: ratio 5.33e-12 in   5 Newton iterations, 0 re-detections, 0.1s
+  step    3: ratio 1.09e-11 in   5 Newton iterations, 0 re-detections, 0.1s
+  step    4: ratio 4.91e-11 in  12 Newton iterations, 0 re-detections, 0.3s
+  step    5: ratio 7.93e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    6: ratio 6.59e-11 in   6 Newton iterations, 0 re-detections, 0.1s
+  step    7: ratio 6.87e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    8: ratio 6.34e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    9: ratio 6.50e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   10: ratio 6.48e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   11: ratio 6.07e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   12: ratio 6.75e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   13: ratio 5.95e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   14: ratio 6.22e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   15: ratio 6.41e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   16: ratio 6.77e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   17: ratio 6.45e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   18: ratio 6.51e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+  step   19: ratio 6.69e-11 in   4 Newton iterations, 0 re-detections, 0.1s
+{"scene": "T1-twisted_bar-1", "vertices": 770, "steps": 20, "worst_ratio": 7.926982707158942e-11, "median_iterations": 4.0, "seconds": 4.7}
+T1-drop_on_plane-0: building
+T1-drop_on_plane-0: 432 vertices, 20 steps
+  step    0: ratio 1.63e-12 in   5 Newton iterations, 0 re-detections, 3.4s
+  step    1: ratio 5.71e-13 in  19 Newton iterations, 0 re-detections, 0.2s
+  step    2: ratio 5.16e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    3: ratio 2.96e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    4: ratio 1.16e-10 in   9 Newton iterations, 0 re-detections, 0.1s
+  step    5: ratio 2.71e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    6: ratio 1.98e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    7: ratio 1.27e-08 in   8 Newton iterations, 0 re-detections, 0.1s
+  step    8: ratio 8.74e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    9: ratio 3.02e-11 in   5 Newton iterations, 0 re-detections, 0.0s
+  step   10: ratio 1.67e-11 in   5 Newton iterations, 0 re-detections, 0.0s
+  step   11: ratio 1.19e-11 in   5 Newton iterations, 0 re-detections, 0.0s
+  step   12: ratio 1.73e-11 in   9 Newton iterations, 0 re-detections, 0.1s
+  step   13: ratio 9.48e-12 in  12 Newton iterations, 0 re-detections, 0.1s
+  step   14: ratio 2.91e-13 in  12 Newton iterations, 0 re-detections, 0.1s
+  step   15: ratio 2.41e-13 in  13 Newton iterations, 0 re-detections, 0.1s
+  step   16: ratio 5.32e-13 in   8 Newton iterations, 0 re-detections, 0.1s
+  step   17: ratio 6.21e-12 in   6 Newton iterations, 0 re-detections, 0.1s
+  step   18: ratio 1.99e-13 in   6 Newton iterations, 0 re-detections, 0.0s
+  step   19: ratio 4.57e-13 in   6 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-drop_on_plane-0", "vertices": 432, "steps": 20, "worst_ratio": 1.270516283989111e-08, "median_iterations": 6.0, "seconds": 4.8}
+T1-drop_on_plane-1: building
+T1-drop_on_plane-1: 150 vertices, 20 steps
+  step    0: ratio 4.31e-11 in   3 Newton iterations, 0 re-detections, 3.4s
+  step    1: ratio 3.40e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    2: ratio 2.11e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    3: ratio 9.50e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    4: ratio 8.93e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    5: ratio 1.44e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    6: ratio 2.09e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    7: ratio 2.14e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    8: ratio 1.71e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step    9: ratio 1.33e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   10: ratio 1.04e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   11: ratio 1.51e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   12: ratio 8.64e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   13: ratio 9.31e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   14: ratio 8.51e-12 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   15: ratio 1.21e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   16: ratio 1.29e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   17: ratio 1.31e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   18: ratio 1.74e-11 in   8 Newton iterations, 0 re-detections, 0.0s
+  step   19: ratio 1.09e-11 in   7 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-drop_on_plane-1", "vertices": 150, "steps": 20, "worst_ratio": 4.3068831093182475e-11, "median_iterations": 3.0, "seconds": 3.9}
+T1-drop_on_sphere-0: building
+T1-drop_on_sphere-0: 160 vertices, 20 steps
+  step    0: ratio 6.17e-12 in   4 Newton iterations, 0 re-detections, 3.4s
+  step    1: ratio 3.42e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    2: ratio 1.18e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    3: ratio 1.52e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    4: ratio 1.06e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    5: ratio 3.40e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    6: ratio 2.32e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    7: ratio 1.83e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    8: ratio 1.30e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    9: ratio 1.35e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   10: ratio 5.79e-14 in   4 Newton iterations, 0 re-detections, 0.0s
+  step   11: ratio 6.01e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   12: ratio 5.56e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   13: ratio 5.74e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   14: ratio 5.69e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   15: ratio 5.23e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   16: ratio 6.64e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   17: ratio 3.67e-11 in   3 Newton iterations, 0 re-detections, 0.0s
+  step   18: ratio 1.76e-13 in   6 Newton iterations, 0 re-detections, 0.0s
+  step   19: ratio 3.38e-12 in   5 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-drop_on_sphere-0", "vertices": 160, "steps": 20, "worst_ratio": 6.644690791617582e-11, "median_iterations": 4.0, "seconds": 4.0}
+T1-drop_on_sphere-1: building
+{"scene": "T1-drop_on_sphere-1", "error": "ValueError: invalid scene: starts inside a collider (signed distance -0.0111)"}
+T1-stacked_bodies-0: building
+T1-stacked_bodies-0: 324 vertices, 20 steps
+  step    0: ratio 1.66e-09 in   9 Newton iterations, 0 re-detections, 20.5s
+  step    1: ratio 2.04e-13 in   4 Newton iterations, 0 re-detections, 0.2s
+  step    2: ratio 4.28e-11 in   3 Newton iterations, 0 re-detections, 0.2s
+  step    3: ratio 4.69e-11 in   3 Newton iterations, 0 re-detections, 0.1s
+  step    4: ratio 2.34e-08 in   8 Newton iterations, 0 re-detections, 0.4s
+  step    5: ratio 1.81e-11 in   3 Newton iterations, 0 re-detections, 0.2s
+  step    6: ratio 1.73e-08 in   9 Newton iterations, 0 re-detections, 0.4s
+  step    7: ratio 1.05e-11 in   3 Newton iterations, 0 re-detections, 0.1s
+  step    8: ratio 1.19e-11 in   7 Newton iterations, 0 re-detections, 0.2s
+  step    9: ratio 1.43e-11 in   6 Newton iterations, 0 re-detections, 0.2s
+  step   10: ratio 2.40e-10 in  15 Newton iterations, 0 re-detections, 0.7s
+  step   11: ratio 5.36e-12 in   7 Newton iterations, 0 re-detections, 0.2s
+  step   12: ratio 8.07e-11 in   7 Newton iterations, 0 re-detections, 0.2s
+  step   13: ratio 8.27e-10 in  14 Newton iterations, 0 re-detections, 0.6s
+  step   14: ratio 3.30e-12 in   4 Newton iterations, 0 re-detections, 0.2s
+  step   15: ratio 6.65e-11 in   3 Newton iterations, 0 re-detections, 0.2s
+  step   16: ratio 5.99e-11 in   3 Newton iterations, 0 re-detections, 0.2s
+  step   17: ratio 8.21e-11 in   3 Newton iterations, 0 re-detections, 0.2s
+  step   18: ratio 6.41e-11 in   5 Newton iterations, 0 re-detections, 0.2s
+  step   19: ratio 1.82e-11 in   4 Newton iterations, 0 re-detections, 0.2s
+{"scene": "T1-stacked_bodies-0", "vertices": 324, "steps": 20, "worst_ratio": 2.3364121121318784e-08, "median_iterations": 4.5, "seconds": 25.5}
+T1-stacked_bodies-1: building
+T1-stacked_bodies-1: 226 vertices, 20 steps
+  step    0: ratio 1.03e-09 in   9 Newton iterations, 0 re-detections, 21.5s
+  step    1: ratio 2.07e-10 in  10 Newton iterations, 0 re-detections, 0.5s
+  step    2: ratio 1.93e-08 in  14 Newton iterations, 0 re-detections, 0.6s
+  step    3: ratio 3.47e-11 in   4 Newton iterations, 0 re-detections, 0.2s
+  step    4: ratio 2.79e-08 in   9 Newton iterations, 0 re-detections, 0.4s
+  step    5: ratio 2.10e-09 in  10 Newton iterations, 0 re-detections, 0.5s
+  step    6: ratio 3.32e-09 in   9 Newton iterations, 0 re-detections, 0.4s
+  step    7: ratio 5.07e-12 in   4 Newton iterations, 0 re-detections, 0.2s
+  step    8: ratio 9.53e-10 in  11 Newton iterations, 0 re-detections, 0.5s
+  step    9: ratio 2.58e-12 in   3 Newton iterations, 0 re-detections, 0.1s
+  step   10: ratio 1.12e-09 in  10 Newton iterations, 0 re-detections, 0.5s
+  step   11: ratio 2.12e-09 in   8 Newton iterations, 0 re-detections, 0.4s
+  step   12: ratio 8.90e-13 in   4 Newton iterations, 0 re-detections, 0.2s
+  step   13: ratio 9.94e-13 in   4 Newton iterations, 0 re-detections, 0.2s
+  step   14: ratio 9.15e-10 in   9 Newton iterations, 0 re-detections, 0.4s
+  step   15: ratio 7.41e-10 in  10 Newton iterations, 0 re-detections, 0.5s
+  step   16: ratio 6.26e-10 in  11 Newton iterations, 0 re-detections, 0.5s
+  step   17: ratio 8.01e-13 in   3 Newton iterations, 0 re-detections, 0.1s
+  step   18: ratio 8.44e-13 in   3 Newton iterations, 0 re-detections, 0.2s
+  step   19: ratio 3.57e-10 in  10 Newton iterations, 0 re-detections, 0.5s
+{"scene": "T1-stacked_bodies-1", "vertices": 226, "steps": 20, "worst_ratio": 2.7861786931922255e-08, "median_iterations": 9.0, "seconds": 28.7}
+SUITE_EXIT 0

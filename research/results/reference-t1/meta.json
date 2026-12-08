@@ -1,0 +1,20 @@
+{
+  "arguments": {
+    "command": "reference",
+    "tiers": [
+      "T1"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "out": "/home/chang940/nedo-runs/suite/reference",
+    "steps": null,
+    "tolerance": 1e-10,
+    "max_iterations": 200,
+    "overwrite": false
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T00:14:00-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T00:13:57-0500",
+  "mem_fraction": "0.80"
+}

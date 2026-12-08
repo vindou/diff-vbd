@@ -1,0 +1,435 @@
+T2-drop-n10 frozen c0: 175 rows, 26.6s
+T2-drop-n10 frozen c1: 140 rows, 19.5s
+T2-drop-n10 live c0: 175 rows, 15.6s
+T2-drop-n10 live c1: 140 rows, 12.7s
+T2-drop-n20 frozen c0: 175 rows, 26.3s
+T2-drop-n20 frozen c1: 175 rows, 23.9s
+T2-drop-n20 live c0: 175 rows, 17.3s
+T2-drop-n20 live c1: 175 rows, 17.3s
+T2-drop-n40 frozen c0: 175 rows, 35.8s
+T2-drop-n40 frozen c1: 140 rows, 31.7s
+T2-drop-n40 live c0: 175 rows, 21.2s
+T2-drop-n40 live c1: 140 rows, 24.6s
+E1208 09:59:28.767129 1170533 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 09:59:28.775021 1170533 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 09:59:28.792148 1170533 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3 frozen c0: 175 rows, 136.6s
+E1208 10:01:48.253174 1170530 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:01:48.255203 1170541 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:01:48.255902 1170531 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3 frozen c1: 175 rows, 168.5s
+T4-stack3 live c0: 175 rows, 116.5s
+T4-stack3 live c1: 175 rows, 253.8s
+E1208 10:10:46.625663 1170541 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:10:46.660232 1170533 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:10:46.662784 1170540 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack10 frozen c0: 175 rows, 200.5s
+E1208 10:14:21.389188 1170531 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:14:21.410888 1170537 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:14:21.421246 1170541 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack10 frozen c1: 175 rows, 182.2s
+T4-stack10 live c0: 175 rows, 160.1s
+T4-stack10 live c1: 175 rows, 234.9s
+E1208 10:23:47.343844 1170530 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:23:47.346921 1170530 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 10:23:47.350047 1170530 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-pile20 frozen c0: 175 rows, 142.8s
+T4-pile20 frozen c1: 175 rows, 164.7s
+T4-pile20 live c0: 175 rows, 165.2s
+T4-pile20 live c1: 175 rows, 220.6s
+T4-bowl frozen c0: 175 rows, 24.3s
+T4-bowl frozen c1: 175 rows, 19.1s
+T4-bowl live c0: 175 rows, 14.4s
+T4-bowl live c1: 175 rows, 14.7s
+FLOWGATE DONE
+SUITE_EXIT 0

@@ -1,0 +1,18 @@
+{
+  "out": "/home/chang940/nedo-runs/adam_seed0",
+  "steps": 500000,
+  "seed": 0,
+  "history_length": 3,
+  "width": 96,
+  "pool_size": 12,
+  "batch_size": 8,
+  "templates_per_kind": 3,
+  "learning_rate": 0.0001,
+  "final_learning_rate": 1e-07,
+  "optimizer": "adam",
+  "horizon_unlock_every": 5000,
+  "precision": "float32",
+  "log_every": 500,
+  "checkpoint_every": 10000,
+  "resume": null
+}

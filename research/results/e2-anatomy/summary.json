@@ -1,0 +1,1128 @@
+{
+  "invalid": [
+    "T1-drop_on_sphere-1: starts inside a collider (signed distance -0.0111)"
+  ],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 49,
+      "ratio": 0.7666882889039096,
+      "low": 0.31544904894277453,
+      "high": 2.7504689092752117,
+      "worst": 331974954.2609233,
+      "energy_gap": 0.46266560341455737,
+      "ge_per_step": 29.075546042347543,
+      "failures": 0,
+      "ms_per_step": 29.73703099996783
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 49,
+      "ratio": 0.1362482127554009,
+      "low": 0.07193010967859209,
+      "high": 0.236789511758185,
+      "worst": 2.4806237871424535,
+      "energy_gap": 0.023014293646722746,
+      "ge_per_step": 58.15109208469509,
+      "failures": 0,
+      "ms_per_step": 33.71043800143525
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scenes": 49,
+      "ratio": 0.0379342114455314,
+      "low": 0.013265078483813808,
+      "high": 0.09352633409161187,
+      "worst": 2.551068684635475,
+      "energy_gap": 0.001533835588811663,
+      "ge_per_step": 116.30218416939017,
+      "failures": 0,
+      "ms_per_step": 53.23136202059686
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "scenes": 49,
+      "ratio": 0.009825404952649502,
+      "low": 0.0021349126525489273,
+      "high": 0.03535563711900752,
+      "worst": 2.459506804545205,
+      "energy_gap": 0.00016029626534573989,
+      "ge_per_step": 174.4532762540852,
+      "failures": 0,
+      "ms_per_step": 54.19601500034332
+    }
+  ],
+  "tiers": {
+    "T1": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 11,
+        "ratio": 0.08219426944721597,
+        "low": 0.03948171196667513,
+        "high": 0.16076755728978778,
+        "worst": 0.8944033641021323,
+        "energy_gap": 0.00706383509375332,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 29.73703099996783
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 11,
+        "ratio": 0.0072977642228331235,
+        "low": 0.0017334546401874132,
+        "high": 0.03378989134188356,
+        "worst": 0.5247691226768457,
+        "energy_gap": 5.688058398554116e-05,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 33.71043800143525
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 11,
+        "ratio": 0.00024577421458745125,
+        "low": 2.311229593181068e-05,
+        "high": 0.0028304733913911777,
+        "worst": 0.1599141576472012,
+        "energy_gap": 6.356494504212303e-08,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 53.23136202059686
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 30,
+        "scenes": 11,
+        "ratio": 8.534100536772185e-06,
+        "low": 2.865567775721238e-07,
+        "high": 0.00031847678916859564,
+        "worst": 0.06332881556532523,
+        "energy_gap": 2.6199728771709256e-10,
+        "ge_per_step": 174.4532762540852,
+        "failures": null,
+        "ms_per_step": 54.19601500034332
+      }
+    ],
+    "T2": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 9,
+        "ratio": 17.107982501027127,
+        "low": 0.4231687271920822,
+        "high": 2958.882207322858,
+        "worst": 331974954.2609233,
+        "energy_gap": 29.66533798458872,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 29.73703099996783
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 9,
+        "ratio": 0.3612912986601939,
+        "low": 0.1930666814298888,
+        "high": 0.6747255341823262,
+        "worst": 2.4806237871424535,
+        "energy_gap": 0.13843563149566843,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 33.71043800143525
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 9,
+        "ratio": 0.20826360920276413,
+        "low": 0.0938433538980631,
+        "high": 0.4634205888314128,
+        "worst": 2.551068684635475,
+        "energy_gap": 0.04527121325589516,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 53.23136202059686
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 30,
+        "scenes": 9,
+        "ratio": 0.12433799728632441,
+        "low": 0.04533409892194028,
+        "high": 0.34244582049024064,
+        "worst": 2.459506804545205,
+        "energy_gap": 0.018810165436936643,
+        "ge_per_step": 174.45327625408515,
+        "failures": null,
+        "ms_per_step": 54.19601500034332
+      }
+    ],
+    "T3": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 25,
+        "ratio": 0.6669305683029503,
+        "low": 0.3241323161721866,
+        "high": 2.076539229971473,
+        "worst": 196653.07521697154,
+        "energy_gap": 0.6437470003296983,
+        "ge_per_step": 29.075546042347547,
+        "failures": null,
+        "ms_per_step": 29.73703099996783
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 25,
+        "ratio": 0.29067915354220203,
+        "low": 0.2252310825042081,
+        "high": 0.3663648876662656,
+        "worst": 1.0040359916689818,
+        "energy_gap": 0.129250334123165,
+        "ge_per_step": 58.151092084695094,
+        "failures": null,
+        "ms_per_step": 33.71043800143525
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 25,
+        "ratio": 0.1560653853771889,
+        "low": 0.10182746465082004,
+        "high": 0.21683677474002064,
+        "worst": 0.5413386523201944,
+        "energy_gap": 0.026939181158298815,
+        "ge_per_step": 116.30218416939019,
+        "failures": null,
+        "ms_per_step": 53.23136202059686
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 30,
+        "scenes": 25,
+        "ratio": 0.06626184463930365,
+        "low": 0.03737982583231321,
+        "high": 0.10452763384225858,
+        "worst": 0.36829292290176313,
+        "energy_gap": 0.006281698085809958,
+        "ge_per_step": 174.45327625408518,
+        "failures": null,
+        "ms_per_step": 54.19601500034332
+      }
+    ],
+    "T4": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 4,
+        "ratio": 0.786258287820293,
+        "low": 0.5457308262990316,
+        "high": 1.0995127185306826,
+        "worst": 1.1642489758081933,
+        "energy_gap": 0.49846056338100003,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 29.73703099996783
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 4,
+        "ratio": 0.41712313031961973,
+        "low": 0.274279065532992,
+        "high": 0.554074908324367,
+        "worst": 0.595468784368694,
+        "energy_gap": 0.12418363738998746,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 33.71043800143525
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 4,
+        "ratio": 0.12419648674698262,
+        "low": 0.08760115759379461,
+        "high": 0.17607949191513966,
+        "worst": 0.2129260457440462,
+        "energy_gap": 0.014172275105323687,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 53.23136202059686
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 30,
+        "scenes": 4,
+        "ratio": 0.056215176696194684,
+        "low": 0.03832102814839919,
+        "high": 0.09197710172833594,
+        "worst": 0.11460656714741643,
+        "energy_gap": 0.0031961746893195164,
+        "ge_per_step": 174.45327625408518,
+        "failures": null,
+        "ms_per_step": 54.19601500034332
+      }
+    ]
+  },
+  "per_scene": {
+    "T1-cantilever-0|5": {
+      "nedo:shipped": 0.8944033641021323
+    },
+    "T1-cantilever-1|5": {
+      "nedo:shipped": 0.15458717416410947
+    },
+    "T1-drop_on_plane-0|5": {
+      "nedo:shipped": 0.16885123371069272
+    },
+    "T1-drop_on_plane-1|5": {
+      "nedo:shipped": 0.011637968521576272
+    },
+    "T1-drop_on_sphere-0|5": {
+      "nedo:shipped": 0.011835076970995333
+    },
+    "T1-pulled_bar-0|5": {
+      "nedo:shipped": 0.21123402960450427
+    },
+    "T1-pulled_bar-1|5": {
+      "nedo:shipped": 0.03842010718838885
+    },
+    "T1-stacked_bodies-0|5": {
+      "nedo:shipped": 0.04693389994394451
+    },
+    "T1-stacked_bodies-1|5": {
+      "nedo:shipped": 0.05395939512505474
+    },
+    "T1-twisted_bar-0|5": {
+      "nedo:shipped": 0.12075231656625937
+    },
+    "T1-twisted_bar-1|5": {
+      "nedo:shipped": 0.14495256627283667
+    },
+    "T2-cantilever-k16|5": {
+      "nedo:shipped": 1.0260769971903057
+    },
+    "T2-cantilever-k4|5": {
+      "nedo:shipped": 0.3419546967206753
+    },
+    "T2-cantilever-k8|5": {
+      "nedo:shipped": 0.6277945132165849
+    },
+    "T2-drop-n10|5": {
+      "nedo:shipped": 34634.0406038969
+    },
+    "T2-drop-n20|5": {
+      "nedo:shipped": 1.4254782757074387
+    },
+    "T2-drop-n40|5": {
+      "nedo:shipped": 331974954.2609233
+    },
+    "T2-twist-k16|5": {
+      "nedo:shipped": 0.6892011778945621
+    },
+    "T2-twist-k4|5": {
+      "nedo:shipped": 0.15250739251148704
+    },
+    "T2-twist-k8|5": {
+      "nedo:shipped": 0.3308393389873282
+    },
+    "T3-cantilever-dt30|5": {
+      "nedo:shipped": 0.3170583730719378
+    },
+    "T3-cantilever-graded10|5": {
+      "nedo:shipped": 0.3776049412081323
+    },
+    "T3-cantilever-mass100|5": {
+      "nedo:shipped": 0.3516737566563456
+    },
+    "T3-cantilever-poisson0.45|5": {
+      "nedo:shipped": 0.19742921563738997
+    },
+    "T3-cantilever-poisson0.49|5": {
+      "nedo:shipped": 0.10543498914756007
+    },
+    "T3-cantilever-poisson0.499|5": {
+      "nedo:shipped": 0.07216458254213068
+    },
+    "T3-cantilever-rot-none|5": {
+      "nedo:shipped": 0.3250200563809308
+    },
+    "T3-cantilever-rot0|5": {
+      "nedo:shipped": 0.3963569232717032
+    },
+    "T3-cantilever-rot1|5": {
+      "nedo:shipped": 0.37715448614958375
+    },
+    "T3-cantilever-rot2|5": {
+      "nedo:shipped": 0.3886258601969003
+    },
+    "T3-cantilever-rot3|5": {
+      "nedo:shipped": 0.46807197468162276
+    },
+    "T3-cantilever-rot4|5": {
+      "nedo:shipped": 0.3545879743617045
+    },
+    "T3-cantilever-rot5|5": {
+      "nedo:shipped": 0.3691549715180077
+    },
+    "T3-cantilever-rot6|5": {
+      "nedo:shipped": 0.3598668988260385
+    },
+    "T3-cantilever-rot7|5": {
+      "nedo:shipped": 0.4228215731583576
+    },
+    "T3-cantilever-rot8|5": {
+      "nedo:shipped": 0.36993596855204286
+    },
+    "T3-cantilever-rot9|5": {
+      "nedo:shipped": 0.41098526874122127
+    },
+    "T3-cantilever-units|5": {
+      "nedo:shipped": 0.32502006923245236
+    },
+    "T3-drop-dt30|5": {
+      "nedo:shipped": 0.6312083688475958
+    },
+    "T3-drop-poisson0.45|5": {
+      "nedo:shipped": 1.1286611549476853
+    },
+    "T3-drop-poisson0.49|5": {
+      "nedo:shipped": 196653.07521697154
+    },
+    "T3-drop-poisson0.499|5": {
+      "nedo:shipped": 1.2402796224952854
+    },
+    "T3-long-cantilever|5": {
+      "nedo:shipped": 0.42237750825341164
+    },
+    "T3-long-freefall|5": {
+      "nedo:shipped": 1.4579638370967698
+    },
+    "T3-long-rest|5": {
+      "nedo:shipped": 0.6793901660668645
+    },
+    "T4-bowl|5": {
+      "nedo:shipped": 1.1642489758081933
+    },
+    "T4-pile20|5": {
+      "nedo:shipped": 0.44040586923150593
+    },
+    "T4-stack10|5": {
+      "nedo:shipped": 1.0383760203624173
+    },
+    "T4-stack3|5": {
+      "nedo:shipped": 0.7178064100793389
+    },
+    "T1-cantilever-0|10": {
+      "nedo:shipped": 0.5247691226768457
+    },
+    "T1-cantilever-1|10": {
+      "nedo:shipped": 0.09702003006509372
+    },
+    "T1-drop_on_plane-0|10": {
+      "nedo:shipped": 0.026205281740109776
+    },
+    "T1-drop_on_plane-1|10": {
+      "nedo:shipped": 0.0001676860939464705
+    },
+    "T1-drop_on_sphere-0|10": {
+      "nedo:shipped": 0.000165116354884078
+    },
+    "T1-pulled_bar-0|10": {
+      "nedo:shipped": 0.05917136392242461
+    },
+    "T1-pulled_bar-1|10": {
+      "nedo:shipped": 0.000900382431824647
+    },
+    "T1-stacked_bodies-0|10": {
+      "nedo:shipped": 0.002133621555268984
+    },
+    "T1-stacked_bodies-1|10": {
+      "nedo:shipped": 0.0023821336483427873
+    },
+    "T1-twisted_bar-0|10": {
+      "nedo:shipped": 0.005622370733814012
+    },
+    "T1-twisted_bar-1|10": {
+      "nedo:shipped": 0.055595657399818754
+    },
+    "T2-cantilever-k16|10": {
+      "nedo:shipped": 0.5643501255987159
+    },
+    "T2-cantilever-k4|10": {
+      "nedo:shipped": 0.3087499412405527
+    },
+    "T2-cantilever-k8|10": {
+      "nedo:shipped": 0.3714255116162574
+    },
+    "T2-drop-n10|10": {
+      "nedo:shipped": 0.3215563962648064
+    },
+    "T2-drop-n20|10": {
+      "nedo:shipped": 0.929334552799735
+    },
+    "T2-drop-n40|10": {
+      "nedo:shipped": 2.4806237871424535
+    },
+    "T2-twist-k16|10": {
+      "nedo:shipped": 0.28103169888686846
+    },
+    "T2-twist-k4|10": {
+      "nedo:shipped": 0.08880839004787751
+    },
+    "T2-twist-k8|10": {
+      "nedo:shipped": 0.08759732260589234
+    },
+    "T3-cantilever-dt30|10": {
+      "nedo:shipped": 0.3008396952200233
+    },
+    "T3-cantilever-graded10|10": {
+      "nedo:shipped": 0.32916961566648617
+    },
+    "T3-cantilever-mass100|10": {
+      "nedo:shipped": 0.05618819707309295
+    },
+    "T3-cantilever-poisson0.45|10": {
+      "nedo:shipped": 0.16145538890009653
+    },
+    "T3-cantilever-poisson0.49|10": {
+      "nedo:shipped": 0.10747485014660066
+    },
+    "T3-cantilever-poisson0.499|10": {
+      "nedo:shipped": 0.06650193216701723
+    },
+    "T3-cantilever-rot-none|10": {
+      "nedo:shipped": 0.30827985832198346
+    },
+    "T3-cantilever-rot0|10": {
+      "nedo:shipped": 0.28370500529454684
+    },
+    "T3-cantilever-rot1|10": {
+      "nedo:shipped": 0.3298726395463555
+    },
+    "T3-cantilever-rot2|10": {
+      "nedo:shipped": 0.2998237996122484
+    },
+    "T3-cantilever-rot3|10": {
+      "nedo:shipped": 0.3182072809643288
+    },
+    "T3-cantilever-rot4|10": {
+      "nedo:shipped": 0.33732838453257
+    },
+    "T3-cantilever-rot5|10": {
+      "nedo:shipped": 0.28706067958569065
+    },
+    "T3-cantilever-rot6|10": {
+      "nedo:shipped": 0.2929486259734126
+    },
+    "T3-cantilever-rot7|10": {
+      "nedo:shipped": 0.3286462415324734
+    },
+    "T3-cantilever-rot8|10": {
+      "nedo:shipped": 0.3296294388544296
+    },
+    "T3-cantilever-rot9|10": {
+      "nedo:shipped": 0.3182146604450451
+    },
+    "T3-cantilever-units|10": {
+      "nedo:shipped": 0.30773902368349193
+    },
+    "T3-drop-dt30|10": {
+      "nedo:shipped": 0.3004277413220474
+    },
+    "T3-drop-poisson0.45|10": {
+      "nedo:shipped": 0.6001199333093133
+    },
+    "T3-drop-poisson0.49|10": {
+      "nedo:shipped": 0.8825181323997027
+    },
+    "T3-drop-poisson0.499|10": {
+      "nedo:shipped": 0.43174807426470757
+    },
+    "T3-long-cantilever|10": {
+      "nedo:shipped": 0.42833000112682207
+    },
+    "T3-long-freefall|10": {
+      "nedo:shipped": 1.0040359916689818
+    },
+    "T3-long-rest|10": {
+      "nedo:shipped": 0.2449534114905495
+    },
+    "T4-bowl|10": {
+      "nedo:shipped": 0.595468784368694
+    },
+    "T4-pile20|10": {
+      "nedo:shipped": 0.22291266444528274
+    },
+    "T4-stack10|10": {
+      "nedo:shipped": 0.5109358965356088
+    },
+    "T4-stack3|10": {
+      "nedo:shipped": 0.44637198883767176
+    },
+    "T1-cantilever-0|20": {
+      "nedo:shipped": 0.1599141576472012
+    },
+    "T1-cantilever-1|20": {
+      "nedo:shipped": 0.07099700667381635
+    },
+    "T1-drop_on_plane-0|20": {
+      "nedo:shipped": 0.001208551718146387
+    },
+    "T1-drop_on_plane-1|20": {
+      "nedo:shipped": 2.089600537699668e-06
+    },
+    "T1-drop_on_sphere-0|20": {
+      "nedo:shipped": 1.4389654771418396e-06
+    },
+    "T1-pulled_bar-0|20": {
+      "nedo:shipped": 0.003277083210730178
+    },
+    "T1-pulled_bar-1|20": {
+      "nedo:shipped": 7.3251341073829425e-06
+    },
+    "T1-stacked_bodies-0|20": {
+      "nedo:shipped": 1.4456085508937435e-05
+    },
+    "T1-stacked_bodies-1|20": {
+      "nedo:shipped": 1.387800779506158e-05
+    },
+    "T1-twisted_bar-0|20": {
+      "nedo:shipped": 5.940810034497041e-05
+    },
+    "T1-twisted_bar-1|20": {
+      "nedo:shipped": 0.0167443038528495
+    },
+    "T2-cantilever-k16|20": {
+      "nedo:shipped": 0.41452675992198307
+    },
+    "T2-cantilever-k4|20": {
+      "nedo:shipped": 0.2122418660208448
+    },
+    "T2-cantilever-k8|20": {
+      "nedo:shipped": 0.38484017736535775
+    },
+    "T2-drop-n10|20": {
+      "nedo:shipped": 0.06372065493325062
+    },
+    "T2-drop-n20|20": {
+      "nedo:shipped": 0.5710843500335803
+    },
+    "T2-drop-n40|20": {
+      "nedo:shipped": 2.551068684635475
+    },
+    "T2-twist-k16|20": {
+      "nedo:shipped": 0.09562614611426083
+    },
+    "T2-twist-k4|20": {
+      "nedo:shipped": 0.03608639995687324
+    },
+    "T2-twist-k8|20": {
+      "nedo:shipped": 0.06795691066367218
+    },
+    "T3-cantilever-dt30|20": {
+      "nedo:shipped": 0.28200620540348703
+    },
+    "T3-cantilever-graded10|20": {
+      "nedo:shipped": 0.20639828558606088
+    },
+    "T3-cantilever-mass100|20": {
+      "nedo:shipped": 0.003987350801298726
+    },
+    "T3-cantilever-poisson0.45|20": {
+      "nedo:shipped": 0.15544749348407458
+    },
+    "T3-cantilever-poisson0.49|20": {
+      "nedo:shipped": 0.06545932862124529
+    },
+    "T3-cantilever-poisson0.499|20": {
+      "nedo:shipped": 0.08359857946620684
+    },
+    "T3-cantilever-rot-none|20": {
+      "nedo:shipped": 0.2004878786643629
+    },
+    "T3-cantilever-rot0|20": {
+      "nedo:shipped": 0.2317516948889267
+    },
+    "T3-cantilever-rot1|20": {
+      "nedo:shipped": 0.2273020830284524
+    },
+    "T3-cantilever-rot2|20": {
+      "nedo:shipped": 0.22035903961224573
+    },
+    "T3-cantilever-rot3|20": {
+      "nedo:shipped": 0.20499840230212046
+    },
+    "T3-cantilever-rot4|20": {
+      "nedo:shipped": 0.21719548889337487
+    },
+    "T3-cantilever-rot5|20": {
+      "nedo:shipped": 0.2129924863767871
+    },
+    "T3-cantilever-rot6|20": {
+      "nedo:shipped": 0.20984393366843962
+    },
+    "T3-cantilever-rot7|20": {
+      "nedo:shipped": 0.2053764473391505
+    },
+    "T3-cantilever-rot8|20": {
+      "nedo:shipped": 0.20699494266216328
+    },
+    "T3-cantilever-rot9|20": {
+      "nedo:shipped": 0.225023235403136
+    },
+    "T3-cantilever-units|20": {
+      "nedo:shipped": 0.1970033591386512
+    },
+    "T3-drop-dt30|20": {
+      "nedo:shipped": 0.11214342049969506
+    },
+    "T3-drop-poisson0.45|20": {
+      "nedo:shipped": 0.18333657556257804
+    },
+    "T3-drop-poisson0.49|20": {
+      "nedo:shipped": 0.5413386523201944
+    },
+    "T3-drop-poisson0.499|20": {
+      "nedo:shipped": 0.4507751857048766
+    },
+    "T3-long-cantilever|20": {
+      "nedo:shipped": 0.32505691447250595
+    },
+    "T3-long-freefall|20": {
+      "nedo:shipped": 0.07200693836840477
+    },
+    "T3-long-rest|20": {
+      "nedo:shipped": 0.03361684746729318
+    },
+    "T4-bowl|20": {
+      "nedo:shipped": 0.2129260457440462
+    },
+    "T4-pile20|20": {
+      "nedo:shipped": 0.0776789741806538
+    },
+    "T4-stack10|20": {
+      "nedo:shipped": 0.14560918259085578
+    },
+    "T4-stack3|20": {
+      "nedo:shipped": 0.09879073317737075
+    },
+    "T1-cantilever-0|30": {
+      "nedo:shipped": 0.05396246442686072
+    },
+    "T1-cantilever-1|30": {
+      "nedo:shipped": 0.06332881556532523
+    },
+    "T1-drop_on_plane-0|30": {
+      "nedo:shipped": 9.541073880953476e-05
+    },
+    "T1-drop_on_plane-1|30": {
+      "nedo:shipped": 8.78592872284326e-09
+    },
+    "T1-drop_on_sphere-0|30": {
+      "nedo:shipped": 5.112198997977816e-09
+    },
+    "T1-pulled_bar-0|30": {
+      "nedo:shipped": 0.0002476513238306774
+    },
+    "T1-pulled_bar-1|30": {
+      "nedo:shipped": 4.069359752377929e-08
+    },
+    "T1-stacked_bodies-0|30": {
+      "nedo:shipped": 1.8107614904608445e-07
+    },
+    "T1-stacked_bodies-1|30": {
+      "nedo:shipped": 1.0509902361126232e-07
+    },
+    "T1-twisted_bar-0|30": {
+      "nedo:shipped": 7.058773621636774e-07
+    },
+    "T1-twisted_bar-1|30": {
+      "nedo:shipped": 0.008820507063143588
+    },
+    "T2-cantilever-k16|30": {
+      "nedo:shipped": 0.41121786586760295
+    },
+    "T2-cantilever-k4|30": {
+      "nedo:shipped": 0.07750598955071233
+    },
+    "T2-cantilever-k8|30": {
+      "nedo:shipped": 0.2739992184499445
+    },
+    "T2-drop-n10|30": {
+      "nedo:shipped": 0.02087986157682214
+    },
+    "T2-drop-n20|30": {
+      "nedo:shipped": 0.3498499087392071
+    },
+    "T2-drop-n40|30": {
+      "nedo:shipped": 2.459506804545205
+    },
+    "T2-twist-k16|30": {
+      "nedo:shipped": 0.06544341217679049
+    },
+    "T2-twist-k4|30": {
+      "nedo:shipped": 0.014021109821488556
+    },
+    "T2-twist-k8|30": {
+      "nedo:shipped": 0.049336974327611666
+    },
+    "T3-cantilever-dt30|30": {
+      "nedo:shipped": 0.20617192777801818
+    },
+    "T3-cantilever-graded10|30": {
+      "nedo:shipped": 0.09994612362338395
+    },
+    "T3-cantilever-mass100|30": {
+      "nedo:shipped": 0.0004073834829362625
+    },
+    "T3-cantilever-poisson0.45|30": {
+      "nedo:shipped": 0.10863989679470402
+    },
+    "T3-cantilever-poisson0.49|30": {
+      "nedo:shipped": 0.06301536709731496
+    },
+    "T3-cantilever-poisson0.499|30": {
+      "nedo:shipped": 0.09794050590676098
+    },
+    "T3-cantilever-rot-none|30": {
+      "nedo:shipped": 0.07448776932925565
+    },
+    "T3-cantilever-rot0|30": {
+      "nedo:shipped": 0.0938390136865816
+    },
+    "T3-cantilever-rot1|30": {
+      "nedo:shipped": 0.09354229814329781
+    },
+    "T3-cantilever-rot2|30": {
+      "nedo:shipped": 0.08749516635309335
+    },
+    "T3-cantilever-rot3|30": {
+      "nedo:shipped": 0.09397238813080157
+    },
+    "T3-cantilever-rot4|30": {
+      "nedo:shipped": 0.09562113865613199
+    },
+    "T3-cantilever-rot5|30": {
+      "nedo:shipped": 0.08454941657339443
+    },
+    "T3-cantilever-rot6|30": {
+      "nedo:shipped": 0.08683087236911852
+    },
+    "T3-cantilever-rot7|30": {
+      "nedo:shipped": 0.08554169428654691
+    },
+    "T3-cantilever-rot8|30": {
+      "nedo:shipped": 0.09888147835976446
+    },
+    "T3-cantilever-rot9|30": {
+      "nedo:shipped": 0.10568074379114403
+    },
+    "T3-cantilever-units|30": {
+      "nedo:shipped": 0.0753504964696088
+    },
+    "T3-drop-dt30|30": {
+      "nedo:shipped": 0.05210146956416996
+    },
+    "T3-drop-poisson0.45|30": {
+      "nedo:shipped": 0.0625628965796612
+    },
+    "T3-drop-poisson0.49|30": {
+      "nedo:shipped": 0.2731660544086501
+    },
+    "T3-drop-poisson0.499|30": {
+      "nedo:shipped": 0.36829292290176313
+    },
+    "T3-long-cantilever|30": {
+      "nedo:shipped": 0.1384493591727773
+    },
+    "T3-long-freefall|30": {
+      "nedo:shipped": 0.00793101886678509
+    },
+    "T3-long-rest|30": {
+      "nedo:shipped": 0.006601002487626002
+    },
+    "T4-bowl|30": {
+      "nedo:shipped": 0.11460656714741643
+    },
+    "T4-pile20|30": {
+      "nedo:shipped": 0.03430181354731943
+    },
+    "T4-stack10|30": {
+      "nedo:shipped": 0.05343149978830138
+    },
+    "T4-stack3|30": {
+      "nedo:shipped": 0.04754341456654352
+    }
+  },
+  "trivial": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "steps": 65,
+      "put_back": 0.28177643480401143,
+      "worst": 141508945.84120706
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "steps": 65,
+      "put_back": 0.00724117509225566,
+      "worst": 22.359696244046248
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "steps": 65,
+      "put_back": 6.402246734681494e-09,
+      "worst": 4.8582090215382125
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "steps": 65,
+      "put_back": 8.270545557778499e-10,
+      "worst": 1.4148222792570828
+    }
+  ],
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.27692307692307694,
+      "iterations": 16.0,
+      "ge": 93.04174733551213
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.13076923076923078,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.09903846153846153,
+      "iterations": 26.0,
+      "ge": 151.19283942020718
+    }
+  ],
+  "scaling": [
+    {
+      "method": "nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 5200,
+      "scanned": 5200,
+      "overshoot": 588,
+      "undershoot": 1077,
+      "increase": 228,
+      "length": 163,
+      "direction": 49,
+      "truncation": 16
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 10400,
+      "scanned": 10400,
+      "overshoot": 757,
+      "undershoot": 981,
+      "increase": 186,
+      "length": 148,
+      "truncation": 16,
+      "direction": 22
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 20800,
+      "scanned": 20800,
+      "overshoot": 1188,
+      "undershoot": 2095,
+      "increase": 559,
+      "length": 535,
+      "direction": 9,
+      "truncation": 15
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 31200,
+      "scanned": 31200,
+      "overshoot": 1881,
+      "undershoot": 3353,
+      "increase": 964,
+      "length": 914,
+      "truncation": 44,
+      "direction": 6
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "scanned": 14300,
+      "overshoot": 853,
+      "undershoot": 2093,
+      "increase": 281,
+      "length": 281
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 11700,
+      "scanned": 11700,
+      "overshoot": 696,
+      "undershoot": 1534,
+      "increase": 219,
+      "length": 108,
+      "direction": 25,
+      "truncation": 86
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T3",
+      "iterations": 36400,
+      "scanned": 36400,
+      "overshoot": 2106,
+      "undershoot": 3392,
+      "increase": 1333,
+      "length": 1274,
+      "direction": 58,
+      "truncation": 1
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T4",
+      "iterations": 5200,
+      "scanned": 5200,
+      "overshoot": 759,
+      "undershoot": 487,
+      "increase": 104,
+      "length": 97,
+      "direction": 3,
+      "truncation": 4
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 10400,
+      "scanned": 10400,
+      "overshoot": 733,
+      "undershoot": 709,
+      "increase": 346,
+      "length": 330,
+      "truncation": 16
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 20800,
+      "scanned": 20800,
+      "overshoot": 2337,
+      "undershoot": 4463,
+      "increase": 916,
+      "length": 773,
+      "direction": 86,
+      "truncation": 57
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 15600,
+      "scanned": 15600,
+      "overshoot": 644,
+      "undershoot": 1190,
+      "increase": 244,
+      "length": 236,
+      "truncation": 8
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 20800,
+      "scanned": 20800,
+      "overshoot": 700,
+      "undershoot": 1144,
+      "increase": 431,
+      "length": 421,
+      "truncation": 10
+    }
+  ]
+}

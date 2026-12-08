@@ -1,0 +1,20 @@
+{
+  "command": "train-lc",
+  "reference": "/home/chang940/nedo-runs/suite/reference",
+  "out": "/home/chang940/nedo-runs/suite/lc-train",
+  "scenes": [],
+  "cells": 0,
+  "budgets": [
+    5,
+    10,
+    20
+  ],
+  "steps": 4000,
+  "batch": 4,
+  "hidden": 32,
+  "learning_rate": 0.003,
+  "seed": 0,
+  "resume": null,
+  "log_every": 50,
+  "checkpoint_every": 500
+}

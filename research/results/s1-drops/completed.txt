@@ -1,0 +1,12 @@
+T2-drop-n10|bb-lag|300|forced
+T2-drop-n10|pncg-lag-c2|300|forced
+T2-drop-n10|pncg-lag-c4|300|forced
+T2-drop-n10|bb-lag-c4|300|forced
+T2-drop-n20|bb-lag|300|forced
+T2-drop-n20|pncg-lag-c2|300|forced
+T2-drop-n20|pncg-lag-c4|300|forced
+T2-drop-n20|bb-lag-c4|300|forced
+T2-drop-n40|bb-lag|300|forced
+T2-drop-n40|pncg-lag-c2|300|forced
+T2-drop-n40|pncg-lag-c4|300|forced
+T2-drop-n40|bb-lag-c4|300|forced

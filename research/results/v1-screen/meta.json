@@ -1,0 +1,48 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [
+      "T1",
+      "T4"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "nedo:shipped=assets/nedo/nedo.eqx",
+      "pncg",
+      "ncg",
+      "nedo:w96-s1-250k=~/nedo-runs/suite/checkpoints/adam3e4_seed1/step_0250000.eqx",
+      "nedo:w96-seed0-250k=~/nedo-runs/suite/stage2/v0-w96-seed0/step_0250000.eqx",
+      "nedo:w48-seed0-250k=~/nedo-runs/suite/stage2/v1-w48-seed0/step_0250000.eqx",
+      "nedo:w48-seed1-250k=~/nedo-runs/suite/stage2/v1-w48-seed1/step_0250000.eqx",
+      "nedo:w32-seed0-250k=~/nedo-runs/suite/stage2/v1-w32-seed0/step_0250000.eqx",
+      "nedo:w32-seed1-250k=~/nedo-runs/suite/stage2/v1-w32-seed1/step_0250000.eqx"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": null,
+    "budgets": [
+      5,
+      10,
+      20,
+      30
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": null,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/v1-screen"
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T22:58:14-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T22:34:41-0500",
+  "mem_fraction": "0.28"
+}

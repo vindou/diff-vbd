@@ -1,0 +1,74 @@
+T2-drop-n10                  pncg-lag[anchor=always]              K=300  steps   6  ratio 2.870e-05    16.6s
+T2-drop-n10                  pncg-lag[anchor=always][guess=previous] K=300  steps   6  ratio 2.739e-05    11.3s
+T2-drop-n10                  pncg-lag                             K=300  steps   6  ratio 3.327e-05     8.0s
+T2-drop-n10                  pncg-lag[guess=previous]             K=300  steps   6  ratio 2.737e-05    10.8s
+T2-drop-n10                  pncg-lag+g[anchor=always]            K=300  steps   6  ratio 2.855e-05    17.0s
+T2-drop-n10                  pncg-lag+g[anchor=always][guess=previous] K=300  steps   6  ratio 2.742e-05    12.9s
+T2-drop-n10                  pncg-lag+g                           K=300  steps   6  ratio 1.270e-04     9.5s
+T2-drop-n10                  pncg-lag+g[guess=previous]           K=300  steps   6  ratio 2.749e-05    13.2s
+pncg-lag-c2: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2[anchor=always]           K=300  steps   6  ratio 2.475e-05    11.4s
+pncg-lag-c2: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2[anchor=always][guess=previous] K=300  steps   6  ratio 2.764e-05     2.8s
+pncg-lag-c2: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2                          K=300  steps   6  ratio 2.488e-05     1.5s
+pncg-lag-c2: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2[guess=previous]          K=300  steps   6  ratio 2.773e-05     2.6s
+pncg-lag-c2+g: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2+g[anchor=always]         K=300  steps   6  ratio 2.475e-05     8.1s
+pncg-lag-c2+g: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2+g[anchor=always][guess=previous] K=300  steps   6  ratio 2.771e-05     3.8s
+pncg-lag-c2+g: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2+g                        K=300  steps   6  ratio 2.488e-05     2.4s
+pncg-lag-c2+g: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2+g[guess=previous]        K=300  steps   6  ratio 2.770e-05     2.8s
+T2-drop-n20                  pncg-lag[anchor=always]              K=300  steps   6  ratio 6.893e-02    27.0s
+T2-drop-n20                  pncg-lag[anchor=always][guess=previous] K=300  steps   6  ratio 6.342e+02    16.5s
+T2-drop-n20                  pncg-lag                             K=300  steps   6  ratio 8.366e-02    18.8s
+T2-drop-n20                  pncg-lag[guess=previous]             K=300  steps   6  ratio 8.252e+02    16.3s
+T2-drop-n20                  pncg-lag+g[anchor=always]            K=300  steps   6  ratio 7.156e-02    29.8s
+T2-drop-n20                  pncg-lag+g[anchor=always][guess=previous] K=300  steps   6  ratio 6.147e+02    25.5s
+T2-drop-n20                  pncg-lag+g                           K=300  steps   6  ratio 8.654e-02    23.5s
+T2-drop-n20                  pncg-lag+g[guess=previous]           K=300  steps   6  ratio 7.395e+02    16.4s
+pncg-lag-c2: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2[anchor=always]           K=300  steps   6  ratio 7.586e-02    23.6s
+pncg-lag-c2: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2[anchor=always][guess=previous] K=300  steps   6  ratio 1.224e-01    13.9s
+pncg-lag-c2: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2                          K=300  steps   6  ratio 1.102e-01    19.7s
+pncg-lag-c2: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2[guess=previous]          K=300  steps   6  ratio 1.776e-01    16.5s
+pncg-lag-c2+g: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2+g[anchor=always]         K=300  steps   6  ratio 7.266e-02    36.4s
+pncg-lag-c2+g: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2+g[anchor=always][guess=previous] K=300  steps   6  ratio 1.057e-01    36.1s
+pncg-lag-c2+g: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2+g                        K=300  steps   6  ratio 1.113e-01    23.8s
+pncg-lag-c2+g: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2+g[guess=previous]        K=300  steps   6  ratio 1.829e-01    22.9s
+T2-drop-n40                  pncg-lag[anchor=always]              K=300  steps   6  ratio 2.527e-03    45.1s
+T2-drop-n40                  pncg-lag[anchor=always][guess=previous] K=300  steps   6  ratio 8.119e+01    34.6s
+T2-drop-n40                  pncg-lag                             K=300  steps   6  ratio 3.009e-03    35.2s
+T2-drop-n40                  pncg-lag[guess=previous]             K=300  steps   6  ratio 9.711e+01    33.7s
+T2-drop-n40                  pncg-lag+g[anchor=always]            K=300  steps   6  ratio 2.714e-03    48.4s
+T2-drop-n40                  pncg-lag+g[anchor=always][guess=previous] K=300  steps   6  ratio 5.804e+01    24.1s
+T2-drop-n40                  pncg-lag+g                           K=300  steps   6  ratio 3.168e-03    22.9s
+T2-drop-n40                  pncg-lag+g[guess=previous]           K=300  steps   6  ratio 6.966e+01    22.2s
+pncg-lag-c2: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2[anchor=always]           K=300  steps   6  ratio 2.189e-03    27.9s
+pncg-lag-c2: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2[anchor=always][guess=previous] K=300  steps   6  ratio 2.244e-03    22.5s
+pncg-lag-c2: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2                          K=300  steps   6  ratio 2.537e-03    15.7s
+pncg-lag-c2: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2[guess=previous]          K=300  steps   6  ratio 2.780e-03    14.4s
+pncg-lag-c2+g: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2+g[anchor=always]         K=300  steps   6  ratio 1.938e-03    23.9s
+pncg-lag-c2+g: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2+g[anchor=always][guess=previous] K=300  steps   6  ratio 2.101e-03    34.8s
+pncg-lag-c2+g: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2+g                        K=300  steps   6  ratio 2.526e-03    27.0s
+pncg-lag-c2+g: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2+g[guess=previous]        K=300  steps   6  ratio 2.604e-03    44.8s
+TRACE DONE
+SUITE_EXIT 0

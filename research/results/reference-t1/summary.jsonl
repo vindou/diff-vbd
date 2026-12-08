@@ -1,0 +1,12 @@
+{"scene": "T1-cantilever-0", "vertices": 624, "steps": 20, "worst_ratio": 1.199647922091314e-06, "median_iterations": 7.0, "seconds": 25.3}
+{"scene": "T1-cantilever-1", "vertices": 744, "steps": 20, "worst_ratio": 3.1249399828554744e-06, "median_iterations": 10.0, "seconds": 8.4}
+{"scene": "T1-pulled_bar-0", "vertices": 400, "steps": 20, "worst_ratio": 3.950679220266437e-11, "median_iterations": 3.0, "seconds": 2.6}
+{"scene": "T1-pulled_bar-1", "vertices": 288, "steps": 20, "worst_ratio": 2.483716308252475e-11, "median_iterations": 4.0, "seconds": 2.6}
+{"scene": "T1-twisted_bar-0", "vertices": 1085, "steps": 20, "worst_ratio": 3.222222275792321e-07, "median_iterations": 4.0, "seconds": 2.7}
+{"scene": "T1-twisted_bar-1", "vertices": 770, "steps": 20, "worst_ratio": 7.926982707158942e-11, "median_iterations": 4.0, "seconds": 4.7}
+{"scene": "T1-drop_on_plane-0", "vertices": 432, "steps": 20, "worst_ratio": 1.270516283989111e-08, "median_iterations": 6.0, "seconds": 4.8}
+{"scene": "T1-drop_on_plane-1", "vertices": 150, "steps": 20, "worst_ratio": 4.3068831093182475e-11, "median_iterations": 3.0, "seconds": 3.9}
+{"scene": "T1-drop_on_sphere-0", "vertices": 160, "steps": 20, "worst_ratio": 6.644690791617582e-11, "median_iterations": 4.0, "seconds": 4.0}
+{"scene": "T1-drop_on_sphere-1", "error": "ValueError: invalid scene: starts inside a collider (signed distance -0.0111)"}
+{"scene": "T1-stacked_bodies-0", "vertices": 324, "steps": 20, "worst_ratio": 2.3364121121318784e-08, "median_iterations": 4.5, "seconds": 25.5}
+{"scene": "T1-stacked_bodies-1", "vertices": 226, "steps": 20, "worst_ratio": 2.7861786931922255e-08, "median_iterations": 9.0, "seconds": 28.7}

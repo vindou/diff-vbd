@@ -1,0 +1,3051 @@
+{
+  "invalid": [
+    "T1-drop_on_sphere-1: starts inside a collider (signed distance -0.0111)"
+  ],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5,
+    "evals_hvp": 2.0,
+    "evals_network": 0.5,
+    "evals_block": 3.0
+  },
+  "overall": [
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1207477842724095,
+      "low": 0.07025105764446561,
+      "high": 0.21886003756623845,
+      "worst": 1.0401291926569425,
+      "energy_gap": 0.01602512467301515,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.470893495134078
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.018213575570142634,
+      "low": 0.006457087554959079,
+      "high": 0.0531784032560283,
+      "worst": 0.5622125418047337,
+      "energy_gap": 0.00037660891129073326,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.067789505934343
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0006820216520670477,
+      "low": 0.00010390534371834415,
+      "high": 0.005227641943840143,
+      "worst": 0.24460701424939882,
+      "energy_gap": 7.464792692344307e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.217211501090787
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 3.7532424197783425e-05,
+      "low": 1.892233794658839e-06,
+      "high": 0.0007382305690746005,
+      "worst": 0.10804025147756367,
+      "energy_gap": 2.534384105950218e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.451865504379384
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.11722950754265271,
+      "low": 0.059485135433998575,
+      "high": 0.22479153731414633,
+      "worst": 0.7748944167175561,
+      "energy_gap": 0.01779442646918029,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.4798310049809515
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.014592193878940632,
+      "low": 0.004347165179069662,
+      "high": 0.049405287561438485,
+      "worst": 0.6366741159488127,
+      "energy_gap": 0.00028706187200829356,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.133352497883607
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0006895799238713448,
+      "low": 9.128749779025722e-05,
+      "high": 0.005215139898377769,
+      "worst": 0.2617057233778978,
+      "energy_gap": 7.445228923639189e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.170017500873655
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 4.136296603230795e-05,
+      "low": 2.1379074663016946e-06,
+      "high": 0.0008362862565299058,
+      "worst": 0.14573472108075078,
+      "energy_gap": 4.84976242387446e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.38708250236232
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1015158591867824,
+      "low": 0.052477074285149666,
+      "high": 0.19242449898475,
+      "worst": 0.8496068726574979,
+      "energy_gap": 0.010852441388524274,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.49787000293145
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.012530296593220079,
+      "low": 0.0033399746928642663,
+      "high": 0.0445851404629893,
+      "worst": 0.5536363995613555,
+      "energy_gap": 0.0001848562990433938,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.973185998911504
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00048262778836653597,
+      "low": 5.2789258835401956e-05,
+      "high": 0.004194306298088748,
+      "worst": 0.23965815283499708,
+      "energy_gap": 3.3676556545972117e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.11011400341522
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 2.0633042071093947e-05,
+      "low": 7.763622889798408e-07,
+      "high": 0.0005876084950616426,
+      "worst": 0.1092037631355899,
+      "energy_gap": 1.1510181128987609e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.12612900196109
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08249226015104887,
+      "low": 0.040314712100116584,
+      "high": 0.16298005358045747,
+      "worst": 0.8944806502881495,
+      "energy_gap": 0.007090595033975302,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.426223997550551
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0072557866674015795,
+      "low": 0.001610118567588646,
+      "high": 0.03231708708257315,
+      "worst": 0.5021777590122137,
+      "energy_gap": 5.684526002208039e-05,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.155714993539732
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00024672073107959,
+      "low": 2.2091792331381324e-05,
+      "high": 0.0026442667206499956,
+      "worst": 0.1544819229364816,
+      "energy_gap": 7.743129573428323e-08,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.255679496272933
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 8.824757615597608e-06,
+      "low": 3.032787812321718e-07,
+      "high": 0.00038408380076504614,
+      "worst": 0.06098609919341256,
+      "energy_gap": 2.9316928563750283e-10,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.583529494411778
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.19646277938851683,
+      "low": 0.12653790857638866,
+      "high": 0.3154653048763808,
+      "worst": 0.9115389607198843,
+      "energy_gap": 0.034574121285831684,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.604601498111151
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.02856045328274176,
+      "low": 0.00976866343705071,
+      "high": 0.08220816467972882,
+      "worst": 0.7618366826224513,
+      "energy_gap": 0.0008594183950783494,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.656313501182012
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0016509046179530359,
+      "low": 0.000304969604748939,
+      "high": 0.009112292890226813,
+      "worst": 0.3572724342064873,
+      "energy_gap": 3.3656859635574542e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.350243494845927
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.0011651079476884282,
+      "low": 0.0002465722625145936,
+      "high": 0.006138528084262121,
+      "worst": 0.21382278657291343,
+      "energy_gap": 2.369766056231669e-06,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.492987499688752
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.11168510152431797,
+      "low": 0.06294723943180718,
+      "high": 0.20129909885575947,
+      "worst": 0.7731641739928207,
+      "energy_gap": 0.0131411262833705,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.2547695051762275
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.014271195017039646,
+      "low": 0.004544746427821297,
+      "high": 0.04840174098435376,
+      "worst": 0.64231133345145,
+      "energy_gap": 0.00020484336943990257,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.031876004883088
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0006810498539800655,
+      "low": 9.868538064075924e-05,
+      "high": 0.0054611479348681225,
+      "worst": 0.30925650449090136,
+      "energy_gap": 5.862720426360798e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.022743504028767
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 5.047410244473452e-05,
+      "low": 3.664789351844061e-06,
+      "high": 0.0007336125016820735,
+      "worst": 0.16198444660722655,
+      "energy_gap": 6.234099518569632e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.432498505921103
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.18147223899361295,
+      "low": 0.11782176600756934,
+      "high": 0.3042264684755075,
+      "worst": 1.050761835222349,
+      "energy_gap": 0.031234971427620464,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.424631501431577
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.03449584956139949,
+      "low": 0.015192953462956236,
+      "high": 0.08443577615075092,
+      "worst": 0.5903203604476067,
+      "energy_gap": 0.0011089893823546955,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.894395505194552
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0008372129285064622,
+      "low": 8.165516502400755e-05,
+      "high": 0.007540136045767378,
+      "worst": 0.3435691943969766,
+      "energy_gap": 8.621558279948055e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.310989005025476
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 4.767527219241702e-05,
+      "low": 1.686115970276704e-06,
+      "high": 0.0012987508561676509,
+      "worst": 0.20784491282364623,
+      "energy_gap": 5.912325703532446e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.00908149400493
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.10350880418587553,
+      "low": 0.05939488569927948,
+      "high": 0.18398062525219824,
+      "worst": 0.7274224018996073,
+      "energy_gap": 0.011392549562333779,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.452719499066006
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.01005072429850682,
+      "low": 0.0022341286684875337,
+      "high": 0.039557148399773624,
+      "worst": 0.5317582013401578,
+      "energy_gap": 0.00010580298348981671,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.883580499968957
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0002905198608466122,
+      "low": 2.871777360903495e-05,
+      "high": 0.0030350812450747403,
+      "worst": 0.20784248118000717,
+      "energy_gap": 1.0566391189540746e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.327781500469428
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 1.0106459523671355e-05,
+      "low": 2.584419681035367e-07,
+      "high": 0.0003424644872938976,
+      "worst": 0.09221993646946267,
+      "energy_gap": 5.445381031906002e-10,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.425320002483204
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.09930943103623857,
+      "low": 0.051040684191677996,
+      "high": 0.19498147608595628,
+      "worst": 1.1056848491879223,
+      "energy_gap": 0.009874356632186602,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.361121006193571
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.008716978599115703,
+      "low": 0.0021015984166543496,
+      "high": 0.03740829001332514,
+      "worst": 0.5617080409874218,
+      "energy_gap": 7.431504390915528e-05,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.983455001725815
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00023825830555932405,
+      "low": 2.2383582501377552e-05,
+      "high": 0.002985175116288424,
+      "worst": 0.19575322661220143,
+      "energy_gap": 5.717471833541952e-08,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.248245497583412
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 7.666837938536286e-06,
+      "low": 2.3219827179466088e-07,
+      "high": 0.0003116062092505921,
+      "worst": 0.06094062891543631,
+      "energy_gap": 1.609571189335331e-10,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.39753149781609
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1683468571154156,
+      "low": 0.11020350510855195,
+      "high": 0.2649241701129748,
+      "worst": 0.910618468844733,
+      "energy_gap": 0.031999826033428255,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.348311508190818
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.02740460273791509,
+      "low": 0.009560563552285111,
+      "high": 0.07550465526752169,
+      "worst": 0.7520041452846536,
+      "energy_gap": 0.0008467271923132963,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.965270499174949
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0011184109118010925,
+      "low": 0.00019221573856212343,
+      "high": 0.0070398364526127084,
+      "worst": 0.28432962762681663,
+      "energy_gap": 2.0219784487682784e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.056427498871926
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 7.855934604915918e-05,
+      "low": 6.011888781350082e-06,
+      "high": 0.0014181377664772379,
+      "worst": 0.15418181114006757,
+      "energy_gap": 1.1867859431293873e-08,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.393774491618387
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.20522783726889096,
+      "low": 0.136363811991162,
+      "high": 0.3232700862738901,
+      "worst": 0.8594540596286632,
+      "energy_gap": 0.0333363847728433,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.284044997300953
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.047726529705483106,
+      "low": 0.018502141957759406,
+      "high": 0.13281094726534876,
+      "worst": 1.0297829945543846,
+      "energy_gap": 0.001916501786708161,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.977493496786337
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0038578510505021466,
+      "low": 0.000656453331315163,
+      "high": 0.02805823375586022,
+      "worst": 0.774608155554537,
+      "energy_gap": 1.3394930001457142e-05,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.238376505090855
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.0005252608448871807,
+      "low": 4.150153133162453e-05,
+      "high": 0.0077552625618934725,
+      "worst": 0.5790921369899368,
+      "energy_gap": 2.9835227326319035e-07,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.449835999694187
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.16089318847265507,
+      "low": 0.10338139559354362,
+      "high": 0.2640353149598556,
+      "worst": 0.938168948700353,
+      "energy_gap": 0.023973622396001645,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.3282379996962845
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.027569139123096387,
+      "low": 0.009416459763873477,
+      "high": 0.08562732935467354,
+      "worst": 0.9411181709934012,
+      "energy_gap": 0.0008376848801189395,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.267953508242499
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0013451335635045042,
+      "low": 0.00016696046139542123,
+      "high": 0.011122424230603079,
+      "worst": 0.6381121503656974,
+      "energy_gap": 2.557653072830874e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.517951000016183
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.00012638371654359932,
+      "low": 6.382961481953611e-06,
+      "high": 0.002379586012861173,
+      "worst": 0.5223270877474349,
+      "energy_gap": 2.405494333765997e-08,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.204390999220777
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.129926420634901,
+      "low": 0.08038833317279306,
+      "high": 0.23536333276738827,
+      "worst": 0.9429612685794291,
+      "energy_gap": 0.015821904363423227,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.450184497225564
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.018626621402735206,
+      "low": 0.006022494188849295,
+      "high": 0.0625223983232016,
+      "worst": 0.7644317569545893,
+      "energy_gap": 0.00033168302390248973,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.075688998564146
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0007988486078343062,
+      "low": 0.00010688893581604447,
+      "high": 0.006567464834511563,
+      "worst": 0.3451704306787215,
+      "energy_gap": 8.094628998530649e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.175707998219877
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 6.835321414435364e-05,
+      "low": 5.284671927960606e-06,
+      "high": 0.0012431519013793527,
+      "worst": 0.19070447080622877,
+      "energy_gap": 5.876114986164086e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.454444496659562
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.12656397118200036,
+      "low": 0.07205972392721875,
+      "high": 0.22369368174715945,
+      "worst": 1.0135591528799628,
+      "energy_gap": 0.015361254109651995,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.390746995748486
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.01783240312076372,
+      "low": 0.0061601407717829584,
+      "high": 0.055637608887976926,
+      "worst": 0.6686316608514538,
+      "energy_gap": 0.0002994364218731499,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.911438497307245
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0009051334386328142,
+      "low": 0.00014310128459306425,
+      "high": 0.006360897613921678,
+      "worst": 0.2752263427003687,
+      "energy_gap": 1.0040370184524194e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 13.9691220028908
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 7.516915234077456e-05,
+      "low": 5.653901866347238e-06,
+      "high": 0.001120131734564072,
+      "worst": 0.14017779328223054,
+      "energy_gap": 8.007785426474396e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.422124001721386
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.252742845693002,
+      "low": 0.17197104808873645,
+      "high": 0.39261359376324995,
+      "worst": 1.4531840575974968,
+      "energy_gap": 0.05812365098438768,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.410324502212461
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.058658203394030745,
+      "low": 0.025965388859620502,
+      "high": 0.1312375339187295,
+      "worst": 0.8364236657147434,
+      "energy_gap": 0.0031460935944478234,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.013752001919784
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.004800688018364645,
+      "low": 0.0011194608092360415,
+      "high": 0.020503897526218465,
+      "worst": 0.510890102230176,
+      "energy_gap": 2.7863635165359545e-05,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.146586996503174
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.0005315797444370077,
+      "low": 6.797046588769955e-05,
+      "high": 0.004321531022490979,
+      "worst": 0.23995875522530238,
+      "energy_gap": 3.963698620757649e-07,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.382308499189094
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.13723585309824599,
+      "low": 0.08116742143271118,
+      "high": 0.230249711866953,
+      "worst": 0.8816828891672747,
+      "energy_gap": 0.022023573221925916,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.384113999956753
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.022747622997643456,
+      "low": 0.00869769838718571,
+      "high": 0.061867762881096786,
+      "worst": 0.6378611068435799,
+      "energy_gap": 0.0006735169150507638,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.913433004636317
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.001969275953945556,
+      "low": 0.00040415151080481446,
+      "high": 0.010537429857485946,
+      "worst": 0.3728148929400916,
+      "energy_gap": 5.8193602664795886e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.28214400948491
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.0002476963981219763,
+      "low": 2.5359481192918098e-05,
+      "high": 0.0026953575455963353,
+      "worst": 0.24328453665957894,
+      "energy_gap": 1.0711640730918524e-07,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.01070950407302
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1600372635277902,
+      "low": 0.10682738144672878,
+      "high": 0.2647685637021883,
+      "worst": 1.0223374245980652,
+      "energy_gap": 0.024982687542777066,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.582735499250703
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.028150827832687166,
+      "low": 0.010500251955462508,
+      "high": 0.07259258367320957,
+      "worst": 0.7763457973565395,
+      "energy_gap": 0.0008560286037061968,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 9.03909499902511
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0016739251348808144,
+      "low": 0.0003053016132849038,
+      "high": 0.009542881323644902,
+      "worst": 0.3544116172967451,
+      "energy_gap": 3.4853977798879775e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.597045505070128
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.00013672109865607367,
+      "low": 1.168555540471737e-05,
+      "high": 0.0017778976942657838,
+      "worst": 0.21151907644241122,
+      "energy_gap": 2.525465479933088e-08,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.39863450388657
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.12159798249599969,
+      "low": 0.07163547812057017,
+      "high": 0.20872647361500388,
+      "worst": 0.8242642968018912,
+      "energy_gap": 0.015113399589556955,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.422457001463044
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.017983918127508224,
+      "low": 0.006628977169571815,
+      "high": 0.05166825780317532,
+      "worst": 0.5429970280274811,
+      "energy_gap": 0.00038656165482938034,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.971096998720895
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0011104152180557339,
+      "low": 0.00019154923917091108,
+      "high": 0.0075825330602371935,
+      "worst": 0.2637062124528364,
+      "energy_gap": 1.8929125083307028e-06,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.035603497177362
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.00011653014618170427,
+      "low": 9.378592914207834e-06,
+      "high": 0.001763687045562049,
+      "worst": 0.17536421224319784,
+      "energy_gap": 3.787465261227789e-08,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.45996050199028
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.14300904357115427,
+      "low": 0.08645824415306184,
+      "high": 0.24579105205198376,
+      "worst": 1.0220485225805909,
+      "energy_gap": 0.018213288639699926,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.305881499429233
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.01835381180846104,
+      "low": 0.006407333730535207,
+      "high": 0.05646728527517588,
+      "worst": 0.7449479473541231,
+      "energy_gap": 0.00029774405171326487,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.88700649375096
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.000745682743448147,
+      "low": 0.00010145878977180496,
+      "high": 0.006198038345380833,
+      "worst": 0.43351883077742864,
+      "energy_gap": 6.261692113621796e-07,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.159787504468113
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 4.704897318543617e-05,
+      "low": 3.115415121790807e-06,
+      "high": 0.0009470093680170701,
+      "worst": 0.18742207271312067,
+      "energy_gap": 2.6822953726887167e-09,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.09360199351795
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1958491110680024,
+      "low": 0.12632642788981793,
+      "high": 0.30992373099473497,
+      "worst": 0.9783978696466828,
+      "energy_gap": 0.03325658346963619,
+      "ge_per_step": 7.5,
+      "failures": 0,
+      "ms_per_step": 6.587564996152651
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.04181465752426897,
+      "low": 0.019676191011292185,
+      "high": 0.09952945954504276,
+      "worst": 0.6891601527503085,
+      "energy_gap": 0.0019575917272204747,
+      "ge_per_step": 15.0,
+      "failures": 0,
+      "ms_per_step": 8.988469497126061
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.004864347089807814,
+      "low": 0.0012749184468298258,
+      "high": 0.01864057651721189,
+      "worst": 0.3633416675437498,
+      "energy_gap": 3.223986864334565e-05,
+      "ge_per_step": 30.0,
+      "failures": 0,
+      "ms_per_step": 14.36263649520697
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.0009646898453408192,
+      "low": 0.00019553420564904331,
+      "high": 0.006310302405564158,
+      "worst": 0.2265677920715543,
+      "energy_gap": 1.3601227001017198e-06,
+      "ge_per_step": 45.0,
+      "failures": 0,
+      "ms_per_step": 19.457745998806786
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.1761087303939993,
+      "low": 0.005366328908949902,
+      "high": 2.66777405268484,
+      "worst": 102.45317483718887,
+      "energy_gap": 0.1031846187743862,
+      "ge_per_step": 0.0,
+      "failures": 0,
+      "ms_per_step": 14.721667001140304
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.03465943502981549,
+      "low": 0.0005504621265422496,
+      "high": 1.0873685603299108,
+      "worst": 58.700600507088,
+      "energy_gap": 0.0022254328682711484,
+      "ge_per_step": 0.0,
+      "failures": 0,
+      "ms_per_step": 26.736519495898392
+    },
+    {
+      "method": "vbd",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.006830108248035457,
+      "low": 0.00015323597256820272,
+      "high": 0.22116943847275308,
+      "worst": 26.258825557772752,
+      "energy_gap": 9.530989856729883e-05,
+      "ge_per_step": 0.0,
+      "failures": 0,
+      "ms_per_step": 52.050405502086505
+    },
+    {
+      "method": "vbd",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 0.0015595417082710267,
+      "low": 2.9508264743245426e-05,
+      "high": 0.07153475616640452,
+      "worst": 12.943021101166051,
+      "energy_gap": 4.9059893609428015e-06,
+      "ge_per_step": 0.0,
+      "failures": 0,
+      "ms_per_step": 77.09828900260618
+    }
+  ],
+  "tiers": {},
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7909090909090909,
+      "iterations": 14.0,
+      "ge": 21.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6090909090909091,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.35,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7954545454545454,
+      "iterations": 16.0,
+      "ge": 24.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5636363636363636,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.32272727272727275,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 14.0,
+      "ge": 21.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5590909090909091,
+      "iterations": 21.0,
+      "ge": 31.5
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.34545454545454546,
+      "iterations": 26.0,
+      "ge": 39.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 14.0,
+      "ge": 21.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6045454545454545,
+      "iterations": 20.0,
+      "ge": 30.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.4590909090909091,
+      "iterations": 26.0,
+      "ge": 39.0
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.6227272727272727,
+      "iterations": 17.0,
+      "ge": 25.5
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.32272727272727275,
+      "iterations": 23.0,
+      "ge": 34.5
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.11363636363636363,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7954545454545454,
+      "iterations": 16.0,
+      "ge": 24.0
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5954545454545455,
+      "iterations": 23.0,
+      "ge": 34.5
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.21818181818181817,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7454545454545455,
+      "iterations": 13.0,
+      "ge": 19.5
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5363636363636364,
+      "iterations": 20.0,
+      "ge": 30.0
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.3181818181818182,
+      "iterations": 27.0,
+      "ge": 40.5
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7954545454545454,
+      "iterations": 14.0,
+      "ge": 21.0
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6227272727272727,
+      "iterations": 20.0,
+      "ge": 30.0
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.41818181818181815,
+      "iterations": 26.0,
+      "ge": 39.0
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8045454545454546,
+      "iterations": 14.0,
+      "ge": 21.0
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6363636363636364,
+      "iterations": 20.0,
+      "ge": 30.0
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.4590909090909091,
+      "iterations": 26.0,
+      "ge": 39.0
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7909090909090909,
+      "iterations": 15.0,
+      "ge": 22.5
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5136363636363637,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.21818181818181817,
+      "iterations": 27.0,
+      "ge": 40.5
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.6681818181818182,
+      "iterations": 15.0,
+      "ge": 22.5
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.42727272727272725,
+      "iterations": 25.0,
+      "ge": 37.5
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.06363636363636363,
+      "iterations": 27.5,
+      "ge": 41.25
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7545454545454545,
+      "iterations": 16.0,
+      "ge": 24.0
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5363636363636364,
+      "iterations": 23.0,
+      "ge": 34.5
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.18636363636363637,
+      "iterations": 27.0,
+      "ge": 40.5
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 14.0,
+      "ge": 21.0
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5181818181818182,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.24545454545454545,
+      "iterations": 27.0,
+      "ge": 40.5
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 15.0,
+      "ge": 22.5
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.55,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.2409090909090909,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.75,
+      "iterations": 15.0,
+      "ge": 22.5
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.4,
+      "iterations": 24.0,
+      "ge": 36.0
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.02727272727272727,
+      "iterations": 29.5,
+      "ge": 44.25
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7863636363636364,
+      "iterations": 17.0,
+      "ge": 25.5
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.509090909090909,
+      "iterations": 25.0,
+      "ge": 37.5
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.04090909090909091,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 16.0,
+      "ge": 24.0
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.55,
+      "iterations": 24.0,
+      "ge": 36.0
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.08636363636363636,
+      "iterations": 29.0,
+      "ge": 43.5
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7909090909090909,
+      "iterations": 15.0,
+      "ge": 22.5
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.4954545454545455,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.16363636363636364,
+      "iterations": 29.0,
+      "ge": 43.5
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 15.0,
+      "ge": 22.5
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.5727272727272728,
+      "iterations": 22.0,
+      "ge": 33.0
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.31363636363636366,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.759090909090909,
+      "iterations": 17.0,
+      "ge": 25.5
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.2909090909090909,
+      "iterations": 28.0,
+      "ge": 42.0
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.013636363636363636,
+      "iterations": 29.0,
+      "ge": 43.5
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 14,
+      "length": 14
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 27,
+      "length": 27
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 24,
+      "length": 24
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 118,
+      "length": 118
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 18,
+      "length": 18
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 24,
+      "length": 24
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 86,
+      "length": 86
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 23,
+      "length": 23
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 39,
+      "length": 39
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 66,
+      "length": 66
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 181,
+      "length": 181
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 18,
+      "length": 18
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 40,
+      "length": 40
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 231,
+      "length": 231
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 25,
+      "length": 25
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 50,
+      "length": 50
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 63,
+      "length": 53,
+      "direction": 10
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 178,
+      "length": 81,
+      "direction": 97
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 21,
+      "length": 21
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 36,
+      "length": 36
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 36,
+      "length": 36
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 118,
+      "length": 118
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 51,
+      "length": 51
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 106,
+      "length": 106
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 114,
+      "length": 114
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 196,
+      "length": 196
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 26,
+      "length": 26
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 34,
+      "length": 34
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 36,
+      "length": 36
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 200,
+      "length": 200
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 32,
+      "length": 32
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 29,
+      "length": 29
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 210,
+      "length": 210
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 50,
+      "length": 50
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 78,
+      "length": 78
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 114,
+      "length": 114
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 211,
+      "length": 211
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 52,
+      "length": 52
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 88,
+      "length": 88
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 116,
+      "length": 115,
+      "direction": 1
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 170,
+      "length": 169,
+      "direction": 1
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 41,
+      "length": 40,
+      "direction": 1
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 74,
+      "length": 74
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 56,
+      "length": 56
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 99,
+      "length": 98,
+      "direction": 1
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 23,
+      "length": 23
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 40,
+      "length": 40
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 103,
+      "length": 103
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 14,
+      "length": 14
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 27,
+      "length": 27
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 103,
+      "length": 103
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 79,
+      "length": 76,
+      "direction": 3
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 106,
+      "length": 104,
+      "direction": 2
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 129,
+      "length": 127,
+      "direction": 2
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 177,
+      "length": 176,
+      "direction": 1
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 10,
+      "length": 10
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 39,
+      "length": 39
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 28,
+      "length": 28
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 29,
+      "length": 29
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 60,
+      "length": 60
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 10,
+      "length": 10
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 56,
+      "length": 56
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 21,
+      "length": 21
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 24,
+      "length": 24
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 27,
+      "length": 27
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 101,
+      "length": 101
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 22,
+      "length": 22
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 30,
+      "length": 30
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 183,
+      "length": 183
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 147,
+      "length": 147
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 309,
+      "length": 309
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 301,
+      "length": 301
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 316,
+      "length": 209,
+      "direction": 107
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 211,
+      "length": 211
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 467,
+      "length": 467
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 296,
+      "length": 296
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 309,
+      "length": 309
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 453,
+      "length": 453
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 426,
+      "length": 424,
+      "direction": 2
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 270,
+      "length": 268,
+      "direction": 2
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 207,
+      "length": 207
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 163,
+      "length": 163
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 491,
+      "length": 483,
+      "direction": 8
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 70,
+      "length": 70
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 155,
+      "length": 155
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 91,
+      "length": 91
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 173,
+      "length": 173
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 80,
+      "length": 80
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 96,
+      "length": 96
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 62,
+      "length": 62
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:adam3e4_seed1@100k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 70,
+      "length": 70
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 69,
+      "length": 69
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 5,
+      "length": 5
+    },
+    {
+      "method": "nedo:adam3e4_seed1@150k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 3,
+      "length": 3
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 107,
+      "length": 107
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 157,
+      "length": 157
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 36,
+      "length": 36
+    },
+    {
+      "method": "nedo:adam3e4_seed1@250k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 178,
+      "length": 178
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 72,
+      "length": 72
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 36,
+      "length": 36
+    },
+    {
+      "method": "nedo:adam3e4_seed1@500k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 15,
+      "length": 15
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 80,
+      "length": 45,
+      "direction": 35
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 169,
+      "length": 155,
+      "direction": 14
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 26,
+      "length": 5,
+      "direction": 21
+    },
+    {
+      "method": "nedo:adam3e4_seed1@50k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 41,
+      "length": 4,
+      "direction": 37
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 77,
+      "length": 77
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 117,
+      "length": 117
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 6,
+      "length": 6
+    },
+    {
+      "method": "nedo:adam_seed0@100k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 11,
+      "length": 11
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 106,
+      "length": 106
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 317,
+      "length": 317
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 29,
+      "length": 29
+    },
+    {
+      "method": "nedo:adam_seed0@150k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 15,
+      "length": 15
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 177,
+      "length": 177
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 82,
+      "length": 82
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:adam_seed0@250k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 25,
+      "length": 25
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 175,
+      "length": 175
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 108,
+      "length": 108
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 15,
+      "length": 15
+    },
+    {
+      "method": "nedo:adam_seed0@500k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 11,
+      "length": 11
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 71,
+      "length": 71
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 350,
+      "length": 350
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 24,
+      "length": 24
+    },
+    {
+      "method": "nedo:adam_seed0@50k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 8,
+      "length": 8
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 82,
+      "length": 82
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 268,
+      "length": 266,
+      "direction": 2
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "nedo:paper_seed0@100k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 206,
+      "length": 204,
+      "direction": 2
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:paper_seed0@150k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 7,
+      "length": 7
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 60,
+      "length": 60
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 138,
+      "length": 138
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 2,
+      "length": 2
+    },
+    {
+      "method": "nedo:paper_seed0@250k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 7,
+      "length": 7
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 71,
+      "length": 71
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 59,
+      "length": 59
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 5,
+      "length": 5
+    },
+    {
+      "method": "nedo:paper_seed0@500k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 28,
+      "length": 28
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 73,
+      "length": 73
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 296,
+      "length": 288,
+      "direction": 8
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 60,
+      "length": 60
+    },
+    {
+      "method": "nedo:paper_seed0@50k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 62,
+      "length": 62
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 23,
+      "length": 23
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 32,
+      "length": 32
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 6,
+      "length": 6
+    },
+    {
+      "method": "nedo:paper_seed1@100k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 34,
+      "length": 34
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 106,
+      "length": 106
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 15,
+      "length": 15
+    },
+    {
+      "method": "nedo:paper_seed1@150k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 47,
+      "length": 47
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 35,
+      "length": 35
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 8,
+      "length": 8
+    },
+    {
+      "method": "nedo:paper_seed1@250k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 1,
+      "length": 1
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 75,
+      "length": 75
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 78,
+      "length": 78
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "nedo:paper_seed1@500k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 11,
+      "length": 11
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:paper_seed1@50k",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 15,
+      "length": 15
+    }
+  ]
+}

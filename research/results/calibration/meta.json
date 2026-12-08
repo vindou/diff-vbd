@@ -1,0 +1,49 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [
+      "T1"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "vbd",
+      "nedo:adam3e4_seed1@50k=~/nedo-runs/suite/checkpoints/adam3e4_seed1/step_0050000.eqx",
+      "nedo:adam3e4_seed1@100k=~/nedo-runs/suite/checkpoints/adam3e4_seed1/step_0100000.eqx",
+      "nedo:adam3e4_seed1@150k=~/nedo-runs/suite/checkpoints/adam3e4_seed1/step_0150000.eqx",
+      "nedo:adam3e4_seed1@250k=~/nedo-runs/suite/checkpoints/adam3e4_seed1/step_0250000.eqx",
+      "nedo:adam3e4_seed1@500k=~/nedo-runs/suite/checkpoints/adam3e4_seed1/step_0500000.eqx",
+      "nedo:paper_seed1@50k=~/nedo-runs/suite/checkpoints/paper_seed1/step_0050000.eqx",
+      "nedo:paper_seed1@100k=~/nedo-runs/suite/checkpoints/paper_seed1/step_0100000.eqx",
+      "nedo:paper_seed1@150k=~/nedo-runs/suite/checkpoints/paper_seed1/step_0150000.eqx",
+      "nedo:paper_seed1@250k=~/nedo-runs/suite/checkpoints/paper_seed1/step_0250000.eqx",
+      "nedo:paper_seed1@500k=~/nedo-runs/suite/checkpoints/paper_seed1/step_0500000.eqx",
+      "nedo:adam_seed0@50k=~/nedo-runs/suite/checkpoints/adam_seed0/step_0050000.eqx",
+      "nedo:adam_seed0@100k=~/nedo-runs/suite/checkpoints/adam_seed0/step_0100000.eqx",
+      "nedo:adam_seed0@150k=~/nedo-runs/suite/checkpoints/adam_seed0/step_0150000.eqx",
+      "nedo:adam_seed0@250k=~/nedo-runs/suite/checkpoints/adam_seed0/step_0250000.eqx",
+      "nedo:adam_seed0@500k=~/nedo-runs/suite/checkpoints/adam_seed0/step_0500000.eqx",
+      "nedo:paper_seed0@50k=~/nedo-runs/suite/checkpoints/paper_seed0/step_0050000.eqx",
+      "nedo:paper_seed0@100k=~/nedo-runs/suite/checkpoints/paper_seed0/step_0100000.eqx",
+      "nedo:paper_seed0@150k=~/nedo-runs/suite/checkpoints/paper_seed0/step_0150000.eqx",
+      "nedo:paper_seed0@250k=~/nedo-runs/suite/checkpoints/paper_seed0/step_0250000.eqx",
+      "nedo:paper_seed0@500k=~/nedo-runs/suite/checkpoints/paper_seed0/step_0500000.eqx"
+    ],
+    "budgets": [
+      5,
+      10,
+      20,
+      30
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": null,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/calibration"
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T00:18:07-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T00:17:34-0500",
+  "mem_fraction": "0.80"
+}

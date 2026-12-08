@@ -1,0 +1,1575 @@
+{
+  "invalid": [
+    "T1-drop_on_sphere-1: starts inside a collider (signed distance -0.0111)"
+  ],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 15,
+      "ratio": 0.15018881115822838,
+      "low": 0.07223929991495495,
+      "high": 0.3174689498486576,
+      "worst": 1.1649011668057359,
+      "energy_gap": 0.021953268043571155,
+      "ge_per_step": 29.075546042347536,
+      "failures": 0,
+      "ms_per_step": 8.951798008638434
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 15,
+      "ratio": 0.021170439929050634,
+      "low": 0.004895741395366381,
+      "high": 0.08397649614431947,
+      "worst": 0.6107037522628388,
+      "energy_gap": 0.00043969716092613967,
+      "ge_per_step": 58.15109208469507,
+      "failures": 0,
+      "ms_per_step": 11.701614988851361
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scenes": 15,
+      "ratio": 0.001319773909799764,
+      "low": 0.00013014056232045628,
+      "high": 0.012505238771585197,
+      "worst": 0.2029524003310187,
+      "energy_gap": 2.068447853207255e-06,
+      "ge_per_step": 116.30218416939015,
+      "failures": 0,
+      "ms_per_step": 17.130904001533054
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "scenes": 15,
+      "ratio": 8.993772242354654e-05,
+      "low": 3.876539766692268e-06,
+      "high": 0.002011713582442727,
+      "worst": 0.11916992013276445,
+      "energy_gap": 2.4653810557450735e-08,
+      "ge_per_step": 174.4532762540852,
+      "failures": 0,
+      "ms_per_step": 23.15391699085012
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 5,
+      "scenes": 15,
+      "ratio": 0.14947702103221985,
+      "low": 0.06813149375844574,
+      "high": 0.307356590869769,
+      "worst": 1.104793795148735,
+      "energy_gap": 0.023347296118029055,
+      "ge_per_step": 29.075546042347536,
+      "failures": 0,
+      "ms_per_step": 8.500003008521162
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 10,
+      "scenes": 15,
+      "ratio": 0.021343685662507713,
+      "low": 0.004761598950613269,
+      "high": 0.08517336968093132,
+      "worst": 0.5978832282192845,
+      "energy_gap": 0.0004431001256689514,
+      "ge_per_step": 58.15109208469507,
+      "failures": 0,
+      "ms_per_step": 11.719828995410353
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 20,
+      "scenes": 15,
+      "ratio": 0.0012966407295959212,
+      "low": 0.00013225993988618114,
+      "high": 0.01183689802516076,
+      "worst": 0.19307215291857302,
+      "energy_gap": 2.0188375573780183e-06,
+      "ge_per_step": 116.30218416939015,
+      "failures": 0,
+      "ms_per_step": 17.178534995764494
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 30,
+      "scenes": 15,
+      "ratio": 8.590814098283115e-05,
+      "low": 3.261082302528651e-06,
+      "high": 0.0021879971890061216,
+      "worst": 0.09675702052674248,
+      "energy_gap": 1.6005654611393285e-08,
+      "ge_per_step": 174.4532762540852,
+      "failures": 0,
+      "ms_per_step": 22.741196007700637
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "scenes": 15,
+      "ratio": 0.04915379412795393,
+      "low": 0.004650202700816676,
+      "high": 0.24760678006154827,
+      "worst": 1.0214438431124446,
+      "energy_gap": 0.0030844385983749964,
+      "ge_per_step": 52.64886908140021,
+      "failures": 0,
+      "ms_per_step": 11.503248999360949
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "scenes": 15,
+      "ratio": 0.003516144460758215,
+      "low": 4.919020481001456e-05,
+      "high": 0.08255070983155664,
+      "worst": 0.5841404650055251,
+      "energy_gap": 8.100932706939557e-05,
+      "ge_per_step": 105.29773816280041,
+      "failures": 0,
+      "ms_per_step": 14.92673100437969
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "scenes": 15,
+      "ratio": 0.0001609033011787258,
+      "low": 8.204409572511372e-07,
+      "high": 0.011853917551799159,
+      "worst": 0.46753554041587064,
+      "energy_gap": 1.4342442635161826e-06,
+      "ge_per_step": 210.5954763256008,
+      "failures": 0,
+      "ms_per_step": 22.22179199452512
+    },
+    {
+      "method": "pncg",
+      "budget": 30,
+      "scenes": 15,
+      "ratio": 1.823299331731023e-05,
+      "low": 8.837853254858368e-08,
+      "high": 0.002435335464113544,
+      "worst": 0.29937894569187745,
+      "energy_gap": 1.0907983560548143e-07,
+      "ge_per_step": 315.89321448840116,
+      "failures": 0,
+      "ms_per_step": 29.51303699228447
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 5,
+      "scenes": 15,
+      "ratio": 0.0488524011143306,
+      "low": 0.0050090046942052845,
+      "high": 0.2535837563610746,
+      "worst": 1.0214438431124477,
+      "energy_gap": 0.003063500067301354,
+      "ge_per_step": 52.64886908140021,
+      "failures": 0,
+      "ms_per_step": 11.170528989168815
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 10,
+      "scenes": 15,
+      "ratio": 0.003493189241412301,
+      "low": 4.585625763197069e-05,
+      "high": 0.09221807883354341,
+      "worst": 0.58414046500529,
+      "energy_gap": 8.061819722151915e-05,
+      "ge_per_step": 105.29773816280041,
+      "failures": 0,
+      "ms_per_step": 14.530610991641879
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 20,
+      "scenes": 15,
+      "ratio": 0.00016096634941040698,
+      "low": 8.227109939527575e-07,
+      "high": 0.010497357112746025,
+      "worst": 0.4239348383232456,
+      "energy_gap": 1.2655917211757072e-06,
+      "ge_per_step": 210.5954763256008,
+      "failures": 0,
+      "ms_per_step": 22.189081006217748
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 30,
+      "scenes": 15,
+      "ratio": 1.7710609956549477e-05,
+      "low": 1.2067872857347641e-07,
+      "high": 0.002274531299493761,
+      "worst": 0.24925451989175096,
+      "energy_gap": 1.1114706287749666e-07,
+      "ge_per_step": 315.89321448840116,
+      "failures": 0,
+      "ms_per_step": 29.9905120045878
+    }
+  ],
+  "tiers": {
+    "T1": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 11,
+        "ratio": 0.08219229386945283,
+        "low": 0.03983600943839279,
+        "high": 0.17198008858891864,
+        "worst": 0.8944717796947845,
+        "energy_gap": 0.007063755750506335,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 8.951798008638434
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 11,
+        "ratio": 0.007222655444464224,
+        "low": 0.0015291521760135475,
+        "high": 0.03207233838230286,
+        "worst": 0.5055945179436135,
+        "energy_gap": 5.715078216516085e-05,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 11.701614988851361
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 11,
+        "ratio": 0.00024810287008347173,
+        "low": 2.3559887912783513e-05,
+        "high": 0.0030755346606349434,
+        "worst": 0.1514962787295555,
+        "energy_gap": 8.229572796118534e-08,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 17.130904001533054
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 30,
+        "scenes": 11,
+        "ratio": 8.773011493564339e-06,
+        "low": 2.797217834183148e-07,
+        "high": 0.0003443420275434884,
+        "worst": 0.062014400249736895,
+        "energy_gap": 3.4524386519519047e-10,
+        "ge_per_step": 174.4532762540852,
+        "failures": null,
+        "ms_per_step": 23.15391699085012
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 5,
+        "scenes": 11,
+        "ratio": 0.08219229391154147,
+        "low": 0.03941309487739597,
+        "high": 0.1669092909998089,
+        "worst": 0.8944717810350272,
+        "energy_gap": 0.007063753051462777,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 8.500003008521162
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 10,
+        "scenes": 11,
+        "ratio": 0.007221618041805336,
+        "low": 0.0016101158137136484,
+        "high": 0.03222187878791522,
+        "worst": 0.5002546351185457,
+        "energy_gap": 5.7196738660412444e-05,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 11.719828995410353
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 20,
+        "scenes": 11,
+        "ratio": 0.00024589314490955865,
+        "low": 2.3073880800937456e-05,
+        "high": 0.002697969154754798,
+        "worst": 0.15233737783798518,
+        "energy_gap": 8.0949688854424e-08,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 17.178534995764494
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 30,
+        "scenes": 11,
+        "ratio": 8.596409068023023e-06,
+        "low": 2.4386089266234215e-07,
+        "high": 0.0002977784470447771,
+        "worst": 0.061906958838540624,
+        "energy_gap": 2.4447674975103235e-10,
+        "ge_per_step": 174.4532762540852,
+        "failures": null,
+        "ms_per_step": 22.741196007700637
+      },
+      {
+        "method": "pncg",
+        "budget": 5,
+        "scenes": 11,
+        "ratio": 0.0204448125572826,
+        "low": 0.0012458108819807692,
+        "high": 0.1625099291426836,
+        "worst": 1.0214438431124446,
+        "energy_gap": 0.0004387137953540463,
+        "ge_per_step": 52.6488690814002,
+        "failures": null,
+        "ms_per_step": 11.503248999360949
+      },
+      {
+        "method": "pncg",
+        "budget": 10,
+        "scenes": 11,
+        "ratio": 0.0006228379858668521,
+        "low": 2.938527767748271e-06,
+        "high": 0.03353099879749241,
+        "worst": 0.5841404650055251,
+        "energy_gap": 3.5743970330653746e-06,
+        "ge_per_step": 105.2977381628004,
+        "failures": null,
+        "ms_per_step": 14.92673100437969
+      },
+      {
+        "method": "pncg",
+        "budget": 20,
+        "scenes": 11,
+        "ratio": 1.0513850943364188e-05,
+        "low": 1.9404781753637533e-08,
+        "high": 0.0023812846514425427,
+        "worst": 0.30958382281622865,
+        "energy_gap": 1.953201614079035e-08,
+        "ge_per_step": 210.59547632560077,
+        "failures": null,
+        "ms_per_step": 22.22179199452512
+      },
+      {
+        "method": "pncg",
+        "budget": 30,
+        "scenes": 11,
+        "ratio": 6.44309460508841e-07,
+        "low": 1.4213151823724163e-09,
+        "high": 0.0002105937976904485,
+        "worst": 0.11682946114727287,
+        "energy_gap": 8.193826334785297e-10,
+        "ge_per_step": 315.89321448840116,
+        "failures": null,
+        "ms_per_step": 29.51303699228447
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 5,
+        "scenes": 11,
+        "ratio": 0.020444812558303053,
+        "low": 0.0013057823471250192,
+        "high": 0.1610223714865695,
+        "worst": 1.0214438431124477,
+        "energy_gap": 0.0004382690592335375,
+        "ge_per_step": 52.6488690814002,
+        "failures": null,
+        "ms_per_step": 11.170528989168815
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 10,
+        "scenes": 11,
+        "ratio": 0.0006228344282210521,
+        "low": 3.1036062419997516e-06,
+        "high": 0.0397483091459064,
+        "worst": 0.58414046500529,
+        "energy_gap": 3.601767791505585e-06,
+        "ge_per_step": 105.2977381628004,
+        "failures": null,
+        "ms_per_step": 14.530610991641879
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 20,
+        "scenes": 11,
+        "ratio": 1.0518458918659852e-05,
+        "low": 2.3462156829964355e-08,
+        "high": 0.002175404294675245,
+        "worst": 0.309583822816189,
+        "energy_gap": 1.6981200851147293e-08,
+        "ge_per_step": 210.59547632560077,
+        "failures": null,
+        "ms_per_step": 22.189081006217748
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 30,
+        "scenes": 11,
+        "ratio": 6.444030184337333e-07,
+        "low": 1.2637393002150672e-09,
+        "high": 0.00017550871454045263,
+        "worst": 0.11682946114916587,
+        "energy_gap": 9.036680939074136e-10,
+        "ge_per_step": 315.89321448840116,
+        "failures": null,
+        "ms_per_step": 29.9905120045878
+      }
+    ],
+    "T4": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 4,
+        "ratio": 0.7881436761844192,
+        "low": 0.5469623178882197,
+        "high": 1.1047919873722556,
+        "worst": 1.1649011668057359,
+        "energy_gap": 0.4963337665287092,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 8.951798008638434
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 4,
+        "ratio": 0.4074465013834726,
+        "low": 0.26529942538214735,
+        "high": 0.5624651561414098,
+        "worst": 0.6107037522628388,
+        "energy_gap": 0.12023066230003272,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 11.701614988851361
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 4,
+        "ratio": 0.13080846588193137,
+        "low": 0.09401078120924367,
+        "high": 0.19007711075166592,
+        "worst": 0.2029524003310187,
+        "energy_gap": 0.014668294174932359,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 17.130904001533054
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 30,
+        "scenes": 4,
+        "ratio": 0.05415307838683981,
+        "low": 0.03769096649846668,
+        "high": 0.09285485683508095,
+        "worst": 0.11916992013276445,
+        "energy_gap": 0.0030882950581689545,
+        "ge_per_step": 174.45327625408518,
+        "failures": null,
+        "ms_per_step": 23.15391699085012
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 5,
+        "scenes": 4,
+        "ratio": 0.7742275106535442,
+        "low": 0.5628813455083367,
+        "high": 1.018357163603368,
+        "worst": 1.104793795148735,
+        "energy_gap": 0.6252296593086799,
+        "ge_per_step": 29.07554604234754,
+        "failures": null,
+        "ms_per_step": 8.500003008521162
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 10,
+        "scenes": 4,
+        "ratio": 0.42025742595779136,
+        "low": 0.253436980607062,
+        "high": 0.5931853778104671,
+        "worst": 0.5978832282192845,
+        "energy_gap": 0.12348410050363019,
+        "ge_per_step": 58.15109208469508,
+        "failures": null,
+        "ms_per_step": 11.719828995410353
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 20,
+        "scenes": 4,
+        "ratio": 0.12546455874242912,
+        "low": 0.08759501940234392,
+        "high": 0.17818756809041209,
+        "worst": 0.19307215291857302,
+        "energy_gap": 0.014013234923403922,
+        "ge_per_step": 116.30218416939016,
+        "failures": null,
+        "ms_per_step": 17.178534995764494
+      },
+      {
+        "method": "nedo:shipped[anchor=always]",
+        "budget": 30,
+        "scenes": 4,
+        "ratio": 0.048223280618116954,
+        "low": 0.030177921906646917,
+        "high": 0.07771792977965962,
+        "worst": 0.09675702052674248,
+        "energy_gap": 0.0015789635516684903,
+        "ge_per_step": 174.45327625408518,
+        "failures": null,
+        "ms_per_step": 22.741196007700637
+      },
+      {
+        "method": "pncg",
+        "budget": 5,
+        "scenes": 4,
+        "ratio": 0.5485741096180571,
+        "low": 0.44205581867482197,
+        "high": 0.6438516956153539,
+        "worst": 0.6763337959354833,
+        "energy_gap": 0.658281930739689,
+        "ge_per_step": 52.6488690814002,
+        "failures": null,
+        "ms_per_step": 11.503248999360949
+      },
+      {
+        "method": "pncg",
+        "budget": 10,
+        "scenes": 4,
+        "ratio": 0.41041068554486093,
+        "low": 0.3307783222929847,
+        "high": 0.4613506427106322,
+        "worst": 0.4648006293404825,
+        "energy_gap": 0.43221383767163474,
+        "ge_per_step": 105.2977381628004,
+        "failures": null,
+        "ms_per_step": 14.92673100437969
+      },
+      {
+        "method": "pncg",
+        "budget": 20,
+        "scenes": 4,
+        "ratio": 0.291590644609948,
+        "low": 0.20902630890450039,
+        "high": 0.4042236069980286,
+        "worst": 0.46753554041587064,
+        "energy_gap": 0.19399129886173366,
+        "ge_per_step": 210.59547632560074,
+        "failures": null,
+        "ms_per_step": 22.22179199452512
+      },
+      {
+        "method": "pncg",
+        "budget": 30,
+        "scenes": 4,
+        "ratio": 0.17914615871929243,
+        "low": 0.11120812474687962,
+        "high": 0.2885881427901553,
+        "worst": 0.29937894569187745,
+        "energy_gap": 0.07576230933108745,
+        "ge_per_step": 315.89321448840116,
+        "failures": null,
+        "ms_per_step": 29.51303699228447
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 5,
+        "scenes": 4,
+        "ratio": 0.5360663695472477,
+        "low": 0.4045001279047569,
+        "high": 0.7046135238960635,
+        "worst": 0.7678127888916001,
+        "energy_gap": 0.6434723225391248,
+        "ge_per_step": 52.6488690814002,
+        "failures": null,
+        "ms_per_step": 11.170528989168815
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 10,
+        "scenes": 4,
+        "ratio": 0.40045917392927627,
+        "low": 0.3012761971969058,
+        "high": 0.4977995386463645,
+        "worst": 0.5098665540355466,
+        "energy_gap": 0.4156290127880573,
+        "ge_per_step": 105.2977381628004,
+        "failures": null,
+        "ms_per_step": 14.530610991641879
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 20,
+        "scenes": 4,
+        "ratio": 0.2916676675786717,
+        "low": 0.20455627248645641,
+        "high": 0.41155284120389596,
+        "worst": 0.4239348383232456,
+        "energy_gap": 0.178315049308909,
+        "ge_per_step": 210.59547632560074,
+        "failures": null,
+        "ms_per_step": 22.189081006217748
+      },
+      {
+        "method": "pncg[anchor=always]",
+        "budget": 30,
+        "scenes": 4,
+        "ratio": 0.16058034560958442,
+        "low": 0.09578719277051764,
+        "high": 0.24237883303566116,
+        "worst": 0.24925451989175096,
+        "energy_gap": 0.06210017957640062,
+        "ge_per_step": 315.89321448840116,
+        "failures": null,
+        "ms_per_step": 29.9905120045878
+      }
+    ]
+  },
+  "per_scene": {
+    "T1-cantilever-0|5": {
+      "nedo:shipped": 0.8944717796947845,
+      "nedo:shipped[anchor=always]": 0.8944717810350272,
+      "pncg": 1.0214438431124446,
+      "pncg[anchor=always]": 1.0214438431124477
+    },
+    "T1-cantilever-1|5": {
+      "nedo:shipped": 0.15459357475594043,
+      "nedo:shipped[anchor=always]": 0.15459357487339614,
+      "pncg": 0.14708879973301356,
+      "pncg[anchor=always]": 0.1470887997329993
+    },
+    "T1-drop_on_plane-0|5": {
+      "nedo:shipped": 0.16885127391355617,
+      "nedo:shipped[anchor=always]": 0.16885127392123583,
+      "pncg": 0.20506663892666568,
+      "pncg[anchor=always]": 0.20506663892666258
+    },
+    "T1-drop_on_plane-1|5": {
+      "nedo:shipped": 0.01163796852166955,
+      "nedo:shipped[anchor=always]": 0.011637968521181529,
+      "pncg": 2.2135205970898835e-07,
+      "pncg[anchor=always]": 2.2135205983387541e-07
+    },
+    "T1-drop_on_sphere-0|5": {
+      "nedo:shipped": 0.01183507697098828,
+      "nedo:shipped[anchor=always]": 0.011835076970974634,
+      "pncg": 0.00015334288450146323,
+      "pncg[anchor=always]": 0.00015334288450124205
+    },
+    "T1-pulled_bar-0|5": {
+      "nedo:shipped": 0.21123402980381187,
+      "nedo:shipped[anchor=always]": 0.2112340296511716,
+      "pncg": 0.30797907486701176,
+      "pncg[anchor=always]": 0.30797907486297005
+    },
+    "T1-pulled_bar-1|5": {
+      "nedo:shipped": 0.03842010718839306,
+      "nedo:shipped[anchor=always]": 0.03842010718839246,
+      "pncg": 0.02697538219164571,
+      "pncg[anchor=always]": 0.02697538219164566
+    },
+    "T1-stacked_bodies-0|5": {
+      "nedo:shipped": 0.04691600570711447,
+      "nedo:shipped[anchor=always]": 0.04691600592539417,
+      "pncg": 0.025020132907437008,
+      "pncg[anchor=always]": 0.025020132907435974
+    },
+    "T1-stacked_bodies-1|5": {
+      "nedo:shipped": 0.05395937045105999,
+      "nedo:shipped[anchor=always]": 0.05395937045730612,
+      "pncg": 0.048180222676857835,
+      "pncg[anchor=always]": 0.04818022267681838
+    },
+    "T1-twisted_bar-0|5": {
+      "nedo:shipped": 0.1207522281999717,
+      "nedo:shipped[anchor=always]": 0.12075222811917725,
+      "pncg": 0.13062429064543984,
+      "pncg[anchor=always]": 0.13062429064544662
+    },
+    "T1-twisted_bar-1|5": {
+      "nedo:shipped": 0.1449525663320534,
+      "nedo:shipped[anchor=always]": 0.14495256633143094,
+      "pncg": 0.19068080642905288,
+      "pncg[anchor=always]": 0.1906808064291167
+    },
+    "T4-bowl|5": {
+      "nedo:shipped": 1.1649011668057359,
+      "nedo:shipped[anchor=always]": 1.104793795148735,
+      "pncg": 0.5554693586779197,
+      "pncg[anchor=always]": 0.4807983314712218
+    },
+    "T4-pile20|5": {
+      "nedo:shipped": 0.44040532284240386,
+      "nedo:shipped[anchor=always]": 0.4746601821099945,
+      "pncg": 0.3980102047862624,
+      "pncg[anchor=always]": 0.345946824546158
+    },
+    "T4-stack10|5": {
+      "nedo:shipped": 1.0477844560056873,
+      "nedo:shipped[anchor=always]": 0.9386831436020888,
+      "pncg": 0.6763337959354833,
+      "pncg[anchor=always]": 0.7678127888916001
+    },
+    "T4-stack3|5": {
+      "nedo:shipped": 0.7178074973130599,
+      "nedo:shipped[anchor=always]": 0.7299470355679599,
+      "pncg": 0.6056557209762489,
+      "pncg[anchor=always]": 0.6466162393230489
+    },
+    "T1-cantilever-0|10": {
+      "nedo:shipped": 0.5055945179436135,
+      "nedo:shipped[anchor=always]": 0.5002546351185457,
+      "pncg": 0.5841404650055251,
+      "pncg[anchor=always]": 0.58414046500529
+    },
+    "T1-cantilever-1|10": {
+      "nedo:shipped": 0.09391602686014447,
+      "nedo:shipped[anchor=always]": 0.09450071645462353,
+      "pncg": 0.10436967094174888,
+      "pncg[anchor=always]": 0.10436967094180576
+    },
+    "T1-drop_on_plane-0|10": {
+      "nedo:shipped": 0.02618131232096034,
+      "nedo:shipped[anchor=always]": 0.02618133772454252,
+      "pncg": 0.05591366644862271,
+      "pncg[anchor=always]": 0.05591366644864404
+    },
+    "T1-drop_on_plane-1|10": {
+      "nedo:shipped": 0.00016768524845252222,
+      "nedo:shipped[anchor=always]": 0.0001676853438373454,
+      "pncg": 1.4076820111330285e-13,
+      "pncg[anchor=always]": 1.4075935691816628e-13
+    },
+    "T1-drop_on_sphere-0|10": {
+      "nedo:shipped": 0.00016511635488389645,
+      "nedo:shipped[anchor=always]": 0.00016511635488592496,
+      "pncg": 3.073998198303931e-08,
+      "pncg[anchor=always]": 3.0739981921408846e-08
+    },
+    "T1-pulled_bar-0|10": {
+      "nedo:shipped": 0.05916974748494867,
+      "nedo:shipped[anchor=always]": 0.05917248641923706,
+      "pncg": 0.1356860455035888,
+      "pncg[anchor=always]": 0.13568604549308602
+    },
+    "T1-pulled_bar-1|10": {
+      "nedo:shipped": 0.0009003824318758831,
+      "nedo:shipped[anchor=always]": 0.0009003824318523367,
+      "pncg": 0.0009124023394265919,
+      "pncg[anchor=always]": 0.0009124023394264557
+    },
+    "T1-stacked_bodies-0|10": {
+      "nedo:shipped": 0.0020145055818493953,
+      "nedo:shipped[anchor=always]": 0.0020215595566315213,
+      "pncg": 0.0010544020033468394,
+      "pncg[anchor=always]": 0.001054402003346816
+    },
+    "T1-stacked_bodies-1|10": {
+      "nedo:shipped": 0.0024047038609311803,
+      "nedo:shipped[anchor=always]": 0.0024069802661197833,
+      "pncg": 0.002585465570661117,
+      "pncg[anchor=always]": 0.0025854655707695643
+    },
+    "T1-twisted_bar-0|10": {
+      "nedo:shipped": 0.005653347911447349,
+      "nedo:shipped[anchor=always]": 0.005643981708062356,
+      "pncg": 0.011757248248984793,
+      "pncg[anchor=always]": 0.011757248248907289
+    },
+    "T1-twisted_bar-1|10": {
+      "nedo:shipped": 0.05556290243324966,
+      "nedo:shipped[anchor=always]": 0.05556290021769673,
+      "pncg": 0.09348372640354069,
+      "pncg[anchor=always]": 0.09348372640358935
+    },
+    "T4-bowl|10": {
+      "nedo:shipped": 0.6107037522628388,
+      "nedo:shipped[anchor=always]": 0.5978832282192845,
+      "pncg": 0.4648006293404825,
+      "pncg[anchor=always]": 0.4040065438832346
+    },
+    "T4-pile20|10": {
+      "nedo:shipped": 0.219630217549945,
+      "nedo:shipped[anchor=always]": 0.21572457217112426,
+      "pncg": 0.29746256156062845,
+      "pncg[anchor=always]": 0.25688314489661485
+    },
+    "T4-stack10|10": {
+      "nedo:shipped": 0.4675940347395548,
+      "nedo:shipped[anchor=always]": 0.5885244406272128,
+      "pncg": 0.45115356927356565,
+      "pncg[anchor=always]": 0.5098665540355466
+    },
+    "T4-stack3|10": {
+      "nedo:shipped": 0.4394310389540843,
+      "nedo:shipped[anchor=always]": 0.4109425337354428,
+      "pncg": 0.454832217709638,
+      "pncg[anchor=always]": 0.48601811339689693
+    },
+    "T1-cantilever-0|20": {
+      "nedo:shipped": 0.1514962787295555,
+      "nedo:shipped[anchor=always]": 0.15233737783798518,
+      "pncg": 0.30958382281622865,
+      "pncg[anchor=always]": 0.309583822816189
+    },
+    "T1-cantilever-1|20": {
+      "nedo:shipped": 0.07171791084008565,
+      "nedo:shipped[anchor=always]": 0.07180389214558891,
+      "pncg": 0.07065012668174121,
+      "pncg[anchor=always]": 0.07065012668216239
+    },
+    "T1-drop_on_plane-0|20": {
+      "nedo:shipped": 0.001228521370917773,
+      "nedo:shipped[anchor=always]": 0.0012174461945694056,
+      "pncg": 0.0030295468187923956,
+      "pncg[anchor=always]": 0.00302954681876178
+    },
+    "T1-drop_on_plane-1|20": {
+      "nedo:shipped": 2.253045615983844e-06,
+      "nedo:shipped[anchor=always]": 1.8541867677019922e-06,
+      "pncg": 7.174589514892907e-14,
+      "pncg[anchor=always]": 7.174422977877165e-14
+    },
+    "T1-drop_on_sphere-0|20": {
+      "nedo:shipped": 1.4096536075014037e-06,
+      "nedo:shipped[anchor=always]": 1.3895163639134085e-06,
+      "pncg": 3.956895357788075e-14,
+      "pncg[anchor=always]": 3.9761060872849863e-14
+    },
+    "T1-pulled_bar-0|20": {
+      "nedo:shipped": 0.003307475224219694,
+      "nedo:shipped[anchor=always]": 0.003136946299049042,
+      "pncg": 0.022227358415655023,
+      "pncg[anchor=always]": 0.022227358426473394
+    },
+    "T1-pulled_bar-1|20": {
+      "nedo:shipped": 7.324353838152975e-06,
+      "nedo:shipped[anchor=always]": 7.5263585469564576e-06,
+      "pncg": 1.014135206736627e-06,
+      "pncg[anchor=always]": 1.0141352063933883e-06
+    },
+    "T1-stacked_bodies-0|20": {
+      "nedo:shipped": 1.4547370808883429e-05,
+      "nedo:shipped[anchor=always]": 1.589923413464542e-05,
+      "pncg": 1.8866068775420227e-06,
+      "pncg[anchor=always]": 1.8866068746115066e-06
+    },
+    "T1-stacked_bodies-1|20": {
+      "nedo:shipped": 1.3644734282136127e-05,
+      "nedo:shipped[anchor=always]": 1.3906155010841687e-05,
+      "pncg": 5.161585073116808e-06,
+      "pncg[anchor=always]": 5.161584803514867e-06
+    },
+    "T1-twisted_bar-0|20": {
+      "nedo:shipped": 5.87407720996725e-05,
+      "nedo:shipped[anchor=always]": 5.949497004800622e-05,
+      "pncg": 0.00014065453449520194,
+      "pncg[anchor=always]": 0.00014065453446058135
+    },
+    "T1-twisted_bar-1|20": {
+      "nedo:shipped": 0.018310483383216964,
+      "nedo:shipped[anchor=always]": 0.01864806378364279,
+      "pncg": 0.029878412791075417,
+      "pncg[anchor=always]": 0.029878412790841476
+    },
+    "T4-bowl|20": {
+      "nedo:shipped": 0.2029524003310187,
+      "nedo:shipped[anchor=always]": 0.19307215291857302,
+      "pncg": 0.46753554041587064,
+      "pncg[anchor=always]": 0.4239348383232456
+    },
+    "T4-pile20|20": {
+      "nedo:shipped": 0.07938247678119541,
+      "nedo:shipped[anchor=always]": 0.07100585538394336,
+      "pncg": 0.17611311421253442,
+      "pncg[anchor=always]": 0.16364385484569405
+    },
+    "T4-stack10|20": {
+      "nedo:shipped": 0.15614810256559308,
+      "nedo:shipped[anchor=always]": 0.16445048621468436,
+      "pncg": 0.3494851414058407,
+      "pncg[anchor=always]": 0.39953248893843474
+    },
+    "T4-stack3|20": {
+      "nedo:shipped": 0.11638254791142677,
+      "nedo:shipped[anchor=always]": 0.10990951446297766,
+      "pncg": 0.2512229441594276,
+      "pncg[anchor=always]": 0.2610972182683678
+    },
+    "T1-cantilever-0|30": {
+      "nedo:shipped": 0.05329101511975915,
+      "nedo:shipped[anchor=always]": 0.05345901991371889,
+      "pncg": 0.11682946114727287,
+      "pncg[anchor=always]": 0.11682946114916587
+    },
+    "T1-cantilever-1|30": {
+      "nedo:shipped": 0.062014400249736895,
+      "nedo:shipped[anchor=always]": 0.061906958838540624,
+      "pncg": 0.05920145971531669,
+      "pncg[anchor=always]": 0.05920145971578606
+    },
+    "T1-drop_on_plane-0|30": {
+      "nedo:shipped": 9.188107109350402e-05,
+      "nedo:shipped[anchor=always]": 9.179282788020927e-05,
+      "pncg": 0.00015111128705792322,
+      "pncg[anchor=always]": 0.00015111128703036188
+    },
+    "T1-drop_on_plane-1|30": {
+      "nedo:shipped": 9.826507205374566e-09,
+      "nedo:shipped[anchor=always]": 1.0536234184812437e-08,
+      "pncg": 7.174156099283023e-14,
+      "pncg[anchor=always]": 7.174279566905669e-14
+    },
+    "T1-drop_on_sphere-0|30": {
+      "nedo:shipped": 5.15304512050071e-09,
+      "nedo:shipped[anchor=always]": 5.11093682898187e-09,
+      "pncg": 3.784072828377893e-14,
+      "pncg[anchor=always]": 3.790212245609053e-14
+    },
+    "T1-pulled_bar-0|30": {
+      "nedo:shipped": 0.00022068101362511115,
+      "nedo:shipped[anchor=always]": 0.00023616721732886494,
+      "pncg": 0.003213999993181782,
+      "pncg[anchor=always]": 0.0032139999775535194
+    },
+    "T1-pulled_bar-1|30": {
+      "nedo:shipped": 4.193854321691505e-08,
+      "nedo:shipped[anchor=always]": 3.7303595905199945e-08,
+      "pncg": 7.777877801646638e-10,
+      "pncg[anchor=always]": 7.777877780585008e-10
+    },
+    "T1-stacked_bodies-0|30": {
+      "nedo:shipped": 2.411202842625131e-07,
+      "nedo:shipped[anchor=always]": 1.8036634874143187e-07,
+      "pncg": 3.831852913490851e-09,
+      "pncg[anchor=always]": 3.8318602420652296e-09
+    },
+    "T1-stacked_bodies-1|30": {
+      "nedo:shipped": 1.051179616626662e-07,
+      "nedo:shipped[anchor=always]": 1.0524757873362226e-07,
+      "pncg": 1.0573927632976851e-08,
+      "pncg[anchor=always]": 1.057347173109187e-08
+    },
+    "T1-twisted_bar-0|30": {
+      "nedo:shipped": 7.916432638029744e-07,
+      "nedo:shipped[anchor=always]": 7.963145120159976e-07,
+      "pncg": 1.6911782053004884e-06,
+      "pncg[anchor=always]": 1.6911782659696882e-06
+    },
+    "T1-twisted_bar-1|30": {
+      "nedo:shipped": 0.008298153419188804,
+      "nedo:shipped[anchor=always]": 0.008695811198527354,
+      "pncg": 0.016345042884306552,
+      "pncg[anchor=always]": 0.016345042884259673
+    },
+    "T4-bowl|30": {
+      "nedo:shipped": 0.11916992013276445,
+      "nedo:shipped[anchor=always]": 0.09675702052674248,
+      "pncg": 0.29937894569187745,
+      "pncg[anchor=always]": 0.24925451989175096
+    },
+    "T4-pile20|30": {
+      "nedo:shipped": 0.0350486141416092,
+      "nedo:shipped[anchor=always]": 0.02444697437074608,
+      "pncg": 0.09250255416522768,
+      "pncg[anchor=always]": 0.08624318856787952
+    },
+    "T4-stack10|30": {
+      "nedo:shipped": 0.046874488938029965,
+      "nedo:shipped[anchor=always]": 0.05676517351768324,
+      "pncg": 0.2781862831622987,
+      "pncg[anchor=always]": 0.23569281202700926
+    },
+    "T4-stack3|30": {
+      "nedo:shipped": 0.04392568613738537,
+      "nedo:shipped[anchor=always]": 0.04027517484812925,
+      "pncg": 0.13369627597122583,
+      "pncg[anchor=always]": 0.13123672014925228
+    }
+  },
+  "trivial": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 5,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 10,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 20,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 30,
+      "steps": 5,
+      "put_back": 3.395060902838894e-12,
+      "worst": 1.0181780470968149e-11
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "steps": 5,
+      "put_back": 1.2624668495358826e-12,
+      "worst": 4.742391433135485e-12
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "steps": 5,
+      "put_back": 1.1479548232465354e-12,
+      "worst": 4.481960832357101e-12
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "steps": 5,
+      "put_back": 1.122895041612558e-12,
+      "worst": 4.435756631530858e-12
+    },
+    {
+      "method": "pncg",
+      "budget": 30,
+      "steps": 5,
+      "put_back": 1.1167506574514698e-12,
+      "worst": 4.4451475213699115e-12
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 5,
+      "steps": 5,
+      "put_back": 1.2624668495358826e-12,
+      "worst": 4.742391433135485e-12
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 10,
+      "steps": 5,
+      "put_back": 1.1479548232465354e-12,
+      "worst": 4.481960832357101e-12
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 20,
+      "steps": 5,
+      "put_back": 1.122895041612558e-12,
+      "worst": 4.435756631530858e-12
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 30,
+      "steps": 5,
+      "put_back": 1.1167506574514698e-12,
+      "worst": 4.445147521369912e-12
+    }
+  ],
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.6266666666666667,
+      "iterations": 14.0,
+      "ge": 81.41152891857311
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.45666666666666667,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.33,
+      "iterations": 26.0,
+      "ge": 151.19283942020718
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.6233333333333333,
+      "iterations": 14.0,
+      "ge": 81.41152891857311
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.45,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.33666666666666667,
+      "iterations": 26.0,
+      "ge": 151.19283942020718
+    },
+    {
+      "method": "pncg",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.58,
+      "iterations": 8.0,
+      "ge": 84.23819053024032
+    },
+    {
+      "method": "pncg",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.4166666666666667,
+      "iterations": 14.0,
+      "ge": 147.41683342792055
+    },
+    {
+      "method": "pncg",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.3433333333333333,
+      "iterations": 20.0,
+      "ge": 210.5954763256007
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.58,
+      "iterations": 8.0,
+      "ge": 84.23819053024032
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.4166666666666667,
+      "iterations": 14.0,
+      "ge": 147.41683342792055
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.3433333333333333,
+      "iterations": 20.0,
+      "ge": 210.5954763256007
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1500,
+      "increase": 47,
+      "length": 45,
+      "direction": 1,
+      "truncation": 1
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 3000,
+      "increase": 42,
+      "length": 41,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 6000,
+      "increase": 71,
+      "length": 70,
+      "truncation": 1
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 9000,
+      "increase": 236,
+      "length": 232,
+      "truncation": 3,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1500,
+      "increase": 48,
+      "length": 47,
+      "truncation": 1
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 3000,
+      "increase": 40,
+      "length": 39,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 6000,
+      "increase": 75,
+      "length": 74,
+      "truncation": 1
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 9000,
+      "increase": 252,
+      "length": 250,
+      "truncation": 1,
+      "direction": 1
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1500,
+      "increase": 17,
+      "length": 17
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 3000,
+      "increase": 56,
+      "length": 55,
+      "truncation": 1
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 6000,
+      "increase": 247,
+      "length": 234,
+      "truncation": 13
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 9000,
+      "increase": 600,
+      "length": 581,
+      "truncation": 19
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1500,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 3000,
+      "increase": 58,
+      "length": 57,
+      "truncation": 1
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 6000,
+      "increase": 241,
+      "length": 232,
+      "truncation": 9
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 9000,
+      "increase": 604,
+      "length": 592,
+      "truncation": 12
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 283,
+      "length": 283
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T4",
+      "iterations": 5200,
+      "increase": 113,
+      "length": 105,
+      "direction": 3,
+      "truncation": 5
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 303,
+      "length": 303
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "tier",
+      "group": "T4",
+      "iterations": 5200,
+      "increase": 112,
+      "length": 107,
+      "truncation": 3,
+      "direction": 2
+    },
+    {
+      "method": "pncg",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 703,
+      "length": 703
+    },
+    {
+      "method": "pncg",
+      "grouping": "tier",
+      "group": "T4",
+      "iterations": 5200,
+      "increase": 217,
+      "length": 184,
+      "truncation": 33
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 701,
+      "length": 701
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "tier",
+      "group": "T4",
+      "iterations": 5200,
+      "increase": 218,
+      "length": 196,
+      "truncation": 22
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 3000,
+      "increase": 172,
+      "length": 170,
+      "truncation": 2
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 6000,
+      "increase": 163,
+      "length": 157,
+      "direction": 3,
+      "truncation": 3
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 4500,
+      "increase": 36,
+      "length": 36
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 6000,
+      "increase": 25,
+      "length": 25
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 3000,
+      "increase": 179,
+      "length": 179
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 6000,
+      "increase": 167,
+      "length": 162,
+      "truncation": 3,
+      "direction": 2
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 4500,
+      "increase": 40,
+      "length": 40
+    },
+    {
+      "method": "nedo:shipped[anchor=always]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 6000,
+      "increase": 29,
+      "length": 29
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 3000,
+      "increase": 350,
+      "length": 344,
+      "truncation": 6
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 6000,
+      "increase": 68,
+      "length": 68
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 4500,
+      "increase": 120,
+      "length": 117,
+      "truncation": 3
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 6000,
+      "increase": 382,
+      "length": 358,
+      "truncation": 24
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 3000,
+      "increase": 355,
+      "length": 352,
+      "truncation": 3
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 6000,
+      "increase": 64,
+      "length": 64
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 4500,
+      "increase": 121,
+      "length": 118,
+      "truncation": 3
+    },
+    {
+      "method": "pncg[anchor=always]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 6000,
+      "increase": 379,
+      "length": 363,
+      "truncation": 16
+    }
+  ]
+}

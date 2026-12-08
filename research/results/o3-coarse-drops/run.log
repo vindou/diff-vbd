@@ -1,0 +1,14 @@
+oracle-coarse2: 81 coarse modes on 1000 vertices
+T2-drop-n10                  oracle-coarse2@nedo:shipped          K=300  steps   6  ratio 1.420e-04    31.9s
+oracle-coarse4: 375 coarse modes on 1000 vertices
+T2-drop-n10                  oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 1.475e-04    34.5s
+oracle-coarse2: 81 coarse modes on 8000 vertices
+T2-drop-n20                  oracle-coarse2@nedo:shipped          K=300  steps   6  ratio 1.746e-01    56.6s
+oracle-coarse4: 375 coarse modes on 8000 vertices
+T2-drop-n20                  oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 1.674e-01   126.4s
+oracle-coarse2: 81 coarse modes on 64000 vertices
+T2-drop-n40                  oracle-coarse2@nedo:shipped          K=300  steps   6  ratio 3.714e-02   232.0s
+oracle-coarse4: 375 coarse modes on 64000 vertices
+T2-drop-n40                  oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 3.417e-02   804.1s
+TRACE DONE
+SUITE_EXIT 0

@@ -1,0 +1,430 @@
+W1207 06:57:03.750861  329277 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+T1-cantilever-0              nedo:shipped                         K=  5  steps  20  ratio 8.945e-01     5.9s
+T1-cantilever-0              nedo:shipped                         K= 10  steps  20  ratio 5.014e-01     0.3s
+T1-cantilever-0              nedo:shipped                         K= 20  steps  20  ratio 1.457e-01     0.4s
+T1-cantilever-0              pncg                                 K=  5  steps  20  ratio 1.021e+00     2.3s
+T1-cantilever-0              pncg                                 K= 10  steps  20  ratio 5.841e-01     0.3s
+T1-cantilever-0              pncg                                 K= 20  steps  20  ratio 3.096e-01     0.4s
+T1-cantilever-0              oracle-ls@nedo:shipped               K=  5  steps  20  ratio 8.777e-01     2.4s
+T1-cantilever-0              oracle-ls@nedo:shipped               K= 10  steps  20  ratio 6.016e-01     0.5s
+T1-cantilever-0              oracle-ls@nedo:shipped               K= 20  steps  20  ratio 3.060e-01     0.9s
+T1-cantilever-0              oracle-qn@nedo:shipped               K=  5  steps  20  ratio 6.100e-01     3.0s
+T1-cantilever-0              oracle-qn@nedo:shipped               K= 10  steps  20  ratio 3.417e-01     0.9s
+T1-cantilever-0              oracle-qn@nedo:shipped               K= 20  steps  20  ratio 1.330e-01     1.8s
+T1-cantilever-0              oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 6.341e-01     2.9s
+T1-cantilever-0              oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 3.029e-01     1.0s
+T1-cantilever-0              oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 1.139e-01     1.9s
+T1-cantilever-0              oracle-affine@nedo:shipped           K=  5  steps  20  ratio 3.412e+01     2.8s
+T1-cantilever-0              oracle-affine@nedo:shipped           K= 10  steps  20  ratio 4.162e-01     0.9s
+T1-cantilever-0              oracle-affine@nedo:shipped           K= 20  steps  20  ratio 6.460e-02     1.8s
+T1-cantilever-0              swap-jlen@nedo:shipped               K=  5  steps  20  ratio 5.644e-01     1.6s
+T1-cantilever-0              swap-jlen@nedo:shipped               K= 10  steps  20  ratio 4.624e-01     0.3s
+T1-cantilever-0              swap-jlen@nedo:shipped               K= 20  steps  20  ratio 3.388e-01     0.4s
+T1-cantilever-0              swap-nlen@nedo:shipped               K=  5  steps  20  ratio 1.445e+00     1.7s
+T1-cantilever-0              swap-nlen@nedo:shipped               K= 10  steps  20  ratio 1.315e+00     0.3s
+T1-cantilever-0              swap-nlen@nedo:shipped               K= 20  steps  20  ratio 8.752e-01     0.4s
+T1-cantilever-1              nedo:shipped                         K=  5  steps  20  ratio 1.546e-01     5.5s
+T1-cantilever-1              nedo:shipped                         K= 10  steps  20  ratio 9.379e-02     0.2s
+T1-cantilever-1              nedo:shipped                         K= 20  steps  20  ratio 7.259e-02     0.3s
+T1-cantilever-1              pncg                                 K=  5  steps  20  ratio 1.471e-01     1.9s
+T1-cantilever-1              pncg                                 K= 10  steps  20  ratio 1.044e-01     0.3s
+T1-cantilever-1              pncg                                 K= 20  steps  20  ratio 7.065e-02     0.4s
+T1-cantilever-1              oracle-ls@nedo:shipped               K=  5  steps  20  ratio 1.617e-01     2.6s
+T1-cantilever-1              oracle-ls@nedo:shipped               K= 10  steps  20  ratio 9.106e-02     0.6s
+T1-cantilever-1              oracle-ls@nedo:shipped               K= 20  steps  20  ratio 7.292e-02     0.9s
+T1-cantilever-1              oracle-qn@nedo:shipped               K=  5  steps  20  ratio 1.119e-01     2.9s
+T1-cantilever-1              oracle-qn@nedo:shipped               K= 10  steps  20  ratio 8.909e-02     1.0s
+T1-cantilever-1              oracle-qn@nedo:shipped               K= 20  steps  20  ratio 6.525e-02     1.8s
+T1-cantilever-1              oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 1.097e-01     2.9s
+T1-cantilever-1              oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 9.002e-02     1.1s
+T1-cantilever-1              oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 6.518e-02     2.0s
+T1-cantilever-1              oracle-affine@nedo:shipped           K=  5  steps  20  ratio 1.234e+00     2.6s
+T1-cantilever-1              oracle-affine@nedo:shipped           K= 10  steps  20  ratio 1.959e-01     1.0s
+T1-cantilever-1              oracle-affine@nedo:shipped           K= 20  steps  20  ratio 6.061e-02     1.8s
+T1-cantilever-1              swap-jlen@nedo:shipped               K=  5  steps  20  ratio 3.112e-01     1.6s
+T1-cantilever-1              swap-jlen@nedo:shipped               K= 10  steps  20  ratio 2.814e-01     0.3s
+T1-cantilever-1              swap-jlen@nedo:shipped               K= 20  steps  20  ratio 5.787e-01     0.5s
+T1-cantilever-1              swap-nlen@nedo:shipped               K=  5  steps  20  ratio 4.146e-01     1.7s
+T1-cantilever-1              swap-nlen@nedo:shipped               K= 10  steps  20  ratio 1.946e-01     0.3s
+T1-cantilever-1              swap-nlen@nedo:shipped               K= 20  steps  20  ratio 1.356e-01     0.5s
+T1-pulled_bar-0              nedo:shipped                         K=  5  steps  20  ratio 2.112e-01     5.5s
+T1-pulled_bar-0              nedo:shipped                         K= 10  steps  20  ratio 5.917e-02     0.2s
+T1-pulled_bar-0              nedo:shipped                         K= 20  steps  20  ratio 3.311e-03     0.3s
+T1-pulled_bar-0              pncg                                 K=  5  steps  20  ratio 3.080e-01     2.0s
+T1-pulled_bar-0              pncg                                 K= 10  steps  20  ratio 1.357e-01     0.3s
+T1-pulled_bar-0              pncg                                 K= 20  steps  20  ratio 2.223e-02     0.4s
+T1-pulled_bar-0              oracle-ls@nedo:shipped               K=  5  steps  20  ratio 2.240e-01     2.6s
+T1-pulled_bar-0              oracle-ls@nedo:shipped               K= 10  steps  20  ratio 5.981e-02     0.5s
+T1-pulled_bar-0              oracle-ls@nedo:shipped               K= 20  steps  20  ratio 4.859e-03     0.9s
+T1-pulled_bar-0              oracle-qn@nedo:shipped               K=  5  steps  20  ratio 7.086e-01     3.1s
+T1-pulled_bar-0              oracle-qn@nedo:shipped               K= 10  steps  20  ratio 5.607e-01     1.0s
+T1-pulled_bar-0              oracle-qn@nedo:shipped               K= 20  steps  20  ratio 5.118e-01     2.0s
+T1-pulled_bar-0              oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 6.438e-01     3.3s
+T1-pulled_bar-0              oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 5.155e-01     1.1s
+T1-pulled_bar-0              oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 4.861e-01     2.1s
+T1-pulled_bar-0              oracle-affine@nedo:shipped           K=  5  steps  20  ratio 2.727e-01     2.5s
+T1-pulled_bar-0              oracle-affine@nedo:shipped           K= 10  steps  20  ratio 1.753e-02     0.9s
+T1-pulled_bar-0              oracle-affine@nedo:shipped           K= 20  steps  20  ratio 8.638e-04     1.6s
+T1-pulled_bar-0              swap-jlen@nedo:shipped               K=  5  steps  20  ratio 3.592e-01     1.7s
+T1-pulled_bar-0              swap-jlen@nedo:shipped               K= 10  steps  20  ratio 2.188e-01     0.3s
+T1-pulled_bar-0              swap-jlen@nedo:shipped               K= 20  steps  20  ratio 1.197e-01     0.4s
+T1-pulled_bar-0              swap-nlen@nedo:shipped               K=  5  steps  20  ratio 8.655e-01     1.6s
+T1-pulled_bar-0              swap-nlen@nedo:shipped               K= 10  steps  20  ratio 5.242e-01     0.3s
+T1-pulled_bar-0              swap-nlen@nedo:shipped               K= 20  steps  20  ratio 2.621e-01     0.4s
+T1-pulled_bar-1              nedo:shipped                         K=  5  steps  20  ratio 3.842e-02     5.1s
+T1-pulled_bar-1              nedo:shipped                         K= 10  steps  20  ratio 9.004e-04     0.2s
+T1-pulled_bar-1              nedo:shipped                         K= 20  steps  20  ratio 7.333e-06     0.3s
+T1-pulled_bar-1              pncg                                 K=  5  steps  20  ratio 2.698e-02     1.8s
+T1-pulled_bar-1              pncg                                 K= 10  steps  20  ratio 9.124e-04     0.2s
+T1-pulled_bar-1              pncg                                 K= 20  steps  20  ratio 1.014e-06     0.3s
+T1-pulled_bar-1              oracle-ls@nedo:shipped               K=  5  steps  20  ratio 3.916e-02     2.8s
+T1-pulled_bar-1              oracle-ls@nedo:shipped               K= 10  steps  20  ratio 7.588e-04     0.4s
+T1-pulled_bar-1              oracle-ls@nedo:shipped               K= 20  steps  20  ratio 1.625e-06     0.7s
+T1-pulled_bar-1              oracle-qn@nedo:shipped               K=  5  steps  20  ratio 1.671e-02     2.9s
+T1-pulled_bar-1              oracle-qn@nedo:shipped               K= 10  steps  20  ratio 5.228e-03     1.0s
+T1-pulled_bar-1              oracle-qn@nedo:shipped               K= 20  steps  20  ratio 5.269e-03     1.8s
+T1-pulled_bar-1              oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 1.616e-02     3.1s
+T1-pulled_bar-1              oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 3.615e-03     1.0s
+T1-pulled_bar-1              oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 3.937e-03     1.9s
+T1-pulled_bar-1              oracle-affine@nedo:shipped           K=  5  steps  20  ratio 3.484e-02     2.6s
+T1-pulled_bar-1              oracle-affine@nedo:shipped           K= 10  steps  20  ratio 9.383e-04     0.8s
+T1-pulled_bar-1              oracle-affine@nedo:shipped           K= 20  steps  20  ratio 3.020e-06     1.6s
+T1-pulled_bar-1              swap-jlen@nedo:shipped               K=  5  steps  20  ratio 1.193e-01     1.7s
+T1-pulled_bar-1              swap-jlen@nedo:shipped               K= 10  steps  20  ratio 2.753e-02     0.3s
+T1-pulled_bar-1              swap-jlen@nedo:shipped               K= 20  steps  20  ratio 2.329e-03     0.4s
+T1-pulled_bar-1              swap-nlen@nedo:shipped               K=  5  steps  20  ratio 8.472e-02     1.7s
+T1-pulled_bar-1              swap-nlen@nedo:shipped               K= 10  steps  20  ratio 9.862e-03     0.3s
+T1-pulled_bar-1              swap-nlen@nedo:shipped               K= 20  steps  20  ratio 1.495e-04     0.4s
+T1-twisted_bar-0             nedo:shipped                         K=  5  steps  20  ratio 1.208e-01     5.4s
+T1-twisted_bar-0             nedo:shipped                         K= 10  steps  20  ratio 5.652e-03     0.3s
+T1-twisted_bar-0             nedo:shipped                         K= 20  steps  20  ratio 5.679e-05     0.4s
+T1-twisted_bar-0             pncg                                 K=  5  steps  20  ratio 1.306e-01     2.3s
+T1-twisted_bar-0             pncg                                 K= 10  steps  20  ratio 1.176e-02     0.3s
+T1-twisted_bar-0             pncg                                 K= 20  steps  20  ratio 1.407e-04     0.5s
+T1-twisted_bar-0             oracle-ls@nedo:shipped               K=  5  steps  20  ratio 1.887e-01     2.5s
+T1-twisted_bar-0             oracle-ls@nedo:shipped               K= 10  steps  20  ratio 4.991e-03     0.6s
+T1-twisted_bar-0             oracle-ls@nedo:shipped               K= 20  steps  20  ratio 6.344e-05     1.0s
+T1-twisted_bar-0             oracle-qn@nedo:shipped               K=  5  steps  20  ratio 3.116e-02     3.0s
+T1-twisted_bar-0             oracle-qn@nedo:shipped               K= 10  steps  20  ratio 5.804e-03     1.1s
+T1-twisted_bar-0             oracle-qn@nedo:shipped               K= 20  steps  20  ratio 2.233e-03     2.2s
+T1-twisted_bar-0             oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 3.159e-02     3.1s
+T1-twisted_bar-0             oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 4.034e-03     1.2s
+T1-twisted_bar-0             oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 1.320e-03     2.4s
+T1-twisted_bar-0             oracle-affine@nedo:shipped           K=  5  steps  20  ratio 1.458e-01     2.6s
+T1-twisted_bar-0             oracle-affine@nedo:shipped           K= 10  steps  20  ratio 5.264e-03     1.0s
+T1-twisted_bar-0             oracle-affine@nedo:shipped           K= 20  steps  20  ratio 4.700e-05     1.9s
+T1-twisted_bar-0             swap-jlen@nedo:shipped               K=  5  steps  20  ratio 3.268e-01     1.7s
+T1-twisted_bar-0             swap-jlen@nedo:shipped               K= 10  steps  20  ratio 1.527e-01     0.4s
+T1-twisted_bar-0             swap-jlen@nedo:shipped               K= 20  steps  20  ratio 6.526e-02     0.6s
+T1-twisted_bar-0             swap-nlen@nedo:shipped               K=  5  steps  20  ratio 3.658e-01     1.8s
+T1-twisted_bar-0             swap-nlen@nedo:shipped               K= 10  steps  20  ratio 1.278e-01     0.4s
+T1-twisted_bar-0             swap-nlen@nedo:shipped               K= 20  steps  20  ratio 2.022e-02     0.6s
+T1-twisted_bar-1             nedo:shipped                         K=  5  steps  20  ratio 1.450e-01     5.9s
+T1-twisted_bar-1             nedo:shipped                         K= 10  steps  20  ratio 5.556e-02     0.3s
+T1-twisted_bar-1             nedo:shipped                         K= 20  steps  20  ratio 1.900e-02     0.3s
+T1-twisted_bar-1             pncg                                 K=  5  steps  20  ratio 1.907e-01     2.4s
+T1-twisted_bar-1             pncg                                 K= 10  steps  20  ratio 9.348e-02     0.3s
+T1-twisted_bar-1             pncg                                 K= 20  steps  20  ratio 2.988e-02     0.4s
+T1-twisted_bar-1             oracle-ls@nedo:shipped               K=  5  steps  20  ratio 1.868e-01     2.5s
+T1-twisted_bar-1             oracle-ls@nedo:shipped               K= 10  steps  20  ratio 4.929e-02     0.6s
+T1-twisted_bar-1             oracle-ls@nedo:shipped               K= 20  steps  20  ratio 2.341e-02     1.0s
+T1-twisted_bar-1             oracle-qn@nedo:shipped               K=  5  steps  20  ratio 8.853e-02     3.1s
+T1-twisted_bar-1             oracle-qn@nedo:shipped               K= 10  steps  20  ratio 7.289e-02     1.1s
+T1-twisted_bar-1             oracle-qn@nedo:shipped               K= 20  steps  20  ratio 4.614e-02     2.0s
+T1-twisted_bar-1             oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 9.216e-02     3.1s
+T1-twisted_bar-1             oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 5.369e-02     1.2s
+T1-twisted_bar-1             oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 3.981e-02     2.2s
+T1-twisted_bar-1             oracle-affine@nedo:shipped           K=  5  steps  20  ratio 1.852e-01     2.6s
+T1-twisted_bar-1             oracle-affine@nedo:shipped           K= 10  steps  20  ratio 3.724e-02     1.0s
+T1-twisted_bar-1             oracle-affine@nedo:shipped           K= 20  steps  20  ratio 1.009e-02     1.8s
+T1-twisted_bar-1             swap-jlen@nedo:shipped               K=  5  steps  20  ratio 9.454e-01     1.8s
+T1-twisted_bar-1             swap-jlen@nedo:shipped               K= 10  steps  20  ratio 1.097e+01     0.3s
+T1-twisted_bar-1             swap-jlen@nedo:shipped               K= 20  steps  20  ratio 2.597e+02     0.5s
+T1-twisted_bar-1             swap-nlen@nedo:shipped               K=  5  steps  20  ratio 4.210e-01     1.7s
+T1-twisted_bar-1             swap-nlen@nedo:shipped               K= 10  steps  20  ratio 2.316e-01     0.3s
+T1-twisted_bar-1             swap-nlen@nedo:shipped               K= 20  steps  20  ratio 1.601e-01     0.5s
+T1-drop_on_plane-0           nedo:shipped                         K=  5  steps  20  ratio 1.689e-01     6.8s
+T1-drop_on_plane-0           nedo:shipped                         K= 10  steps  20  ratio 2.618e-02     0.3s
+T1-drop_on_plane-0           nedo:shipped                         K= 20  steps  20  ratio 1.196e-03     0.4s
+T1-drop_on_plane-0           pncg                                 K=  5  steps  20  ratio 2.051e-01     3.7s
+T1-drop_on_plane-0           pncg                                 K= 10  steps  20  ratio 5.591e-02     0.3s
+T1-drop_on_plane-0           pncg                                 K= 20  steps  20  ratio 3.030e-03     0.5s
+T1-drop_on_plane-0           oracle-ls@nedo:shipped               K=  5  steps  20  ratio 1.954e-01     3.7s
+T1-drop_on_plane-0           oracle-ls@nedo:shipped               K= 10  steps  20  ratio 2.742e-02     0.7s
+T1-drop_on_plane-0           oracle-ls@nedo:shipped               K= 20  steps  20  ratio 1.088e-03     1.4s
+T1-drop_on_plane-0           oracle-qn@nedo:shipped               K=  5  steps  20  ratio 9.402e-02     4.5s
+T1-drop_on_plane-0           oracle-qn@nedo:shipped               K= 10  steps  20  ratio 1.206e-02     1.1s
+T1-drop_on_plane-0           oracle-qn@nedo:shipped               K= 20  steps  20  ratio 2.222e-04     2.1s
+T1-drop_on_plane-0           oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 8.475e-02     4.6s
+T1-drop_on_plane-0           oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 8.735e-03     1.2s
+T1-drop_on_plane-0           oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 1.198e-04     2.2s
+T1-drop_on_plane-0           oracle-affine@nedo:shipped           K=  5  steps  20  ratio 2.213e-01     3.8s
+T1-drop_on_plane-0           oracle-affine@nedo:shipped           K= 10  steps  20  ratio 2.324e-02     1.2s
+T1-drop_on_plane-0           oracle-affine@nedo:shipped           K= 20  steps  20  ratio 1.449e-03     2.2s
+T1-drop_on_plane-0           swap-jlen@nedo:shipped               K=  5  steps  20  ratio 4.409e-01     2.7s
+T1-drop_on_plane-0           swap-jlen@nedo:shipped               K= 10  steps  20  ratio 8.520e-01     0.3s
+T1-drop_on_plane-0           swap-jlen@nedo:shipped               K= 20  steps  20  ratio 2.500e+01     0.5s
+T1-drop_on_plane-0           swap-nlen@nedo:shipped               K=  5  steps  20  ratio 4.308e-01     2.4s
+T1-drop_on_plane-0           swap-nlen@nedo:shipped               K= 10  steps  20  ratio 2.391e-01     0.4s
+T1-drop_on_plane-0           swap-nlen@nedo:shipped               K= 20  steps  20  ratio 7.743e-02     0.6s
+T1-drop_on_plane-1           nedo:shipped                         K=  5  steps  20  ratio 1.164e-02     6.0s
+T1-drop_on_plane-1           nedo:shipped                         K= 10  steps  20  ratio 1.677e-04     0.3s
+T1-drop_on_plane-1           nedo:shipped                         K= 20  steps  20  ratio 1.934e-06     0.4s
+T1-drop_on_plane-1           pncg                                 K=  5  steps  20  ratio 2.214e-07     3.0s
+T1-drop_on_plane-1           pncg                                 K= 10  steps  20  ratio 1.408e-13     0.4s
+T1-drop_on_plane-1           pncg                                 K= 20  steps  20  ratio 7.175e-14     0.5s
+T1-drop_on_plane-1           oracle-ls@nedo:shipped               K=  5  steps  20  ratio 1.245e-02     3.8s
+T1-drop_on_plane-1           oracle-ls@nedo:shipped               K= 10  steps  20  ratio 3.013e-04     0.7s
+T1-drop_on_plane-1           oracle-ls@nedo:shipped               K= 20  steps  20  ratio 1.419e-07     1.1s
+T1-drop_on_plane-1           oracle-qn@nedo:shipped               K=  5  steps  20  ratio 4.874e-08     4.2s
+T1-drop_on_plane-1           oracle-qn@nedo:shipped               K= 10  steps  20  ratio 2.948e-11     1.2s
+T1-drop_on_plane-1           oracle-qn@nedo:shipped               K= 20  steps  20  ratio 2.406e-12     2.4s
+T1-drop_on_plane-1           oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 4.747e-08     4.2s
+T1-drop_on_plane-1           oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 1.921e-11     1.3s
+T1-drop_on_plane-1           oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 7.580e-12     2.7s
+T1-drop_on_plane-1           oracle-affine@nedo:shipped           K=  5  steps  20  ratio 9.809e-03     3.7s
+T1-drop_on_plane-1           oracle-affine@nedo:shipped           K= 10  steps  20  ratio 3.101e-04     1.1s
+T1-drop_on_plane-1           oracle-affine@nedo:shipped           K= 20  steps  20  ratio 4.306e-07     2.1s
+T1-drop_on_plane-1           swap-jlen@nedo:shipped               K=  5  steps  20  ratio 7.268e-03     2.4s
+T1-drop_on_plane-1           swap-jlen@nedo:shipped               K= 10  steps  20  ratio 6.067e-05     0.3s
+T1-drop_on_plane-1           swap-jlen@nedo:shipped               K= 20  steps  20  ratio 5.718e-08     0.5s
+T1-drop_on_plane-1           swap-nlen@nedo:shipped               K=  5  steps  20  ratio 6.937e-03     2.3s
+T1-drop_on_plane-1           swap-nlen@nedo:shipped               K= 10  steps  20  ratio 8.910e-05     0.3s
+T1-drop_on_plane-1           swap-nlen@nedo:shipped               K= 20  steps  20  ratio 2.420e-07     0.5s
+T1-drop_on_sphere-0          nedo:shipped                         K=  5  steps  20  ratio 1.184e-02     6.6s
+T1-drop_on_sphere-0          nedo:shipped                         K= 10  steps  20  ratio 1.651e-04     0.3s
+T1-drop_on_sphere-0          nedo:shipped                         K= 20  steps  20  ratio 1.317e-06     0.4s
+T1-drop_on_sphere-0          pncg                                 K=  5  steps  20  ratio 1.533e-04     3.4s
+T1-drop_on_sphere-0          pncg                                 K= 10  steps  20  ratio 3.074e-08     0.3s
+T1-drop_on_sphere-0          pncg                                 K= 20  steps  20  ratio 3.945e-14     0.5s
+T1-drop_on_sphere-0          oracle-ls@nedo:shipped               K=  5  steps  20  ratio 1.039e-02     3.7s
+T1-drop_on_sphere-0          oracle-ls@nedo:shipped               K= 10  steps  20  ratio 2.141e-04     0.6s
+T1-drop_on_sphere-0          oracle-ls@nedo:shipped               K= 20  steps  20  ratio 8.768e-08     1.2s
+T1-drop_on_sphere-0          oracle-qn@nedo:shipped               K=  5  steps  20  ratio 4.933e-05     5.3s
+T1-drop_on_sphere-0          oracle-qn@nedo:shipped               K= 10  steps  20  ratio 7.027e-09     1.2s
+T1-drop_on_sphere-0          oracle-qn@nedo:shipped               K= 20  steps  20  ratio 9.266e-10     2.5s
+T1-drop_on_sphere-0          oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 4.958e-05     4.6s
+T1-drop_on_sphere-0          oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 5.987e-09     1.2s
+T1-drop_on_sphere-0          oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 1.256e-09     2.6s
+T1-drop_on_sphere-0          oracle-affine@nedo:shipped           K=  5  steps  20  ratio 1.240e-02     3.8s
+T1-drop_on_sphere-0          oracle-affine@nedo:shipped           K= 10  steps  20  ratio 2.556e-04     1.1s
+T1-drop_on_sphere-0          oracle-affine@nedo:shipped           K= 20  steps  20  ratio 1.738e-07     2.2s
+T1-drop_on_sphere-0          swap-jlen@nedo:shipped               K=  5  steps  20  ratio 4.749e-03     2.6s
+T1-drop_on_sphere-0          swap-jlen@nedo:shipped               K= 10  steps  20  ratio 2.604e-05     0.4s
+T1-drop_on_sphere-0          swap-jlen@nedo:shipped               K= 20  steps  20  ratio 2.347e-08     0.6s
+T1-drop_on_sphere-0          swap-nlen@nedo:shipped               K=  5  steps  20  ratio 9.184e-03     2.6s
+T1-drop_on_sphere-0          swap-nlen@nedo:shipped               K= 10  steps  20  ratio 7.993e-05     0.3s
+T1-drop_on_sphere-0          swap-nlen@nedo:shipped               K= 20  steps  20  ratio 5.111e-07     0.5s
+T1-drop_on_sphere-1: skipped, starts inside a collider (signed distance -0.0111)
+T1-stacked_bodies-0          nedo:shipped                         K=  5  steps  20  ratio 4.692e-02    18.9s
+T1-stacked_bodies-0          nedo:shipped                         K= 10  steps  20  ratio 2.015e-03     1.5s
+T1-stacked_bodies-0          nedo:shipped                         K= 20  steps  20  ratio 1.451e-05     2.2s
+E1207 07:03:33.508803  329268 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:03:33.509465  329268 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:03:33.510039  329268 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-0          pncg                                 K=  5  steps  20  ratio 2.502e-02    19.3s
+T1-stacked_bodies-0          pncg                                 K= 10  steps  20  ratio 1.054e-03     2.4s
+T1-stacked_bodies-0          pncg                                 K= 20  steps  20  ratio 1.887e-06     4.0s
+T1-stacked_bodies-0          oracle-ls@nedo:shipped               K=  5  steps  20  ratio 3.433e-02    21.0s
+T1-stacked_bodies-0          oracle-ls@nedo:shipped               K= 10  steps  20  ratio 1.332e-03     4.2s
+T1-stacked_bodies-0          oracle-ls@nedo:shipped               K= 20  steps  20  ratio 4.775e-06     7.8s
+T1-stacked_bodies-0          oracle-qn@nedo:shipped               K=  5  steps  20  ratio 4.535e-03    27.3s
+T1-stacked_bodies-0          oracle-qn@nedo:shipped               K= 10  steps  20  ratio 8.117e-05     7.9s
+T1-stacked_bodies-0          oracle-qn@nedo:shipped               K= 20  steps  20  ratio 1.374e-07    15.5s
+T1-stacked_bodies-0          oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 4.156e-03    27.0s
+T1-stacked_bodies-0          oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 6.459e-05     8.5s
+T1-stacked_bodies-0          oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 1.409e-07    16.7s
+T1-stacked_bodies-0          oracle-affine@nedo:shipped           K=  5  steps  20  ratio 2.785e-02    22.9s
+T1-stacked_bodies-0          oracle-affine@nedo:shipped           K= 10  steps  20  ratio 1.232e-03     8.3s
+T1-stacked_bodies-0          oracle-affine@nedo:shipped           K= 20  steps  20  ratio 6.797e-06    15.9s
+T1-stacked_bodies-0          swap-jlen@nedo:shipped               K=  5  steps  20  ratio 8.140e-02    14.6s
+T1-stacked_bodies-0          swap-jlen@nedo:shipped               K= 10  steps  20  ratio 2.328e-02     2.3s
+T1-stacked_bodies-0          swap-jlen@nedo:shipped               K= 20  steps  20  ratio 4.197e-03     3.7s
+T1-stacked_bodies-0          swap-nlen@nedo:shipped               K=  5  steps  20  ratio 8.494e-02    14.4s
+T1-stacked_bodies-0          swap-nlen@nedo:shipped               K= 10  steps  20  ratio 1.541e-02     2.2s
+T1-stacked_bodies-0          swap-nlen@nedo:shipped               K= 20  steps  20  ratio 5.987e-04     3.7s
+T1-stacked_bodies-1          nedo:shipped                         K=  5  steps  20  ratio 5.396e-02    20.4s
+T1-stacked_bodies-1          nedo:shipped                         K= 10  steps  20  ratio 2.405e-03     1.5s
+T1-stacked_bodies-1          nedo:shipped                         K= 20  steps  20  ratio 1.431e-05     2.3s
+E1207 07:08:07.795951  329276 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:08:07.796042  329278 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:08:07.796109  329274 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-1          pncg                                 K=  5  steps  20  ratio 4.818e-02    19.9s
+T1-stacked_bodies-1          pncg                                 K= 10  steps  20  ratio 2.585e-03     2.3s
+T1-stacked_bodies-1          pncg                                 K= 20  steps  20  ratio 5.162e-06     3.9s
+T1-stacked_bodies-1          oracle-ls@nedo:shipped               K=  5  steps  20  ratio 5.490e-02    21.0s
+T1-stacked_bodies-1          oracle-ls@nedo:shipped               K= 10  steps  20  ratio 1.598e-03     4.3s
+T1-stacked_bodies-1          oracle-ls@nedo:shipped               K= 20  steps  20  ratio 7.635e-06     8.1s
+T1-stacked_bodies-1          oracle-qn@nedo:shipped               K=  5  steps  20  ratio 1.264e-02    26.8s
+T1-stacked_bodies-1          oracle-qn@nedo:shipped               K= 10  steps  20  ratio 2.124e-04     7.8s
+T1-stacked_bodies-1          oracle-qn@nedo:shipped               K= 20  steps  20  ratio 4.727e-06    15.7s
+T1-stacked_bodies-1          oracle-qn+@nedo:shipped              K=  5  steps  20  ratio 1.171e-02    26.9s
+T1-stacked_bodies-1          oracle-qn+@nedo:shipped              K= 10  steps  20  ratio 1.719e-04     8.4s
+T1-stacked_bodies-1          oracle-qn+@nedo:shipped              K= 20  steps  20  ratio 5.186e-06    17.0s
+T1-stacked_bodies-1          oracle-affine@nedo:shipped           K=  5  steps  20  ratio 1.002e-01    23.8s
+T1-stacked_bodies-1          oracle-affine@nedo:shipped           K= 10  steps  20  ratio 2.517e-03     8.3s
+T1-stacked_bodies-1          oracle-affine@nedo:shipped           K= 20  steps  20  ratio 8.526e-06    16.4s
+T1-stacked_bodies-1          swap-jlen@nedo:shipped               K=  5  steps  20  ratio 1.384e-01    14.9s
+T1-stacked_bodies-1          swap-jlen@nedo:shipped               K= 10  steps  20  ratio 3.403e-02     2.2s
+T1-stacked_bodies-1          swap-jlen@nedo:shipped               K= 20  steps  20  ratio 3.699e-03     3.6s
+T1-stacked_bodies-1          swap-nlen@nedo:shipped               K=  5  steps  20  ratio 1.949e-01    14.9s
+T1-stacked_bodies-1          swap-nlen@nedo:shipped               K= 10  steps  20  ratio 4.329e-02     2.1s
+T1-stacked_bodies-1          swap-nlen@nedo:shipped               K= 20  steps  20  ratio 1.819e-03     3.6s
+TRACE DONE
+SUITE_EXIT 0

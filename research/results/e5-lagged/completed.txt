@@ -1,0 +1,9 @@
+T2-cantilever-k4|pncg-lag|300|forced
+T2-twist-k4|pncg-lag|300|forced
+T2-cantilever-k8|pncg-lag|300|forced
+T2-twist-k8|pncg-lag|300|forced
+T2-cantilever-k16|pncg-lag|300|forced
+T2-twist-k16|pncg-lag|300|forced
+T2-drop-n10|pncg-lag|300|forced
+T2-drop-n20|pncg-lag|300|forced
+T2-drop-n40|pncg-lag|300|forced

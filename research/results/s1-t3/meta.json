@@ -1,0 +1,39 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [
+      "T3"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "bb-lag",
+      "pncg-lag-c4",
+      "bb-lag-c4"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": null,
+    "budgets": [
+      10,
+      30
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": 20,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/s1-t3"
+  },
+  "host": "linbox03",
+  "started": "2026-12-08T04:55:38-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-08T04:42:20-0500",
+  "mem_fraction": "0.80"
+}

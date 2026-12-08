@@ -1,0 +1,2401 @@
+{
+  "invalid": [],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scenes": 7,
+      "ratio": 0.3465026706594281,
+      "low": 0.3269592940752544,
+      "high": 0.36948846584063094,
+      "worst": 0.39777177125284724,
+      "energy_gap": NaN,
+      "ge_per_step": 17.445327625408527,
+      "failures": 0,
+      "ms_per_step": 7.064018500386737
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 7,
+      "ratio": 0.31588495004314276,
+      "low": 0.29163529593369664,
+      "high": 0.3403802198786767,
+      "worst": 0.35671382205139834,
+      "energy_gap": NaN,
+      "ge_per_step": 29.07554604234753,
+      "failures": 0,
+      "ms_per_step": 8.11823100229958
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 7,
+      "ratio": 0.19736238055019126,
+      "low": 0.15966700862036268,
+      "high": 0.23464134107523735,
+      "worst": 0.2505387685158519,
+      "energy_gap": NaN,
+      "ge_per_step": 58.15109208469506,
+      "failures": 0,
+      "ms_per_step": 10.638602994731627
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scenes": 7,
+      "ratio": 0.06613500792089805,
+      "low": 0.035629296629195055,
+      "high": 0.11471356501554793,
+      "worst": 0.18108188105787887,
+      "energy_gap": NaN,
+      "ge_per_step": 116.30218416939012,
+      "failures": 0,
+      "ms_per_step": 15.710782994574402
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 3,
+      "scenes": 7,
+      "ratio": 0.39953075003535843,
+      "low": 0.3651938718013157,
+      "high": 0.45364776596761824,
+      "worst": 0.565625426210689,
+      "energy_gap": NaN,
+      "ge_per_step": 31.711892911136538,
+      "failures": 0,
+      "ms_per_step": 11.221351996937301
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 5,
+      "scenes": 7,
+      "ratio": 0.3479537280593604,
+      "low": 0.3097032023576021,
+      "high": 0.37876260996506844,
+      "worst": 0.4057484776898519,
+      "energy_gap": NaN,
+      "ge_per_step": 52.79773315867065,
+      "failures": 0,
+      "ms_per_step": 13.66862600116292
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 10,
+      "scenes": 7,
+      "ratio": 0.24361708046131492,
+      "low": 0.21607770304972057,
+      "high": 0.27277310153013556,
+      "worst": 0.30380879832357044,
+      "energy_gap": NaN,
+      "ge_per_step": 105.39820266349473,
+      "failures": 0,
+      "ms_per_step": 19.351821501913946
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 20,
+      "scenes": 7,
+      "ratio": 0.13019504303076246,
+      "low": 0.10278223518781213,
+      "high": 0.16308492013968523,
+      "worst": 0.21416768022324686,
+      "energy_gap": NaN,
+      "ge_per_step": 210.72476127348327,
+      "failures": 0,
+      "ms_per_step": 29.788443498546258
+    },
+    {
+      "method": "pncg",
+      "budget": 3,
+      "scenes": 7,
+      "ratio": 0.43244774411655734,
+      "low": 0.38206528341697005,
+      "high": 0.4897359385104317,
+      "worst": 0.5547970546246896,
+      "energy_gap": NaN,
+      "ge_per_step": 31.589321448840114,
+      "failures": 0,
+      "ms_per_step": 9.252283001842443
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "scenes": 7,
+      "ratio": 0.3801301977082024,
+      "low": 0.3319630267963655,
+      "high": 0.437769218404306,
+      "worst": 0.4983688241580591,
+      "energy_gap": NaN,
+      "ge_per_step": 52.648869081400214,
+      "failures": 0,
+      "ms_per_step": 10.871459497138858
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "scenes": 7,
+      "ratio": 0.2923270119736501,
+      "low": 0.2480074373082852,
+      "high": 0.34803945423904276,
+      "worst": 0.43862867076173034,
+      "energy_gap": NaN,
+      "ge_per_step": 105.29773816280043,
+      "failures": 0,
+      "ms_per_step": 13.945270504336804
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "scenes": 7,
+      "ratio": 0.1463364113678898,
+      "low": 0.11065589054616429,
+      "high": 0.1951476441746749,
+      "worst": 0.30402298962584007,
+      "energy_gap": NaN,
+      "ge_per_step": 210.59547632560074,
+      "failures": 0,
+      "ms_per_step": 20.183686006930657
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 3,
+      "scenes": 7,
+      "ratio": 0.35329492251799666,
+      "low": 0.329105950634487,
+      "high": 0.37293751757654975,
+      "worst": 0.3920918909751098,
+      "energy_gap": NaN,
+      "ge_per_step": 20.611691074865785,
+      "failures": 0,
+      "ms_per_step": 8.58801800495712
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 5,
+      "scenes": 7,
+      "ratio": 0.3506200508292378,
+      "low": 0.33013071829403573,
+      "high": 0.37964433681005055,
+      "worst": 0.4318073901236195,
+      "energy_gap": NaN,
+      "ge_per_step": 34.34643087312797,
+      "failures": 0,
+      "ms_per_step": 10.728214008850046
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 10,
+      "scenes": 7,
+      "ratio": 0.31360398522600097,
+      "low": 0.2523696097761229,
+      "high": 0.41001048176897437,
+      "worst": 0.6200162464296407,
+      "energy_gap": NaN,
+      "ge_per_step": 68.6872256418603,
+      "failures": 0,
+      "ms_per_step": 16.243810998275876
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 3,
+      "scenes": 7,
+      "ratio": 0.35482024819517166,
+      "low": 0.332513324584853,
+      "high": 0.37644062567512937,
+      "worst": 0.40304396464606024,
+      "energy_gap": NaN,
+      "ge_per_step": 20.692270858455355,
+      "failures": 0,
+      "ms_per_step": 8.787279504758772
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 5,
+      "scenes": 7,
+      "ratio": 0.3486680776033445,
+      "low": 0.3301043444360315,
+      "high": 0.3764218082885555,
+      "worst": 0.4268499677489239,
+      "energy_gap": NaN,
+      "ge_per_step": 34.44477987072484,
+      "failures": 0,
+      "ms_per_step": 10.394201497547328
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 10,
+      "scenes": 7,
+      "ratio": 0.30987613515955026,
+      "low": 0.25272635930983545,
+      "high": 0.3943053410642527,
+      "worst": 0.5806296029324076,
+      "energy_gap": NaN,
+      "ge_per_step": 68.9681878767511,
+      "failures": 0,
+      "ms_per_step": 14.699010498588905
+    },
+    {
+      "method": "vbd",
+      "budget": 3,
+      "scenes": 7,
+      "ratio": 0.9872587637991644,
+      "low": 0.968613360534465,
+      "high": 0.996839706263979,
+      "worst": 0.9970253801526247,
+      "energy_gap": NaN,
+      "ge_per_step": 25.40293602047017,
+      "failures": 1,
+      "ms_per_step": 10.976262507028878
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "scenes": 7,
+      "ratio": 0.9833897180741212,
+      "low": 0.9597160526066684,
+      "high": 0.9961822280512085,
+      "worst": 0.996838253779343,
+      "energy_gap": NaN,
+      "ge_per_step": 42.3382267007836,
+      "failures": 1,
+      "ms_per_step": 17.56467249651905
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "scenes": 7,
+      "ratio": 0.9767473460880832,
+      "low": 0.9436564745610855,
+      "high": 0.995370884395466,
+      "worst": 0.9965118369394225,
+      "energy_gap": NaN,
+      "ge_per_step": 84.6764534015672,
+      "failures": 1,
+      "ms_per_step": 34.18251000402961
+    },
+    {
+      "method": "vbd",
+      "budget": 20,
+      "scenes": 7,
+      "ratio": 0.938474500202983,
+      "low": 0.8790388923857999,
+      "high": 0.9874581755569406,
+      "worst": 1.005331155266455,
+      "energy_gap": NaN,
+      "ge_per_step": 169.3529068031344,
+      "failures": 1,
+      "ms_per_step": 66.95522199879633
+    }
+  ],
+  "tiers": {
+    "T2": [
+      {
+        "method": "nedo:shipped",
+        "budget": 3,
+        "scenes": 3,
+        "ratio": 0.33684494202016485,
+        "low": 0.3157880072075111,
+        "high": 0.355493881431949,
+        "worst": 0.355493881431949,
+        "energy_gap": NaN,
+        "ge_per_step": 17.445327625408527,
+        "failures": null,
+        "ms_per_step": 7.064018500386737
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 3,
+        "ratio": 0.3091684083981395,
+        "low": 0.2669746466824873,
+        "high": 0.3354903138968426,
+        "worst": 0.3354903138968426,
+        "energy_gap": NaN,
+        "ge_per_step": 29.075546042347536,
+        "failures": null,
+        "ms_per_step": 8.11823100229958
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 3,
+        "ratio": 0.16903007856720906,
+        "low": 0.11885681448674162,
+        "high": 0.2505387685158519,
+        "worst": 0.2505387685158519,
+        "energy_gap": NaN,
+        "ge_per_step": 58.15109208469507,
+        "failures": null,
+        "ms_per_step": 10.638602994731627
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 3,
+        "ratio": 0.03504783329069258,
+        "low": 0.01785467367700086,
+        "high": 0.09450517190795141,
+        "worst": 0.09450517190795141,
+        "energy_gap": NaN,
+        "ge_per_step": 116.30218416939012,
+        "failures": null,
+        "ms_per_step": 15.710782994574402
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 3,
+        "scenes": 3,
+        "ratio": 0.35562816731705726,
+        "low": 0.3526578312675228,
+        "high": 0.3595811994521814,
+        "worst": 0.3595811994521814,
+        "energy_gap": NaN,
+        "ge_per_step": 31.55915448201533,
+        "failures": null,
+        "ms_per_step": 11.221351996937301
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 5,
+        "scenes": 3,
+        "ratio": 0.3679276060709148,
+        "low": 0.3572291836585756,
+        "high": 0.3836424606711047,
+        "worst": 0.3836424606711047,
+        "energy_gap": NaN,
+        "ge_per_step": 52.59859080335887,
+        "failures": null,
+        "ms_per_step": 13.66862600116292
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 10,
+        "scenes": 3,
+        "ratio": 0.23541155105992875,
+        "low": 0.22391111625919702,
+        "high": 0.2579813501870724,
+        "worst": 0.2579813501870724,
+        "energy_gap": NaN,
+        "ge_per_step": 105.19718160671773,
+        "failures": null,
+        "ms_per_step": 19.351821501913946
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 20,
+        "scenes": 3,
+        "ratio": 0.10760208578748355,
+        "low": 0.07464828154922615,
+        "high": 0.16777290092503028,
+        "worst": 0.16777290092503028,
+        "energy_gap": NaN,
+        "ge_per_step": 210.60065200177178,
+        "failures": null,
+        "ms_per_step": 29.788443498546258
+      },
+      {
+        "method": "pncg",
+        "budget": 3,
+        "scenes": 3,
+        "ratio": 0.3918839565490006,
+        "low": 0.36200357827911767,
+        "high": 0.43681692296701136,
+        "worst": 0.43681692296701136,
+        "energy_gap": NaN,
+        "ge_per_step": 31.589321448840114,
+        "failures": null,
+        "ms_per_step": 9.252283001842443
+      },
+      {
+        "method": "pncg",
+        "budget": 5,
+        "scenes": 3,
+        "ratio": 0.35494937726740755,
+        "low": 0.32975544852683897,
+        "high": 0.37948042345147076,
+        "worst": 0.37948042345147076,
+        "energy_gap": NaN,
+        "ge_per_step": 52.6488690814002,
+        "failures": null,
+        "ms_per_step": 10.871459497138858
+      },
+      {
+        "method": "pncg",
+        "budget": 10,
+        "scenes": 3,
+        "ratio": 0.2660137153063034,
+        "low": 0.24734317009392826,
+        "high": 0.2961705017439779,
+        "worst": 0.2961705017439779,
+        "energy_gap": NaN,
+        "ge_per_step": 105.2977381628004,
+        "failures": null,
+        "ms_per_step": 13.945270504336804
+      },
+      {
+        "method": "pncg",
+        "budget": 20,
+        "scenes": 3,
+        "ratio": 0.11441161159061443,
+        "low": 0.08164996820170796,
+        "high": 0.18203386883162415,
+        "worst": 0.18203386883162415,
+        "energy_gap": NaN,
+        "ge_per_step": 210.59547632560077,
+        "failures": null,
+        "ms_per_step": 20.183686006930657
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 3,
+        "scenes": 3,
+        "ratio": 0.33281975290840865,
+        "low": 0.2937469625871468,
+        "high": 0.3569428518933974,
+        "worst": 0.3569428518933974,
+        "energy_gap": NaN,
+        "ge_per_step": 20.606806451056254,
+        "failures": null,
+        "ms_per_step": 8.58801800495712
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 5,
+        "scenes": 3,
+        "ratio": 0.3251199501428286,
+        "low": 0.31970946102989545,
+        "high": 0.3335524902696002,
+        "worst": 0.3335524902696002,
+        "energy_gap": NaN,
+        "ge_per_step": 34.341170509025396,
+        "failures": null,
+        "ms_per_step": 10.728214008850046
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 10,
+        "scenes": 3,
+        "ratio": 0.2659610702854912,
+        "low": 0.21284320148151242,
+        "high": 0.3117647930235295,
+        "worst": 0.3117647930235295,
+        "energy_gap": NaN,
+        "ge_per_step": 68.67795738129861,
+        "failures": null,
+        "ms_per_step": 16.243810998275876
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 3,
+        "scenes": 3,
+        "ratio": 0.33727030527263663,
+        "low": 0.29942266619019564,
+        "high": 0.3633596028843337,
+        "worst": 0.3633596028843337,
+        "energy_gap": NaN,
+        "ge_per_step": 20.657997055888057,
+        "failures": null,
+        "ms_per_step": 8.787279504758772
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 5,
+        "scenes": 3,
+        "ratio": 0.3247514360655782,
+        "low": 0.32153462668764854,
+        "high": 0.3310771063402264,
+        "worst": 0.3310771063402264,
+        "energy_gap": NaN,
+        "ge_per_step": 34.40647385609079,
+        "failures": null,
+        "ms_per_step": 10.394201497547328
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 10,
+        "scenes": 3,
+        "ratio": 0.26322344128669034,
+        "low": 0.2128589140359437,
+        "high": 0.30176073515025487,
+        "worst": 0.30176073515025487,
+        "energy_gap": NaN,
+        "ge_per_step": 68.77060948548079,
+        "failures": null,
+        "ms_per_step": 14.699010498588905
+      },
+      {
+        "method": "vbd",
+        "budget": 3,
+        "scenes": 3,
+        "ratio": 0.9747638674349104,
+        "low": 0.9324860617877586,
+        "high": 0.9969512446320297,
+        "worst": 0.9969512446320297,
+        "energy_gap": NaN,
+        "ge_per_step": 25.402936020470168,
+        "failures": null,
+        "ms_per_step": 10.976262507028878
+      },
+      {
+        "method": "vbd",
+        "budget": 5,
+        "scenes": 3,
+        "ratio": 0.9685315443590191,
+        "low": 0.9150988462141653,
+        "high": 0.9966759860161107,
+        "worst": 0.9966759860161107,
+        "energy_gap": NaN,
+        "ge_per_step": 42.3382267007836,
+        "failures": null,
+        "ms_per_step": 17.56467249651905
+      },
+      {
+        "method": "vbd",
+        "budget": 10,
+        "scenes": 3,
+        "ratio": 0.9568702542422048,
+        "low": 0.8829317873123355,
+        "high": 0.9962099182593875,
+        "worst": 0.9962099182593875,
+        "energy_gap": NaN,
+        "ge_per_step": 84.6764534015672,
+        "failures": null,
+        "ms_per_step": 34.18251000402961
+      },
+      {
+        "method": "vbd",
+        "budget": 20,
+        "scenes": 3,
+        "ratio": 0.8853068035591424,
+        "low": 0.790017233968365,
+        "high": 0.9959331657448761,
+        "worst": 0.9959331657448761,
+        "energy_gap": NaN,
+        "ge_per_step": 169.3529068031344,
+        "failures": null,
+        "ms_per_step": 66.95522199879633
+      }
+    ],
+    "T3": [
+      {
+        "method": "nedo:shipped",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.3879472160324396,
+        "low": 0.37836531726041395,
+        "high": 0.39777177125284724,
+        "worst": 0.39777177125284724,
+        "energy_gap": NaN,
+        "ge_per_step": 17.445327625408527,
+        "failures": null,
+        "ms_per_step": 7.064018500386737
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.35018976228168774,
+        "low": 0.3437850232482302,
+        "high": 0.35671382205139834,
+        "worst": 0.35671382205139834,
+        "energy_gap": NaN,
+        "ge_per_step": 29.075546042347533,
+        "failures": null,
+        "ms_per_step": 8.11823100229958
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.24413197445466073,
+        "low": 0.24046300736161685,
+        "high": 0.24785692238100426,
+        "worst": 0.24785692238100426,
+        "energy_gap": NaN,
+        "ge_per_step": 58.151092084695065,
+        "failures": null,
+        "ms_per_step": 10.638602994731627
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.18007741396034482,
+        "low": 0.1790785186745466,
+        "high": 0.18108188105787887,
+        "worst": 0.18108188105787887,
+        "energy_gap": NaN,
+        "ge_per_step": 116.30218416939013,
+        "failures": null,
+        "ms_per_step": 15.710782994574402
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.4822323095296659,
+        "low": 0.4111342764631907,
+        "high": 0.565625426210689,
+        "worst": 0.565625426210689,
+        "energy_gap": NaN,
+        "ge_per_step": 31.799158594195326,
+        "failures": null,
+        "ms_per_step": 11.221351996937301
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.2917142245327219,
+        "low": 0.2554582420447004,
+        "high": 0.333115847481002,
+        "worst": 0.333115847481002,
+        "energy_gap": NaN,
+        "ge_per_step": 52.77218281874386,
+        "failures": null,
+        "ms_per_step": 13.66862600116292
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.23137930453993913,
+        "low": 0.1833719045691778,
+        "high": 0.2919552081610685,
+        "worst": 0.2919552081610685,
+        "energy_gap": NaN,
+        "ge_per_step": 105.40365089774383,
+        "failures": null,
+        "ms_per_step": 19.351821501913946
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.16178211621681282,
+        "low": 0.1222100977155251,
+        "high": 0.21416768022324686,
+        "worst": 0.21416768022324686,
+        "energy_gap": NaN,
+        "ge_per_step": 210.64028523523086,
+        "failures": null,
+        "ms_per_step": 29.788443498546258
+      },
+      {
+        "method": "pncg",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.44280495023533495,
+        "low": 0.35341972766160323,
+        "high": 0.5547970546246896,
+        "worst": 0.5547970546246896,
+        "energy_gap": NaN,
+        "ge_per_step": 31.589321448840114,
+        "failures": null,
+        "ms_per_step": 9.252283001842443
+      },
+      {
+        "method": "pncg",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.3749257944418251,
+        "low": 0.2820588779310395,
+        "high": 0.4983688241580591,
+        "worst": 0.4983688241580591,
+        "energy_gap": NaN,
+        "ge_per_step": 52.64886908140021,
+        "failures": null,
+        "ms_per_step": 10.871459497138858
+      },
+      {
+        "method": "pncg",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.2967243620922578,
+        "low": 0.20072866396570976,
+        "high": 0.43862867076173034,
+        "worst": 0.43862867076173034,
+        "energy_gap": NaN,
+        "ge_per_step": 105.29773816280041,
+        "failures": null,
+        "ms_per_step": 13.945270504336804
+      },
+      {
+        "method": "pncg",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.20682856266559868,
+        "low": 0.14070664322775148,
+        "high": 0.30402298962584007,
+        "worst": 0.30402298962584007,
+        "energy_gap": NaN,
+        "ge_per_step": 210.59547632560077,
+        "failures": null,
+        "ms_per_step": 20.183686006930657
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.38383481750009146,
+        "low": 0.3757516299531965,
+        "high": 0.3920918909751098,
+        "worst": 0.3920918909751098,
+        "energy_gap": NaN,
+        "ge_per_step": 20.622587543363977,
+        "failures": null,
+        "ms_per_step": 8.58801800495712
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.3555669444756602,
+        "low": 0.34386189986477234,
+        "high": 0.3676704283128675,
+        "worst": 0.3676704283128675,
+        "energy_gap": NaN,
+        "ge_per_step": 34.35826669235876,
+        "failures": null,
+        "ms_per_step": 10.728214008850046
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.2584954054277748,
+        "low": 0.24157556571826813,
+        "high": 0.2766003028021335,
+        "worst": 0.2766003028021335,
+        "energy_gap": NaN,
+        "ge_per_step": 68.70601265651234,
+        "failures": null,
+        "ms_per_step": 16.243810998275876
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.37898989994160487,
+        "low": 0.35637140574448667,
+        "high": 0.40304396464606024,
+        "worst": 0.40304396464606024,
+        "energy_gap": NaN,
+        "ge_per_step": 20.728560767056027,
+        "failures": null,
+        "ms_per_step": 8.787279504758772
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.35141139822802026,
+        "low": 0.34723119347903675,
+        "high": 0.35564192711858883,
+        "worst": 0.35564192711858883,
+        "energy_gap": NaN,
+        "ge_per_step": 34.52643216507634,
+        "failures": null,
+        "ms_per_step": 10.394201497547328
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.2573505450697855,
+        "low": 0.24331478496678824,
+        "high": 0.27219596645865896,
+        "worst": 0.27219596645865896,
+        "energy_gap": NaN,
+        "ge_per_step": 69.39157014375893,
+        "failures": null,
+        "ms_per_step": 14.699010498588905
+      },
+      {
+        "method": "vbd",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.9968001634954314,
+        "low": 0.9967785507663638,
+        "high": 0.9968217766931188,
+        "worst": 0.9968217766931188,
+        "energy_gap": NaN,
+        "ge_per_step": 25.402936020470168,
+        "failures": null,
+        "ms_per_step": 10.976262507028878
+      },
+      {
+        "method": "vbd",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.9929303996810683,
+        "low": 0.9919493530060438,
+        "high": 0.993912416619923,
+        "worst": 0.993912416619923,
+        "energy_gap": NaN,
+        "ge_per_step": 42.3382267007836,
+        "failures": null,
+        "ms_per_step": 17.56467249651905
+      },
+      {
+        "method": "vbd",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.9877160762721334,
+        "low": 0.9852567109529519,
+        "high": 0.9901815805779425,
+        "worst": 0.9901815805779425,
+        "energy_gap": NaN,
+        "ge_per_step": 84.6764534015672,
+        "failures": null,
+        "ms_per_step": 34.18251000402961
+      },
+      {
+        "method": "vbd",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.9847510932465545,
+        "low": 0.9814421196324143,
+        "high": 0.9880712232051801,
+        "worst": 0.9880712232051801,
+        "energy_gap": NaN,
+        "ge_per_step": 169.3529068031344,
+        "failures": null,
+        "ms_per_step": 66.95522199879633
+      }
+    ],
+    "T4": [
+      {
+        "method": "nedo:shipped",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.3228905736619843,
+        "low": 0.31743831998967814,
+        "high": 0.32843647409410237,
+        "worst": 0.32843647409410237,
+        "energy_gap": NaN,
+        "ge_per_step": 17.445327625408527,
+        "failures": null,
+        "ms_per_step": 7.064018500386737
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.29427621508706603,
+        "low": 0.2671259564473849,
+        "high": 0.3241859829635322,
+        "worst": 0.3241859829635322,
+        "energy_gap": NaN,
+        "ge_per_step": 29.075546042347533,
+        "failures": null,
+        "ms_per_step": 8.11823100229958
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.20130504476602826,
+        "low": 0.17524002614499173,
+        "high": 0.23124694705719664,
+        "worst": 0.23124694705719664,
+        "energy_gap": NaN,
+        "ge_per_step": 58.151092084695065,
+        "failures": null,
+        "ms_per_step": 10.638602994731627
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.06295916039700221,
+        "low": 0.05380410723081702,
+        "high": 0.0736719942381109,
+        "worst": 0.0736719942381109,
+        "energy_gap": NaN,
+        "ge_per_step": 116.30218416939012,
+        "failures": null,
+        "ms_per_step": 15.710782994574402
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.39416241009391906,
+        "low": 0.3870882785397193,
+        "high": 0.40136582310669183,
+        "worst": 0.40136582310669183,
+        "energy_gap": NaN,
+        "ge_per_step": 31.853734871759546,
+        "failures": null,
+        "ms_per_step": 11.221351996937301
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.38170167016672324,
+        "low": 0.3590800040399264,
+        "high": 0.4057484776898519,
+        "worst": 0.4057484776898519,
+        "energy_gap": NaN,
+        "ge_per_step": 53.121997031565115,
+        "failures": null,
+        "ms_per_step": 13.66862600116292
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.27002930915676493,
+        "low": 0.24000564896748314,
+        "high": 0.30380879832357044,
+        "worst": 0.30380879832357044,
+        "energy_gap": NaN,
+        "ge_per_step": 105.6942860144111,
+        "failures": null,
+        "ms_per_step": 19.351821501913946
+      },
+      {
+        "method": "plbfgs10",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.13945016303547153,
+        "low": 0.1291307234667757,
+        "high": 0.15059427724512814,
+        "worst": 0.15059427724512814,
+        "energy_gap": NaN,
+        "ge_per_step": 210.9954012193029,
+        "failures": null,
+        "ms_per_step": 29.788443498546258
+      },
+      {
+        "method": "pncg",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.48957477414589107,
+        "low": 0.43999155893329467,
+        "high": 0.5447455857132425,
+        "worst": 0.5447455857132425,
+        "energy_gap": NaN,
+        "ge_per_step": 31.589321448840114,
+        "failures": null,
+        "ms_per_step": 9.252283001842443
+      },
+      {
+        "method": "pncg",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.42713813990088595,
+        "low": 0.3812174340586249,
+        "high": 0.47859036407535194,
+        "worst": 0.47859036407535194,
+        "energy_gap": NaN,
+        "ge_per_step": 52.64886908140021,
+        "failures": null,
+        "ms_per_step": 10.871459497138858
+      },
+      {
+        "method": "pncg",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.331766146122728,
+        "low": 0.32035914274220945,
+        "high": 0.3435793177961486,
+        "worst": 0.3435793177961486,
+        "energy_gap": NaN,
+        "ge_per_step": 105.29773816280041,
+        "failures": null,
+        "ms_per_step": 13.945270504336804
+      },
+      {
+        "method": "pncg",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.14976755278686113,
+        "low": 0.1446055002709929,
+        "high": 0.15511387758923745,
+        "worst": 0.15511387758923745,
+        "energy_gap": NaN,
+        "ge_per_step": 210.59547632560074,
+        "failures": null,
+        "ms_per_step": 20.183686006930657
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.35565005319919585,
+        "low": 0.3488627474315678,
+        "high": 0.3625694095223001,
+        "worst": 0.3625694095223001,
+        "energy_gap": NaN,
+        "ge_per_step": 20.608121542081896,
+        "failures": null,
+        "ms_per_step": 8.58801800495712
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.38720576082566177,
+        "low": 0.34721105901790505,
+        "high": 0.4318073901236195,
+        "worst": 0.4318073901236195,
+        "energy_gap": NaN,
+        "ge_per_step": 34.342485600051035,
+        "failures": null,
+        "ms_per_step": 10.728214008850046
+      },
+      {
+        "method": "safe-halve1@nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.48714199376698647,
+        "low": 0.3827437159232637,
+        "high": 0.6200162464296407,
+        "worst": 0.6200162464296407,
+        "energy_gap": NaN,
+        "ge_per_step": 68.68234101805075,
+        "failures": null,
+        "ms_per_step": 16.243810998275876
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.35845495567211483,
+        "low": 0.3583082051242821,
+        "high": 0.3586017663238554,
+        "worst": 0.3586017663238554,
+        "energy_gap": NaN,
+        "ge_per_step": 20.707391653705635,
+        "failures": null,
+        "ms_per_step": 8.787279504758772
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.3848577097414719,
+        "low": 0.3469965279101849,
+        "high": 0.4268499677489239,
+        "worst": 0.4268499677489239,
+        "energy_gap": NaN,
+        "ge_per_step": 34.420586598324384,
+        "failures": null,
+        "ms_per_step": 10.394201497547328
+      },
+      {
+        "method": "safe-jacobi1@nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.4765917509593482,
+        "low": 0.3911955159284898,
+        "high": 0.5806296029324076,
+        "worst": 0.5806296029324076,
+        "energy_gap": NaN,
+        "ge_per_step": 68.84117319664875,
+        "failures": null,
+        "ms_per_step": 14.699010498588905
+      },
+      {
+        "method": "vbd",
+        "budget": 3,
+        "scenes": 2,
+        "ratio": 0.9966697049883996,
+        "low": 0.9963141567064234,
+        "high": 0.9970253801526247,
+        "worst": 0.9970253801526247,
+        "energy_gap": NaN,
+        "ge_per_step": 25.402936020470165,
+        "failures": null,
+        "ms_per_step": 10.976262507028878
+      },
+      {
+        "method": "vbd",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.9964381778415771,
+        "low": 0.9960382624722438,
+        "high": 0.996838253779343,
+        "worst": 0.996838253779343,
+        "energy_gap": NaN,
+        "ge_per_step": 42.3382267007836,
+        "failures": null,
+        "ms_per_step": 17.56467249651905
+      },
+      {
+        "method": "vbd",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.9961532035445212,
+        "low": 0.9957946992177424,
+        "high": 0.9965118369394225,
+        "worst": 0.9965118369394225,
+        "energy_gap": NaN,
+        "ge_per_step": 84.6764534015672,
+        "failures": null,
+        "ms_per_step": 34.18251000402961
+      },
+      {
+        "method": "vbd",
+        "budget": 20,
+        "scenes": 2,
+        "ratio": 0.9761386166060452,
+        "low": 0.947793763117805,
+        "high": 1.005331155266455,
+        "worst": 1.005331155266455,
+        "energy_gap": NaN,
+        "ge_per_step": 169.3529068031344,
+        "failures": null,
+        "ms_per_step": 66.95522199879633
+      }
+    ]
+  },
+  "trivial": [
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "steps": 30,
+      "put_back": 1.717846267575278e-10,
+      "worst": 1.4591925374067e-09
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 20,
+      "steps": 12,
+      "put_back": 1.0471547797450711e-08,
+      "worst": 2.3286784143939716e-08
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "steps": 19,
+      "put_back": 1.8256388934955682e-09,
+      "worst": 1.2609519644410171e-08
+    }
+  ],
+  "failures": {
+    "vbd|3": [
+      "T4-stack3 at step 0: ValueError: contact incidence overflow: vertex 184 is touched by 310 contact pairs but max_per_vertex is 256. Raise contact.max_per_vertex to at least 310 (note that it is "
+    ],
+    "vbd|5": [
+      "T4-stack3 at step 0: ValueError: contact incidence overflow: vertex 184 is touched by 310 contact pairs but max_per_vertex is 256. Raise contact.max_per_vertex to at least 310 (note that it is "
+    ],
+    "vbd|10": [
+      "T4-stack3 at step 0: ValueError: contact incidence overflow: vertex 184 is touched by 310 contact pairs but max_per_vertex is 256. Raise contact.max_per_vertex to at least 310 (note that it is "
+    ],
+    "vbd|20": [
+      "T4-stack3 at step 0: ValueError: contact incidence overflow: vertex 184 is touched by 310 contact pairs but max_per_vertex is 256. Raise contact.max_per_vertex to at least 310 (note that it is "
+    ]
+  },
+  "safe_range": [
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 5,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 3,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 3,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 3,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 3,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 3,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 5,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 3,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 5,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 5,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 5,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 10,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 10,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 10,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 10,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 20,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 20,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 20,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 20,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 3,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 3,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 3,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 3,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 5,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 10,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "pncg",
+      "budget": 20,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 3,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 3,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 3,
+      "rate": 120,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 3,
+      "rate": 300,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 5,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 3,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 5,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 5,
+      "rate": 120,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 5,
+      "rate": 300,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 10,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 2,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 10,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 10,
+      "rate": 120,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 10,
+      "rate": 300,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 3,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 4,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 3,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 3,
+      "rate": 120,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 3,
+      "rate": 300,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 5,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 3,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 5,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 5,
+      "rate": 120,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 5,
+      "rate": 300,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 10,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 10,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 1,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 10,
+      "rate": 120,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 10,
+      "rate": 300,
+      "scenes": 0,
+      "unsafe": 0,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 3,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 1
+    },
+    {
+      "method": "vbd",
+      "budget": 3,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 7,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 3,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 3,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 1
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 7,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 7,
+      "failed": 1
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 20,
+      "rate": 30,
+      "scenes": 7,
+      "unsafe": 7,
+      "failed": 1
+    },
+    {
+      "method": "vbd",
+      "budget": 20,
+      "rate": 60,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 20,
+      "rate": 120,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    },
+    {
+      "method": "vbd",
+      "budget": 20,
+      "rate": 300,
+      "scenes": 7,
+      "unsafe": 6,
+      "failed": 0
+    }
+  ],
+  "scaling": [
+    {
+      "method": "nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    }
+  ],
+  "drift": [
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T2-cantilever-k4",
+      "steps": 100,
+      "scale_early": 2.114252459370419e-05,
+      "scale_late": 2.916281238812434e-05,
+      "ratio_early": 0.3260322689400189,
+      "ratio_late": 0.34508412761924606
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T2-drop-n10",
+      "steps": 100,
+      "scale_early": 1.296708739898394e-06,
+      "scale_late": 1.4906869261780047e-05,
+      "ratio_early": 0.24160893142481876,
+      "ratio_late": 0.3226636418053076
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T2-twist-k4",
+      "steps": 100,
+      "scale_early": 7.601564444241288e-05,
+      "scale_late": 1.3235722350600645e-05,
+      "ratio_early": 0.33737439837901145,
+      "ratio_late": 0.34723554734846807
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T3-cantilever-poisson0.49",
+      "steps": 100,
+      "scale_early": 3.32354105550264e-05,
+      "scale_late": 0.00015627124630266287,
+      "ratio_early": 0.3852656497754043,
+      "ratio_late": 0.39765646468344595
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T3-drop-poisson0.49",
+      "steps": 100,
+      "scale_early": 1.6497774594733517e-05,
+      "scale_late": 0.00015104515140866343,
+      "ratio_early": 0.35733108677583925,
+      "ratio_late": 0.41892399833124394
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T4-bowl",
+      "steps": 100,
+      "scale_early": 6.80800821507205e-06,
+      "scale_late": 1.0110269869119242e-05,
+      "ratio_early": 0.26540943898376085,
+      "ratio_late": 0.28144778030974427
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 3,
+      "scene": "T4-stack3",
+      "steps": 100,
+      "scale_early": 1.8663496290593213e-06,
+      "scale_late": 1.1614176651576445e-06,
+      "ratio_early": 0.2599529731218943,
+      "ratio_late": 0.3104572140039462
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T2-cantilever-k4",
+      "steps": 100,
+      "scale_early": 3.973841369906542e-06,
+      "scale_late": 7.232282284011962e-06,
+      "ratio_early": 0.28398793320901716,
+      "ratio_late": 0.34590593849506934
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T2-drop-n10",
+      "steps": 100,
+      "scale_early": 6.436271109686392e-08,
+      "scale_late": 4.036414308301217e-06,
+      "ratio_early": 0.1590192436385769,
+      "ratio_late": 0.15360800494034527
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T2-twist-k4",
+      "steps": 100,
+      "scale_early": 1.2788382471903023e-05,
+      "scale_late": 4.747580413842802e-06,
+      "ratio_early": 0.2565513399718055,
+      "ratio_late": 0.3122888021080914
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T3-cantilever-poisson0.49",
+      "steps": 100,
+      "scale_early": 2.1205405298277796e-05,
+      "scale_late": 5.4601383336854726e-05,
+      "ratio_early": 0.36415183668507134,
+      "ratio_late": 0.36081591641913513
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T3-drop-poisson0.49",
+      "steps": 100,
+      "scale_early": 5.050439873727922e-06,
+      "scale_late": 4.425365661626922e-05,
+      "ratio_early": 0.3219524447046818,
+      "ratio_late": 0.3737291520224148
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T4-bowl",
+      "steps": 100,
+      "scale_early": 4.600373698560868e-07,
+      "scale_late": 2.0357402455254506e-06,
+      "ratio_early": 0.16503377441207726,
+      "ratio_late": 0.22058441774008541
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scene": "T4-stack3",
+      "steps": 100,
+      "scale_early": 3.455806718786286e-08,
+      "scale_late": 6.058867945630353e-08,
+      "ratio_early": 0.13319107784901763,
+      "ratio_late": 0.19085691586245276
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T2-cantilever-k4",
+      "steps": 100,
+      "scale_early": 1.0797853790377478e-06,
+      "scale_late": 2.512905349165588e-06,
+      "ratio_early": 0.09245106766859933,
+      "ratio_late": 0.14379997610387818
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T2-drop-n10",
+      "steps": 100,
+      "scale_early": 2.358476446990292e-09,
+      "scale_late": 7.38951152188779e-07,
+      "ratio_early": 0.01655335232304788,
+      "ratio_late": 0.014122534196250567
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T2-twist-k4",
+      "steps": 100,
+      "scale_early": 4.966177904674996e-06,
+      "scale_late": 1.6709967493426713e-06,
+      "ratio_early": 0.0960810954509043,
+      "ratio_late": 0.12150891690641782
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T3-cantilever-poisson0.49",
+      "steps": 100,
+      "scale_early": 5.9658844653890285e-06,
+      "scale_late": 7.729994044254191e-06,
+      "ratio_early": 0.24574379809280547,
+      "ratio_late": 0.32798764974936917
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T3-drop-poisson0.49",
+      "steps": 100,
+      "scale_early": 4.1243624791723006e-07,
+      "scale_late": 6.649922476752631e-06,
+      "ratio_early": 0.18969487957042608,
+      "ratio_late": 0.2018423044425913
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T4-bowl",
+      "steps": 100,
+      "scale_early": 2.888077878763486e-08,
+      "scale_late": 4.7588235661969224e-07,
+      "ratio_early": 0.028450985281586894,
+      "ratio_late": 0.03826280208988499
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T4-stack3",
+      "steps": 100,
+      "scale_early": 2.7997491055652993e-10,
+      "scale_late": 1.5877248397718606e-07,
+      "ratio_early": 0.022631042215378643,
+      "ratio_late": 0.04261975566155468
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T2-cantilever-k4",
+      "steps": 100,
+      "scale_early": 6.241728179784015e-08,
+      "scale_late": 1.8436118834765383e-07,
+      "ratio_early": 0.006546330740760153,
+      "ratio_late": 0.011675632117317954
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T2-drop-n10",
+      "steps": 100,
+      "scale_early": 6.277418399927314e-13,
+      "scale_late": 2.051823513258596e-08,
+      "ratio_early": 0.00031366959790224,
+      "ratio_late": 0.0002895765531518779
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T2-twist-k4",
+      "steps": 100,
+      "scale_early": 3.340862927481853e-07,
+      "scale_late": 1.3131943192568836e-07,
+      "ratio_early": 0.007713281711088707,
+      "ratio_late": 0.009349210676806094
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T3-cantilever-poisson0.49",
+      "steps": 100,
+      "scale_early": 1.1581196873244252e-06,
+      "scale_late": 1.5639449687998427e-06,
+      "ratio_early": 0.18027712842382246,
+      "ratio_late": 0.11104389322906176
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T3-drop-poisson0.49",
+      "steps": 100,
+      "scale_early": 1.296576681796344e-08,
+      "scale_late": 1.258639696087392e-06,
+      "ratio_early": 0.068932362204635,
+      "ratio_late": 0.08165902756775013
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T4-bowl",
+      "steps": 100,
+      "scale_early": 3.662905932594047e-11,
+      "scale_late": 1.8336804593699128e-08,
+      "ratio_early": 0.0010778226253527253,
+      "ratio_late": 0.0012310263771749285
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scene": "T4-stack3",
+      "steps": 100,
+      "scale_early": 6.97684902330014e-13,
+      "scale_late": 6.330429589244626e-08,
+      "ratio_early": 0.0007777354095769869,
+      "ratio_late": 0.001871707785124968
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [],
+    "scenes": [
+      "T2-cantilever-k4",
+      "T2-cantilever-k8",
+      "T2-cantilever-k16",
+      "T2-twist-k4",
+      "T2-twist-k8",
+      "T2-twist-k16"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "oracle-coarse4@nedo:shipped=assets/nedo/nedo.eqx",
+      "oracle-coarse8@nedo:shipped=assets/nedo/nedo.eqx",
+      "oracle-coarse16@nedo:shipped=assets/nedo/nedo.eqx"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": 5e-05,
+    "budgets": [
+      300
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": 6,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/o3-coarse-bars"
+  },
+  "host": "linbox03",
+  "started": "2026-12-07T22:25:22-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T22:25:17-0500",
+  "mem_fraction": "0.80"
+}

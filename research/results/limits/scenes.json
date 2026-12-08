@@ -1,0 +1,957 @@
+[
+  {
+    "id": "T1-cantilever-0",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 0
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 624,
+    "tets": 2520,
+    "fingerprint": "83e4df7eabb6c44a",
+    "build_seconds": 31.79,
+    "invalid": null
+  },
+  {
+    "id": "T1-cantilever-1",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 1
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 744,
+    "tets": 2520,
+    "fingerprint": "e5ecbac198b53962",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-pulled_bar-0",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 2
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 400,
+    "tets": 1512,
+    "fingerprint": "2f616d533f019cc4",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-pulled_bar-1",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 3
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 288,
+    "tets": 1050,
+    "fingerprint": "92dd776842d918ec",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-twisted_bar-0",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 4
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1085,
+    "tets": 4320,
+    "fingerprint": "49013dd4a32bc250",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-twisted_bar-1",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 5
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 770,
+    "tets": 3024,
+    "fingerprint": "776390bb02caba26",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-drop_on_plane-0",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 6
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 432,
+    "tets": 1584,
+    "fingerprint": "475aa17b4d2f3df7",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-drop_on_plane-1",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 7
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 150,
+    "tets": 432,
+    "fingerprint": "9866298b14b7b1d0",
+    "build_seconds": 0.01,
+    "invalid": null
+  },
+  {
+    "id": "T1-drop_on_sphere-0",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 8
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 160,
+    "tets": 504,
+    "fingerprint": "7d363d3ec60198b9",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-drop_on_sphere-1",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 9
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 588,
+    "tets": 2376,
+    "fingerprint": "b75d6ba9ae96b9b2",
+    "build_seconds": 0.01,
+    "invalid": "starts inside a collider (signed distance -0.0111)"
+  },
+  {
+    "id": "T1-stacked_bodies-0",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 10
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 324,
+    "tets": 1056,
+    "fingerprint": "cf40ce863cff07f2",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T1-stacked_bodies-1",
+    "tier": "T1",
+    "kind": "evaluate",
+    "params": {
+      "index": 11
+    },
+    "overrides": {},
+    "seed": 0,
+    "steps": 20,
+    "optional": false,
+    "vertices": 226,
+    "tets": 648,
+    "fingerprint": "9c21ce79495537cf",
+    "build_seconds": 0.0,
+    "invalid": null
+  },
+  {
+    "id": "T2-cantilever-k4",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 2.72,
+    "invalid": null
+  },
+  {
+    "id": "T2-twist-k4",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "end": "twist",
+      "k": 4
+    },
+    "overrides": {},
+    "seed": 104,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "66544d48e00a92f9",
+    "build_seconds": 0.2,
+    "invalid": null
+  },
+  {
+    "id": "T2-cantilever-k8",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "k": 8
+    },
+    "overrides": {},
+    "seed": 8,
+    "steps": 20,
+    "optional": false,
+    "vertices": 5265,
+    "tets": 24576,
+    "fingerprint": "a863b083408fdaa9",
+    "build_seconds": 2.9,
+    "invalid": null
+  },
+  {
+    "id": "T2-twist-k8",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "end": "twist",
+      "k": 8
+    },
+    "overrides": {},
+    "seed": 108,
+    "steps": 20,
+    "optional": false,
+    "vertices": 5265,
+    "tets": 24576,
+    "fingerprint": "29b1feac7d74acbe",
+    "build_seconds": 0.61,
+    "invalid": null
+  },
+  {
+    "id": "T2-cantilever-k16",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "k": 16
+    },
+    "overrides": {},
+    "seed": 16,
+    "steps": 20,
+    "optional": false,
+    "vertices": 37281,
+    "tets": 196608,
+    "fingerprint": "cadac3d0eaf5de1a",
+    "build_seconds": 5.72,
+    "invalid": null
+  },
+  {
+    "id": "T2-twist-k16",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "end": "twist",
+      "k": 16
+    },
+    "overrides": {},
+    "seed": 116,
+    "steps": 20,
+    "optional": false,
+    "vertices": 37281,
+    "tets": 196608,
+    "fingerprint": "9d44fbc88c4d73ff",
+    "build_seconds": 3.35,
+    "invalid": null
+  },
+  {
+    "id": "T2-cantilever-k32",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "k": 32
+    },
+    "overrides": {},
+    "seed": 32,
+    "steps": 20,
+    "optional": true,
+    "vertices": 279873,
+    "tets": 1572864,
+    "fingerprint": "bce4aa819db85ba4",
+    "build_seconds": 26.92,
+    "invalid": null
+  },
+  {
+    "id": "T2-twist-k32",
+    "tier": "T2",
+    "kind": "bar",
+    "params": {
+      "end": "twist",
+      "k": 32
+    },
+    "overrides": {},
+    "seed": 132,
+    "steps": 20,
+    "optional": true,
+    "vertices": 279873,
+    "tets": 1572864,
+    "fingerprint": "e9ecce07838377a0",
+    "build_seconds": 24.82,
+    "invalid": null
+  },
+  {
+    "id": "T2-drop-n10",
+    "tier": "T2",
+    "kind": "block",
+    "params": {
+      "n": 10
+    },
+    "overrides": {},
+    "seed": 210,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1000,
+    "tets": 4374,
+    "fingerprint": "014bd73deb4ea05d",
+    "build_seconds": 2.68,
+    "invalid": null
+  },
+  {
+    "id": "T2-drop-n20",
+    "tier": "T2",
+    "kind": "block",
+    "params": {
+      "n": 20
+    },
+    "overrides": {},
+    "seed": 220,
+    "steps": 20,
+    "optional": false,
+    "vertices": 8000,
+    "tets": 41154,
+    "fingerprint": "38752ad8183c40d9",
+    "build_seconds": 3.18,
+    "invalid": null
+  },
+  {
+    "id": "T2-drop-n40",
+    "tier": "T2",
+    "kind": "block",
+    "params": {
+      "n": 40
+    },
+    "overrides": {},
+    "seed": 240,
+    "steps": 20,
+    "optional": false,
+    "vertices": 64000,
+    "tets": 355914,
+    "fingerprint": "37fa3f895b185583",
+    "build_seconds": 8.31,
+    "invalid": null
+  },
+  {
+    "id": "T2-drop-n80",
+    "tier": "T2",
+    "kind": "block",
+    "params": {
+      "n": 80
+    },
+    "overrides": {},
+    "seed": 280,
+    "steps": 20,
+    "optional": true,
+    "vertices": 512000,
+    "tets": 2958234,
+    "fingerprint": "905c43364afd9a84",
+    "build_seconds": 48.79,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-poisson0.45",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {
+      "poisson": 0.45
+    },
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-drop-poisson0.45",
+    "tier": "T3",
+    "kind": "block",
+    "params": {
+      "n": 10
+    },
+    "overrides": {
+      "poisson": 0.45
+    },
+    "seed": 210,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1000,
+    "tets": 4374,
+    "fingerprint": "014bd73deb4ea05d",
+    "build_seconds": 0.15,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-poisson0.49",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {
+      "poisson": 0.49
+    },
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-drop-poisson0.49",
+    "tier": "T3",
+    "kind": "block",
+    "params": {
+      "n": 10
+    },
+    "overrides": {
+      "poisson": 0.49
+    },
+    "seed": 210,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1000,
+    "tets": 4374,
+    "fingerprint": "014bd73deb4ea05d",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-poisson0.499",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {
+      "poisson": 0.499
+    },
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-drop-poisson0.499",
+    "tier": "T3",
+    "kind": "block",
+    "params": {
+      "n": 10
+    },
+    "overrides": {
+      "poisson": 0.499
+    },
+    "seed": 210,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1000,
+    "tets": 4374,
+    "fingerprint": "014bd73deb4ea05d",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-dt30",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {
+      "dt": 0.03333333333333333
+    },
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 0.13,
+    "invalid": null
+  },
+  {
+    "id": "T3-drop-dt30",
+    "tier": "T3",
+    "kind": "block",
+    "params": {
+      "n": 10
+    },
+    "overrides": {
+      "dt": 0.03333333333333333
+    },
+    "seed": 210,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1000,
+    "tets": 4374,
+    "fingerprint": "014bd73deb4ea05d",
+    "build_seconds": 0.15,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-mass100",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {
+      "mass_contrast": [
+        8,
+        100.0
+      ]
+    },
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 0.16,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-graded10",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "grading": 10.0,
+      "k": 4
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "a64bbad0a4853a90",
+    "build_seconds": 0.13,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot-none",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "a1c2dea5c7952a16",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot0",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 0
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "669f9e9d8a22e6c3",
+    "build_seconds": 0.15,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot1",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 1
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "1abe197997a4f99d",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot2",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 2
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "bf7dd8c23476b0a6",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot3",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 3
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "f131951219d8345c",
+    "build_seconds": 0.15,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot4",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 4
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "aca7b728dc60a8af",
+    "build_seconds": 0.37,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot5",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 5
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "4e625d8f3ef8b7e3",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot6",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 6
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "5681c9c235a33ccf",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot7",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 7
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "676721a4d3db570e",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot8",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 8
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "976bcd30aeaa3426",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-rot9",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "rotation": 9
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "3a60c7828deb7ff5",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-cantilever-units",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "jitter": 0.0,
+      "k": 4,
+      "length": 1000.0
+    },
+    "overrides": {
+      "length_unit": 1000.0,
+      "mass_unit": 1000.0
+    },
+    "seed": 4,
+    "steps": 20,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "3bd6cd58398d0f64",
+    "build_seconds": 0.14,
+    "invalid": null
+  },
+  {
+    "id": "T3-long-freefall",
+    "tier": "T3",
+    "kind": "block",
+    "params": {
+      "n": 6,
+      "support": "none"
+    },
+    "overrides": {},
+    "seed": 6,
+    "steps": 500,
+    "optional": false,
+    "error": "ValueError: Boundary conditions must constrain at least one vertex or rigid region (or the problem must define a collider to support the body)"
+  },
+  {
+    "id": "T3-long-rest",
+    "tier": "T3",
+    "kind": "block",
+    "params": {
+      "height": 0.005,
+      "n": 6
+    },
+    "overrides": {},
+    "seed": 6,
+    "steps": 500,
+    "optional": false,
+    "vertices": 216,
+    "tets": 750,
+    "fingerprint": "94dbe6ce7d8cb330",
+    "build_seconds": 0.9,
+    "invalid": "starts inside a collider (signed distance -0.0043)"
+  },
+  {
+    "id": "T3-long-cantilever",
+    "tier": "T3",
+    "kind": "bar",
+    "params": {
+      "k": 4
+    },
+    "overrides": {},
+    "seed": 4,
+    "steps": 500,
+    "optional": false,
+    "vertices": 825,
+    "tets": 3072,
+    "fingerprint": "458a0dcedc0d8476",
+    "build_seconds": 0.13,
+    "invalid": null
+  },
+  {
+    "id": "T4-stack3",
+    "tier": "T4",
+    "kind": "bodies",
+    "params": {
+      "count": 3
+    },
+    "overrides": {},
+    "seed": 3,
+    "steps": 20,
+    "optional": false,
+    "vertices": 375,
+    "tets": 1152,
+    "fingerprint": "3731aa03b8333148",
+    "build_seconds": 2.5,
+    "invalid": null
+  },
+  {
+    "id": "T4-stack10",
+    "tier": "T4",
+    "kind": "bodies",
+    "params": {
+      "count": 10
+    },
+    "overrides": {},
+    "seed": 10,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1250,
+    "tets": 3840,
+    "fingerprint": "644f4b4c87ff1a9b",
+    "build_seconds": 2.83,
+    "invalid": null
+  },
+  {
+    "id": "T4-pile20",
+    "tier": "T4",
+    "kind": "bodies",
+    "params": {
+      "count": 20,
+      "n": 4,
+      "per_layer": 4
+    },
+    "overrides": {},
+    "seed": 20,
+    "steps": 20,
+    "optional": false,
+    "vertices": 1280,
+    "tets": 3240,
+    "fingerprint": "d5bc1172b51e996f",
+    "build_seconds": 2.81,
+    "invalid": null
+  },
+  {
+    "id": "T4-bowl",
+    "tier": "T4",
+    "kind": "block",
+    "params": {
+      "n": 8,
+      "size": 0.3,
+      "support": "bowl"
+    },
+    "overrides": {},
+    "seed": 8,
+    "steps": 20,
+    "optional": false,
+    "vertices": 512,
+    "tets": 2058,
+    "fingerprint": "210e4f021b3285c2",
+    "build_seconds": 2.77,
+    "invalid": null
+  }
+]

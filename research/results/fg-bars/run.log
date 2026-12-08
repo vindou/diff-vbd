@@ -1,0 +1,10 @@
+T2-cantilever-k8 smooth c0: 105 rows, 13.5s
+T2-cantilever-k8 smooth c8: 105 rows, 18.8s
+T2-twist-k8 smooth c0: 105 rows, 10.6s
+T2-twist-k8 smooth c8: 105 rows, 11.1s
+T2-cantilever-k16 smooth c0: 105 rows, 16.8s
+T2-cantilever-k16 smooth c8: 105 rows, 20.6s
+T2-twist-k16 smooth c0: 105 rows, 12.0s
+T2-twist-k16 smooth c8: 105 rows, 14.2s
+FLOWGATE DONE
+SUITE_EXIT 0

@@ -1,0 +1,8 @@
+T3-long-freefall             nedo:shipped                         K= 10  steps 500  ratio 6.291e+08    37.2s
+T3-long-freefall             vbd                                  K= 10  steps 500  ratio 5.421e+08    37.3s
+T3-long-rest                 nedo:shipped                         K= 10  steps 500  ratio 4.762e-01    25.9s
+T3-long-rest                 vbd                                  K= 10  steps 500  ratio 9.671e-01    33.6s
+T3-long-cantilever           nedo:shipped                         K= 10  steps 500  ratio 6.408e-01    27.8s
+T3-long-cantilever           vbd                                  K= 10  steps 500  ratio 2.079e+00    31.5s
+TRACE DONE
+SUITE_EXIT 0

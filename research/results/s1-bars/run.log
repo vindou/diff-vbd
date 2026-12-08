@@ -1,0 +1,68 @@
+T2-cantilever-k4             bb-lag                               K=300  steps   6  ratio 3.413e-02    19.8s
+pncg-lag-c4: 60 coarse unknowns on 825 vertices
+T2-cantilever-k4             pncg-lag-c4                          K=300  steps   6  ratio 3.456e-05    11.9s
+pncg-lag-c8: 108 coarse unknowns on 825 vertices
+T2-cantilever-k4             pncg-lag-c8                          K=300  steps   6  ratio 3.338e-05    12.0s
+pncg-lag-c16: 459 coarse unknowns on 825 vertices
+T2-cantilever-k4             pncg-lag-c16                         K=300  steps   6  ratio 2.762e-05    11.3s
+bb-lag-c8: 108 coarse unknowns on 825 vertices
+T2-cantilever-k4             bb-lag-c8                            K=300  steps   6  ratio 3.398e-05     7.4s
+bb-lag-c16: 459 coarse unknowns on 825 vertices
+T2-cantilever-k4             bb-lag-c16                           K=300  steps   6  ratio 1.820e-05     6.2s
+T2-twist-k4                  bb-lag                               K=300  steps   6  ratio 7.371e-03    16.2s
+pncg-lag-c4: 60 coarse unknowns on 825 vertices
+T2-twist-k4                  pncg-lag-c4                          K=300  steps   6  ratio 3.091e-06     7.7s
+pncg-lag-c8: 108 coarse unknowns on 825 vertices
+T2-twist-k4                  pncg-lag-c8                          K=300  steps   6  ratio 2.885e-06     6.9s
+pncg-lag-c16: 459 coarse unknowns on 825 vertices
+T2-twist-k4                  pncg-lag-c16                         K=300  steps   6  ratio 2.904e-06     5.8s
+bb-lag-c8: 108 coarse unknowns on 825 vertices
+T2-twist-k4                  bb-lag-c8                            K=300  steps   6  ratio 2.648e-06     6.7s
+bb-lag-c16: 459 coarse unknowns on 825 vertices
+T2-twist-k4                  bb-lag-c16                           K=300  steps   6  ratio 2.311e-06     5.7s
+T2-cantilever-k8             bb-lag                               K=300  steps   6  ratio 6.074e-02    18.5s
+pncg-lag-c4: 60 coarse unknowns on 5265 vertices
+T2-cantilever-k8             pncg-lag-c4                          K=300  steps   6  ratio 2.857e-05    17.2s
+pncg-lag-c8: 108 coarse unknowns on 5265 vertices
+T2-cantilever-k8             pncg-lag-c8                          K=300  steps   6  ratio 2.712e-05    11.3s
+pncg-lag-c16: 459 coarse unknowns on 5265 vertices
+T2-cantilever-k8             pncg-lag-c16                         K=300  steps   6  ratio 2.495e-05    11.0s
+bb-lag-c8: 108 coarse unknowns on 5265 vertices
+T2-cantilever-k8             bb-lag-c8                            K=300  steps   6  ratio 2.864e-05    22.0s
+bb-lag-c16: 459 coarse unknowns on 5265 vertices
+T2-cantilever-k8             bb-lag-c16                           K=300  steps   6  ratio 2.528e-05     9.3s
+T2-twist-k8                  bb-lag                               K=300  steps   6  ratio 1.036e-02    23.0s
+pncg-lag-c4: 60 coarse unknowns on 5265 vertices
+T2-twist-k8                  pncg-lag-c4                          K=300  steps   6  ratio 2.165e-06    17.2s
+pncg-lag-c8: 108 coarse unknowns on 5265 vertices
+T2-twist-k8                  pncg-lag-c8                          K=300  steps   6  ratio 2.165e-06    10.5s
+pncg-lag-c16: 459 coarse unknowns on 5265 vertices
+T2-twist-k8                  pncg-lag-c16                         K=300  steps   6  ratio 1.965e-06     7.9s
+bb-lag-c8: 108 coarse unknowns on 5265 vertices
+T2-twist-k8                  bb-lag-c8                            K=300  steps   6  ratio 2.209e-06    20.7s
+bb-lag-c16: 459 coarse unknowns on 5265 vertices
+T2-twist-k8                  bb-lag-c16                           K=300  steps   6  ratio 1.855e-06     8.8s
+T2-cantilever-k16            bb-lag                               K=300  steps   6  ratio 6.622e-02    29.4s
+pncg-lag-c4: 60 coarse unknowns on 37281 vertices
+T2-cantilever-k16            pncg-lag-c4                          K=300  steps   6  ratio 1.098e-04    31.0s
+pncg-lag-c8: 108 coarse unknowns on 37281 vertices
+T2-cantilever-k16            pncg-lag-c8                          K=300  steps   6  ratio 2.196e-05    23.7s
+pncg-lag-c16: 459 coarse unknowns on 37281 vertices
+T2-cantilever-k16            pncg-lag-c16                         K=300  steps   6  ratio 2.024e-05    18.8s
+bb-lag-c8: 108 coarse unknowns on 37281 vertices
+T2-cantilever-k16            bb-lag-c8                            K=300  steps   6  ratio 1.861e-03    26.4s
+bb-lag-c16: 459 coarse unknowns on 37281 vertices
+T2-cantilever-k16            bb-lag-c16                           K=300  steps   6  ratio 2.131e-05    27.8s
+T2-twist-k16                 bb-lag                               K=300  steps   6  ratio 9.510e-03    22.3s
+pncg-lag-c4: 60 coarse unknowns on 37281 vertices
+T2-twist-k16                 pncg-lag-c4                          K=300  steps   6  ratio 4.819e-06    28.8s
+pncg-lag-c8: 108 coarse unknowns on 37281 vertices
+T2-twist-k16                 pncg-lag-c8                          K=300  steps   6  ratio 1.310e-06    19.7s
+pncg-lag-c16: 459 coarse unknowns on 37281 vertices
+T2-twist-k16                 pncg-lag-c16                         K=300  steps   6  ratio 1.262e-06    15.1s
+bb-lag-c8: 108 coarse unknowns on 37281 vertices
+T2-twist-k16                 bb-lag-c8                            K=300  steps   6  ratio 9.616e-05    26.3s
+bb-lag-c16: 459 coarse unknowns on 37281 vertices
+T2-twist-k16                 bb-lag-c16                           K=300  steps   6  ratio 1.234e-06    20.0s
+TRACE DONE
+SUITE_EXIT 0

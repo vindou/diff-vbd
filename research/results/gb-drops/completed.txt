@@ -1,0 +1,9 @@
+T2-drop-n10|pncg-lag+g[anchor=always][guess=best]|300|forced
+T2-drop-n10|pncg-lag-c1+g[anchor=always][guess=best]|300|forced
+T2-drop-n10|pncg-lag-c2+g[anchor=always][guess=best]|300|forced
+T2-drop-n20|pncg-lag+g[anchor=always][guess=best]|300|forced
+T2-drop-n20|pncg-lag-c1+g[anchor=always][guess=best]|300|forced
+T2-drop-n20|pncg-lag-c2+g[anchor=always][guess=best]|300|forced
+T2-drop-n40|pncg-lag+g[anchor=always][guess=best]|300|forced
+T2-drop-n40|pncg-lag-c1+g[anchor=always][guess=best]|300|forced
+T2-drop-n40|pncg-lag-c2+g[anchor=always][guess=best]|300|forced

@@ -1,0 +1,1459 @@
+{
+  "invalid": [],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "anderson3",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 0.0018818228282277418,
+      "low": 0.0002629705924607887,
+      "high": 0.009309674695961136,
+      "worst": 0.07908270672858593,
+      "energy_gap": 6.207902947482049e-05,
+      "ge_per_step": 3053.835220123909,
+      "failures": 0,
+      "ms_per_step": 2086.5759724983945
+    },
+    {
+      "method": "bb",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 0.03699307472653017,
+      "low": 0.014135333047569847,
+      "high": 0.11239187456980353,
+      "worst": 0.6755153468465838,
+      "energy_gap": 0.03839253140822894,
+      "ge_per_step": 2840.2936020470047,
+      "failures": 0,
+      "ms_per_step": 2168.7519755068934
+    },
+    {
+      "method": "cheb:0.95",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 1301.1411996553213,
+      "low": 734.3560573743559,
+      "high": 2465.4949371919693,
+      "worst": 6157.995363537163,
+      "energy_gap": 20443.357145723385,
+      "ge_per_step": 2840.2936020470047,
+      "failures": 0,
+      "ms_per_step": 2281.3046055089217
+    },
+    {
+      "method": "jacobi",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 1291.7962572559832,
+      "low": 727.3059249774899,
+      "high": 2405.409681531977,
+      "worst": 6198.903721863774,
+      "energy_gap": 21390.28534094527,
+      "ge_per_step": 2840.2936020470047,
+      "failures": 0,
+      "ms_per_step": 2256.8851169926347
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 0.0006115647537823824,
+      "low": 5.902476998804233e-05,
+      "high": 0.00735202342397627,
+      "worst": 0.5825879663373974,
+      "energy_gap": 4.050075801941455e-07,
+      "ge_per_step": 1508.697777975141,
+      "failures": 0,
+      "ms_per_step": 1961.6538335103542
+    },
+    {
+      "method": "newton",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 5.161931187030796e-06,
+      "low": 6.738503017372444e-07,
+      "high": 5.186317520820825e-05,
+      "worst": 0.002816608197200793,
+      "energy_gap": 2.3599464047366225e-11,
+      "ge_per_step": 2099.9420061602286,
+      "failures": 0,
+      "ms_per_step": 285.9784669999499
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 0.0012492903725812344,
+      "low": 0.00016335319215196183,
+      "high": 0.010251539247061061,
+      "worst": 0.08604531248614675,
+      "energy_gap": 2.026981688590761e-06,
+      "ge_per_step": 2958.962947082295,
+      "failures": 0,
+      "ms_per_step": 2538.702687001205
+    },
+    {
+      "method": "pncg",
+      "budget": 300,
+      "scenes": 9,
+      "ratio": 0.0007096059245578585,
+      "low": 9.2987004695556e-05,
+      "high": 0.0051918387773687525,
+      "worst": 0.05350235588134602,
+      "energy_gap": 3.760657894976815e-07,
+      "ge_per_step": 2810.2796340782884,
+      "failures": 0,
+      "ms_per_step": 2199.7976135171484
+    }
+  ],
+  "tiers": {},
+  "per_scene": {
+    "T2-cantilever-k16|300": {
+      "anderson3": 0.030216030425654794,
+      "bb": 0.06659430370547594,
+      "cheb:0.95": 6157.995363537163,
+      "jacobi": 6198.903721863774,
+      "nedo:shipped": 0.04928586829171698,
+      "newton": 8.888716144702022e-06,
+      "plbfgs10": 0.07185086368649907,
+      "pncg": 0.05350235588134602
+    },
+    "T2-cantilever-k4|300": {
+      "anderson3": 0.0005495240224987698,
+      "bb": 0.03502628512906142,
+      "cheb:0.95": 3079.6466847342886,
+      "jacobi": 3055.955893819253,
+      "nedo:shipped": 3.6282184761558845e-05,
+      "newton": 5.058781651861775e-06,
+      "plbfgs10": 4.995794549933917e-05,
+      "pncg": 3.473278170258609e-05
+    },
+    "T2-cantilever-k8|300": {
+      "anderson3": 0.009390937610895659,
+      "bb": 0.060649069466844195,
+      "cheb:0.95": 4155.0157991325805,
+      "jacobi": 4183.329213818148,
+      "nedo:shipped": 0.0007862210966031563,
+      "newton": 2.2854638562661112e-06,
+      "plbfgs10": 0.005431041575361508,
+      "pncg": 0.0029343752349047974
+    },
+    "T2-drop-n10|300": {
+      "anderson3": 1.7995678331150486e-05,
+      "bb": 0.005772452816103597,
+      "cheb:0.95": 639.6235664250099,
+      "jacobi": 618.6329789201195,
+      "nedo:shipped": 1.794358865878048e-05,
+      "newton": 1.361503147850197e-06,
+      "plbfgs10": 1.7276209705487776e-05,
+      "pncg": 2.305948488674537e-05
+    },
+    "T2-drop-n20|300": {
+      "anderson3": 0.008935661087260998,
+      "bb": 0.3238773815724245,
+      "cheb:0.95": 869.5522598716482,
+      "jacobi": 805.7411276091277,
+      "nedo:shipped": 0.002632400805682626,
+      "newton": 0.0008006111476292966,
+      "plbfgs10": 0.004585257390057732,
+      "pncg": 0.003609482016219729
+    },
+    "T2-drop-n40|300": {
+      "anderson3": 0.07908270672858593,
+      "bb": 0.6755153468465838,
+      "cheb:0.95": 1641.0231330370952,
+      "jacobi": 1753.3758220997433,
+      "nedo:shipped": 0.5825879663373974,
+      "newton": 0.002816608197200793,
+      "plbfgs10": 0.08604531248614675,
+      "pncg": 0.010494151959930023
+    },
+    "T2-twist-k16|300": {
+      "anderson3": 0.00487352859376344,
+      "bb": 0.009607574519534307,
+      "cheb:0.95": 583.6352895889282,
+      "jacobi": 584.7842510818406,
+      "nedo:shipped": 0.003546939528714842,
+      "newton": 3.3218102858920027e-07,
+      "plbfgs10": 0.009541834991289556,
+      "pncg": 0.007022547800303366
+    },
+    "T2-twist-k4|300": {
+      "anderson3": 2.394197049497969e-05,
+      "bb": 0.007341690103777852,
+      "cheb:0.95": 489.2980454861654,
+      "jacobi": 475.0920089390062,
+      "nedo:shipped": 3.208222223274027e-06,
+      "newton": 1.388664393275654e-07,
+      "plbfgs10": 5.92687372533638e-06,
+      "pncg": 3.3005276619176508e-06
+    },
+    "T2-twist-k8|300": {
+      "anderson3": 0.001279074089970678,
+      "bb": 0.010295383368232512,
+      "cheb:0.95": 520.4236856354794,
+      "jacobi": 520.5772361283497,
+      "nedo:shipped": 2.718193927525732e-05,
+      "newton": 1.787770307139314e-07,
+      "plbfgs10": 0.0009864018299303398,
+      "pncg": 0.00041324447924682593
+    }
+  },
+  "trivial": [
+    {
+      "method": "anderson3",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 1.9349083290876213e-08,
+      "worst": 5.8070091162785265e-06
+    },
+    {
+      "method": "bb",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 6.703350555902245e-11,
+      "worst": 2.523206859531804e-09
+    },
+    {
+      "method": "cheb:0.95",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 3373.073513898013,
+      "worst": 11642.068311999918
+    },
+    {
+      "method": "jacobi",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 3309.7437268315543,
+      "worst": 10807.363769012205
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 6.111625349138619e-10,
+      "worst": 0.00027258114421950937
+    },
+    {
+      "method": "newton",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 1.1359437854286689e-09,
+      "worst": 2.8630523120982614e-07
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 5.619920301757289e-11,
+      "worst": 1.5166693233444275e-09
+    },
+    {
+      "method": "pncg",
+      "budget": 300,
+      "steps": 11,
+      "put_back": 1.0068289143622315e-11,
+      "worst": 6.864791440486637e-11
+    }
+  ],
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "anderson3",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.6666666666666666,
+      "iterations": 113.5,
+      "ge": 1193.9880112362487
+    },
+    {
+      "method": "anderson3",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.24074074074074073,
+      "iterations": 217.0,
+      "ge": 2282.77884086578
+    },
+    {
+      "method": "anderson3",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "bb",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.3148148148148148,
+      "iterations": 203.0,
+      "ge": 1921.9320040518096
+    },
+    {
+      "method": "bb",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "bb",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "jacobi",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "jacobi",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "jacobi",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.7037037037037037,
+      "iterations": 86.5,
+      "ge": 503.00694653261155
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.4074074074074074,
+      "iterations": 192.0,
+      "ge": 1116.5009680261433
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "newton",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.7592592592592593,
+      "iterations": 2.0,
+      "ge": 398.1538102827801
+    },
+    {
+      "method": "newton",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.7592592592592593,
+      "iterations": 3.0,
+      "ge": 641.3812313150194
+    },
+    {
+      "method": "newton",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.46296296296296297,
+      "iterations": 3.0,
+      "ge": 813.3738603152648
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.6111111111111112,
+      "iterations": 130.0,
+      "ge": 1367.5633608873334
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.2777777777777778,
+      "iterations": 215.0,
+      "ge": 2261.739404544436
+    },
+    {
+      "method": "plbfgs10",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "pncg",
+      "budget": 300,
+      "tolerance": 0.01,
+      "reached": 0.7592592592592593,
+      "iterations": 134.0,
+      "ge": 1410.9896913815262
+    },
+    {
+      "method": "pncg",
+      "budget": 300,
+      "tolerance": 0.0001,
+      "reached": 0.35185185185185186,
+      "iterations": 178.0,
+      "ge": 1874.2997392978511
+    },
+    {
+      "method": "pncg",
+      "budget": 300,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    }
+  ],
+  "scaling": [
+    {
+      "method": "anderson3",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "anderson3",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          133.0
+        ],
+        [
+          5265,
+          251.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "anderson3",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          1000,
+          196.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "anderson3",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [
+        [
+          1000,
+          71.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "anderson3",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          260.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "anderson3",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          72.0
+        ],
+        [
+          5265,
+          113.5
+        ],
+        [
+          37281,
+          150.0
+        ]
+      ],
+      "exponent": 0.19213127098318694
+    },
+    {
+      "method": "bb",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "bb",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "bb",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "bb",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [
+        [
+          1000,
+          50.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "bb",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "bb",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          161.0
+        ],
+        [
+          5265,
+          203.0
+        ],
+        [
+          37281,
+          240.0
+        ]
+      ],
+      "exponent": 0.10458292720736988
+    },
+    {
+      "method": "cheb:0.95",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "cheb:0.95",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "jacobi",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "jacobi",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "jacobi",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "jacobi",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "jacobi",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "jacobi",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          203.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          72.0
+        ],
+        [
+          5265,
+          154.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          1000,
+          77.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [
+        [
+          1000,
+          32.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          148.5
+        ],
+        [
+          5265,
+          254.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          51.0
+        ],
+        [
+          5265,
+          92.0
+        ],
+        [
+          37281,
+          202.5
+        ]
+      ],
+      "exponent": 0.3622234186324008
+    },
+    {
+      "method": "newton",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          2.0
+        ],
+        [
+          5265,
+          2.0
+        ],
+        [
+          37281,
+          4.0
+        ]
+      ],
+      "exponent": 0.1834958297424501
+    },
+    {
+      "method": "newton",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          1.5
+        ],
+        [
+          5265,
+          1.5
+        ],
+        [
+          37281,
+          2.0
+        ]
+      ],
+      "exponent": 0.07615765030440295
+    },
+    {
+      "method": "newton",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          1000,
+          3.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "newton",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [
+        [
+          1000,
+          2.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "newton",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          3.0
+        ],
+        [
+          5265,
+          3.0
+        ],
+        [
+          37281,
+          3.0
+        ]
+      ],
+      "exponent": -2.932556410309911e-17
+    },
+    {
+      "method": "newton",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          1.0
+        ],
+        [
+          5265,
+          1.5
+        ],
+        [
+          37281,
+          2.0
+        ]
+      ],
+      "exponent": 0.18156149128553828
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          261.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          119.5
+        ],
+        [
+          5265,
+          242.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          1000,
+          137.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [
+        [
+          1000,
+          69.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          212.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "plbfgs10",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          74.0
+        ],
+        [
+          5265,
+          150.5
+        ],
+        [
+          37281,
+          289.0
+        ]
+      ],
+      "exponent": 0.3572692876711776
+    },
+    {
+      "method": "pncg",
+      "family": "T2-cantilever",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          232.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-cantilever",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          106.5
+        ],
+        [
+          5265,
+          216.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-drop",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          1000,
+          95.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-drop",
+      "tolerance": 0.01,
+      "points": [
+        [
+          1000,
+          45.5
+        ],
+        [
+          64000,
+          192.0
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-twist",
+      "tolerance": 0.0001,
+      "points": [
+        [
+          825,
+          163.5
+        ]
+      ],
+      "exponent": NaN
+    },
+    {
+      "method": "pncg",
+      "family": "T2-twist",
+      "tolerance": 0.01,
+      "points": [
+        [
+          825,
+          68.5
+        ],
+        [
+          5265,
+          134.0
+        ],
+        [
+          37281,
+          263.5
+        ]
+      ],
+      "exponent": 0.3534463161516424
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "anderson3",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 15734,
+      "increase": 1479,
+      "length": 1430,
+      "truncation": 49
+    },
+    {
+      "method": "bb",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 16200,
+      "increase": 1710,
+      "length": 1709,
+      "truncation": 1
+    },
+    {
+      "method": "cheb:0.95",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 16200,
+      "increase": 8805,
+      "length": 8804,
+      "direction": 1
+    },
+    {
+      "method": "jacobi",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 16200,
+      "increase": 9471,
+      "length": 9471
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 14643,
+      "increase": 308,
+      "length": 307,
+      "direction": 1
+    },
+    {
+      "method": "newton",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 4039,
+      "increase": 416,
+      "length": 205,
+      "truncation": 211
+    },
+    {
+      "method": "plbfgs10",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 15650,
+      "increase": 1452,
+      "length": 1375,
+      "truncation": 77
+    },
+    {
+      "method": "pncg",
+      "grouping": "budget",
+      "group": 300,
+      "iterations": 14410,
+      "increase": 1405,
+      "length": 1405
+    },
+    {
+      "method": "anderson3",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 15734,
+      "increase": 1479,
+      "length": 1430,
+      "truncation": 49
+    },
+    {
+      "method": "bb",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 16200,
+      "increase": 1710,
+      "length": 1709,
+      "truncation": 1
+    },
+    {
+      "method": "cheb:0.95",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 16200,
+      "increase": 8805,
+      "length": 8804,
+      "direction": 1
+    },
+    {
+      "method": "jacobi",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 16200,
+      "increase": 9471,
+      "length": 9471
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 14643,
+      "increase": 308,
+      "length": 307,
+      "direction": 1
+    },
+    {
+      "method": "newton",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 4039,
+      "increase": 416,
+      "length": 205,
+      "truncation": 211
+    },
+    {
+      "method": "plbfgs10",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 15650,
+      "increase": 1452,
+      "length": 1375,
+      "truncation": 77
+    },
+    {
+      "method": "pncg",
+      "grouping": "tier",
+      "group": "T2",
+      "iterations": 14410,
+      "increase": 1405,
+      "length": 1405
+    },
+    {
+      "method": "anderson3",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 14654,
+      "increase": 1400,
+      "length": 1355,
+      "truncation": 45
+    },
+    {
+      "method": "anderson3",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "anderson3",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 17,
+      "length": 17
+    },
+    {
+      "method": "anderson3",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 24,
+      "length": 20,
+      "truncation": 4
+    },
+    {
+      "method": "bb",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 15120,
+      "increase": 1527,
+      "length": 1527
+    },
+    {
+      "method": "bb",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 49,
+      "length": 49
+    },
+    {
+      "method": "bb",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 62,
+      "length": 62
+    },
+    {
+      "method": "bb",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 72,
+      "length": 71,
+      "truncation": 1
+    },
+    {
+      "method": "cheb:0.95",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 15120,
+      "increase": 8360,
+      "length": 8360
+    },
+    {
+      "method": "cheb:0.95",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 40,
+      "length": 39,
+      "direction": 1
+    },
+    {
+      "method": "cheb:0.95",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 37,
+      "length": 37
+    },
+    {
+      "method": "cheb:0.95",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 368,
+      "length": 368
+    },
+    {
+      "method": "jacobi",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 15120,
+      "increase": 9343,
+      "length": 9343
+    },
+    {
+      "method": "jacobi",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "jacobi",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 17,
+      "length": 17
+    },
+    {
+      "method": "jacobi",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 73,
+      "length": 73
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 13563,
+      "increase": 226,
+      "length": 226
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 32,
+      "length": 31,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 26,
+      "length": 26
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 24,
+      "length": 24
+    },
+    {
+      "method": "newton",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 3640,
+      "increase": 374,
+      "length": 189,
+      "truncation": 185
+    },
+    {
+      "method": "newton",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 201,
+      "increase": 6,
+      "truncation": 3,
+      "length": 3
+    },
+    {
+      "method": "newton",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 68,
+      "increase": 10,
+      "truncation": 7,
+      "length": 3
+    },
+    {
+      "method": "newton",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 130,
+      "increase": 26,
+      "length": 10,
+      "truncation": 16
+    },
+    {
+      "method": "plbfgs10",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 14570,
+      "increase": 1346,
+      "length": 1269,
+      "truncation": 77
+    },
+    {
+      "method": "plbfgs10",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 25,
+      "length": 25
+    },
+    {
+      "method": "plbfgs10",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 32,
+      "length": 32
+    },
+    {
+      "method": "plbfgs10",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 49,
+      "length": 49
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 13330,
+      "increase": 1282,
+      "length": 1282
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 270,
+      "increase": 49,
+      "length": 49
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 270,
+      "increase": 34,
+      "length": 34
+    },
+    {
+      "method": "pncg",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 540,
+      "increase": 40,
+      "length": 40
+    }
+  ]
+}

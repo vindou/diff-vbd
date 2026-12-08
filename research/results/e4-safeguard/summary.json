@@ -1,0 +1,1441 @@
+{
+  "invalid": [
+    "T1-drop_on_sphere-1: starts inside a collider (signed distance -0.0111)"
+  ],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08219229394228014,
+      "low": 0.04073119240784158,
+      "high": 0.16921368943465082,
+      "worst": 0.8944717849367544,
+      "energy_gap": 0.007063756048875092,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.2354025071254
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.007219693669690724,
+      "low": 0.001734897186066345,
+      "high": 0.03124383610980072,
+      "worst": 0.5027967829216989,
+      "energy_gap": 5.704740052644996e-05,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 11.118876493128482
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00024567661422571663,
+      "low": 2.537642650568637e-05,
+      "high": 0.0029787526680636186,
+      "worst": 0.15167347845896023,
+      "energy_gap": 7.599164243465748e-08,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.158388498297427
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 8.368289418137802e-06,
+      "low": 2.1277636174252098e-07,
+      "high": 0.0002819048208767884,
+      "worst": 0.06082169385858062,
+      "energy_gap": 3.1957094603965595e-10,
+      "ge_per_step": 174.4532762540852,
+      "failures": 0,
+      "ms_per_step": 21.509650003281422
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.07937689305563543,
+      "low": 0.03674913800453399,
+      "high": 0.1682932022808628,
+      "worst": 0.8860425383662592,
+      "energy_gap": 0.006621619774738357,
+      "ge_per_step": 34.38134056217231,
+      "failures": 0,
+      "ms_per_step": 10.235088499030098
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.00700862950873772,
+      "low": 0.0015697371127919271,
+      "high": 0.03083309656527175,
+      "worst": 0.5380988439686296,
+      "energy_gap": 5.2843091526600876e-05,
+      "ge_per_step": 68.7029042595426,
+      "failures": 0,
+      "ms_per_step": 15.114070498384535
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00025022400742652463,
+      "low": 2.4040106821798962e-05,
+      "high": 0.0025012882114062093,
+      "worst": 0.15545435425576867,
+      "energy_gap": 7.332640415673585e-08,
+      "ge_per_step": 137.47514968225553,
+      "failures": 0,
+      "ms_per_step": 24.64812249672832
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 1.6891330774147894e-05,
+      "low": 7.451094531147541e-07,
+      "high": 0.00038750176756061116,
+      "worst": 0.059329056323450716,
+      "energy_gap": 2.464381822901992e-10,
+      "ge_per_step": 207.40228413294298,
+      "failures": 0,
+      "ms_per_step": 33.960152497456875
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08145963173208812,
+      "low": 0.03856107662059433,
+      "high": 0.17162000244823328,
+      "worst": 0.9065396253738597,
+      "energy_gap": 0.006921667525344033,
+      "ge_per_step": 31.720074541187646,
+      "failures": 0,
+      "ms_per_step": 10.413731506559998
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0069345099516812765,
+      "low": 0.001535778795503772,
+      "high": 0.02980995735178743,
+      "worst": 0.4824932305376503,
+      "energy_gap": 5.283433518830077e-05,
+      "ge_per_step": 63.437758007783195,
+      "failures": 0,
+      "ms_per_step": 15.443058997334447
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0002516705293255911,
+      "low": 2.3441139350793272e-05,
+      "high": 0.0026024244543566256,
+      "worst": 0.1492296526613162,
+      "energy_gap": 7.470356729473412e-08,
+      "ge_per_step": 126.88986246311889,
+      "failures": 0,
+      "ms_per_step": 25.627210503444076
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 1.0897733640489964e-05,
+      "low": 4.2224800738855946e-07,
+      "high": 0.0003527958239486052,
+      "worst": 0.06007365434843473,
+      "energy_gap": 2.3067157561280187e-10,
+      "ge_per_step": 190.7030191818587,
+      "failures": 0,
+      "ms_per_step": 34.80497199780075
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08126074375597227,
+      "low": 0.03949065798800423,
+      "high": 0.16159796960770553,
+      "worst": 0.8944717812829556,
+      "energy_gap": 0.006931991803063118,
+      "ge_per_step": 30.40259244095176,
+      "failures": 0,
+      "ms_per_step": 9.929199499310926
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.007046571207766206,
+      "low": 0.00157398591166869,
+      "high": 0.03200707790375605,
+      "worst": 0.5049585165072663,
+      "energy_gap": 5.428405053059377e-05,
+      "ge_per_step": 60.79801165812728,
+      "failures": 0,
+      "ms_per_step": 14.412086995434947
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00024236769197470362,
+      "low": 2.185775603854971e-05,
+      "high": 0.0026495311229034965,
+      "worst": 0.1570048372582484,
+      "energy_gap": 7.995686554035536e-08,
+      "ge_per_step": 121.59602331625456,
+      "failures": 0,
+      "ms_per_step": 23.90698350063758
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 9.152167632948282e-06,
+      "low": 3.155272001595148e-07,
+      "high": 0.0003707757837844521,
+      "worst": 0.059893793075924566,
+      "energy_gap": 2.2457452373315294e-10,
+      "ge_per_step": 182.5877120163402,
+      "failures": 0,
+      "ms_per_step": 33.05295500467764
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.07486025221141136,
+      "low": 0.034892958854553804,
+      "high": 0.15992036634296894,
+      "worst": 0.7650342492326714,
+      "energy_gap": 0.006059544965363554,
+      "ge_per_step": 35.105696084937044,
+      "failures": 0,
+      "ms_per_step": 10.422748491691891
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0071696073750886664,
+      "low": 0.0014538961145190395,
+      "high": 0.03163611965240232,
+      "worst": 0.5826005372117136,
+      "energy_gap": 5.581092117784186e-05,
+      "ge_per_step": 69.51858482386125,
+      "failures": 0,
+      "ms_per_step": 14.482616003078874
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00016769526396300799,
+      "low": 9.429518937193256e-06,
+      "high": 0.0021491991816504075,
+      "worst": 0.15732247511765357,
+      "energy_gap": 4.773844840783705e-08,
+      "ge_per_step": 142.0778241107788,
+      "failures": 0,
+      "ms_per_step": 23.27493199845776
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 6.679349154461086e-06,
+      "low": 1.5150456119552625e-07,
+      "high": 0.0002956990926105028,
+      "worst": 0.0595708553634548,
+      "energy_gap": 2.4792285893172083e-10,
+      "ge_per_step": 221.29571177881962,
+      "failures": 0,
+      "ms_per_step": 32.33775150147267
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08152706428336778,
+      "low": 0.03842525002749793,
+      "high": 0.16701432373900044,
+      "worst": 0.8495773466367731,
+      "energy_gap": 0.0070655315471846196,
+      "ge_per_step": 31.97515317264015,
+      "failures": 0,
+      "ms_per_step": 10.318446002202109
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.007130946056394973,
+      "low": 0.001691517638271384,
+      "high": 0.0312199720871725,
+      "worst": 0.5469939560607681,
+      "energy_gap": 5.496315168440311e-05,
+      "ge_per_step": 63.950306345280296,
+      "failures": 0,
+      "ms_per_step": 15.462055001989938
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00024260587209429303,
+      "low": 2.224390210407847e-05,
+      "high": 0.0028077393487961505,
+      "worst": 0.1507756740506029,
+      "energy_gap": 7.174120895159251e-08,
+      "ge_per_step": 127.66967690855635,
+      "failures": 0,
+      "ms_per_step": 25.510029008728452
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 8.430085854213586e-06,
+      "low": 2.8770179917356047e-07,
+      "high": 0.00025161323957766427,
+      "worst": 0.058155053470825245,
+      "energy_gap": 2.693198435170823e-10,
+      "ge_per_step": 193.4674695098709,
+      "failures": 0,
+      "ms_per_step": 35.203621999244206
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.08112297359264461,
+      "low": 0.037765084160090744,
+      "high": 0.17209799418593086,
+      "worst": 0.8944717809990145,
+      "energy_gap": 0.006870589742906602,
+      "ge_per_step": 30.5061049589935,
+      "failures": 0,
+      "ms_per_step": 10.414608499559108
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.00708901652584894,
+      "low": 0.001580639351707246,
+      "high": 0.03345155328197237,
+      "worst": 0.5013311971524661,
+      "energy_gap": 5.428886621071539e-05,
+      "ge_per_step": 61.01220991798698,
+      "failures": 0,
+      "ms_per_step": 15.325246007705573
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.00024019625824327372,
+      "low": 2.0356450085202062e-05,
+      "high": 0.0028584113149582825,
+      "worst": 0.1590993773195511,
+      "energy_gap": 7.731508828208202e-08,
+      "ge_per_step": 122.17837702397682,
+      "failures": 0,
+      "ms_per_step": 24.45408450148534
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 30,
+      "scenes": 11,
+      "ratio": 8.351963685069097e-06,
+      "low": 2.2664011269809195e-07,
+      "high": 0.000308460576987569,
+      "worst": 0.06047699576963179,
+      "energy_gap": 3.660480308862994e-10,
+      "ge_per_step": 184.46073374298723,
+      "failures": 0,
+      "ms_per_step": 33.71653149952181
+    }
+  ],
+  "tiers": {},
+  "per_scene": {
+    "T1-cantilever-0|5": {
+      "nedo:shipped": 0.8944717849367544,
+      "safe-halve1@nedo:shipped": 0.8860425383662592,
+      "safe-halve2@nedo:shipped": 0.9065396253738597,
+      "safe-halve4@nedo:shipped": 0.8944717812829556,
+      "safe-jacobi1@nedo:shipped": 0.7650342492326714,
+      "safe-jacobi2@nedo:shipped": 0.8495773466367731,
+      "safe-jacobi4@nedo:shipped": 0.8944717809990145
+    },
+    "T1-cantilever-1|5": {
+      "nedo:shipped": 0.15459357488035044,
+      "safe-halve1@nedo:shipped": 0.15075409098834422,
+      "safe-halve2@nedo:shipped": 0.15075409117882926,
+      "safe-halve4@nedo:shipped": 0.15075409112950433,
+      "safe-jacobi1@nedo:shipped": 0.15504832467623633,
+      "safe-jacobi2@nedo:shipped": 0.15504832473559463,
+      "safe-jacobi4@nedo:shipped": 0.15504832470214558
+    },
+    "T1-drop_on_plane-0|5": {
+      "nedo:shipped": 0.1688512739175103,
+      "safe-halve1@nedo:shipped": 0.16885127391582805,
+      "safe-halve2@nedo:shipped": 0.16885127392089383,
+      "safe-halve4@nedo:shipped": 0.16885127391847973,
+      "safe-jacobi1@nedo:shipped": 0.1688512739164921,
+      "safe-jacobi2@nedo:shipped": 0.16885127391804616,
+      "safe-jacobi4@nedo:shipped": 0.168851273916583
+    },
+    "T1-drop_on_plane-1|5": {
+      "nedo:shipped": 0.011637968521549046,
+      "safe-halve1@nedo:shipped": 0.011637968521443715,
+      "safe-halve2@nedo:shipped": 0.011637968521722483,
+      "safe-halve4@nedo:shipped": 0.011637968521589296,
+      "safe-jacobi1@nedo:shipped": 0.011637968521544476,
+      "safe-jacobi2@nedo:shipped": 0.011637968521510025,
+      "safe-jacobi4@nedo:shipped": 0.011637968522000983
+    },
+    "T1-drop_on_sphere-0|5": {
+      "nedo:shipped": 0.01183507697098256,
+      "safe-halve1@nedo:shipped": 0.010855536549618357,
+      "safe-halve2@nedo:shipped": 0.011472995014789811,
+      "safe-halve4@nedo:shipped": 0.010976531997271364,
+      "safe-jacobi1@nedo:shipped": 0.007226890221339202,
+      "safe-jacobi2@nedo:shipped": 0.010706318327816185,
+      "safe-jacobi4@nedo:shipped": 0.010813136110661571
+    },
+    "T1-pulled_bar-0|5": {
+      "nedo:shipped": 0.21123402958957782,
+      "safe-halve1@nedo:shipped": 0.2112340296900942,
+      "safe-halve2@nedo:shipped": 0.21123402970493152,
+      "safe-halve4@nedo:shipped": 0.2112340295184762,
+      "safe-jacobi1@nedo:shipped": 0.21123402963241378,
+      "safe-jacobi2@nedo:shipped": 0.21123402960541812,
+      "safe-jacobi4@nedo:shipped": 0.21123402962059065
+    },
+    "T1-pulled_bar-1|5": {
+      "nedo:shipped": 0.03842010718839712,
+      "safe-halve1@nedo:shipped": 0.03406803376142992,
+      "safe-halve2@nedo:shipped": 0.03842010718839671,
+      "safe-halve4@nedo:shipped": 0.03842010718838946,
+      "safe-jacobi1@nedo:shipped": 0.0343376000226883,
+      "safe-jacobi2@nedo:shipped": 0.038420107188386066,
+      "safe-jacobi4@nedo:shipped": 0.038420107188388335
+    },
+    "T1-stacked_bodies-0|5": {
+      "nedo:shipped": 0.04691600589041657,
+      "safe-halve1@nedo:shipped": 0.041725811388512724,
+      "safe-halve2@nedo:shipped": 0.045495387425340546,
+      "safe-halve4@nedo:shipped": 0.04691600569572501,
+      "safe-jacobi1@nedo:shipped": 0.03794698820751188,
+      "safe-jacobi2@nedo:shipped": 0.05269065978567298,
+      "safe-jacobi4@nedo:shipped": 0.04691600570527116
+    },
+    "T1-stacked_bodies-1|5": {
+      "nedo:shipped": 0.05395937045621215,
+      "safe-halve1@nedo:shipped": 0.05263101630214026,
+      "safe-halve2@nedo:shipped": 0.05263101630865662,
+      "safe-halve4@nedo:shipped": 0.05263101630157221,
+      "safe-jacobi1@nedo:shipped": 0.05098600875335597,
+      "safe-jacobi2@nedo:shipped": 0.05098600875577122,
+      "safe-jacobi4@nedo:shipped": 0.050986008755735085
+    },
+    "T1-twisted_bar-0|5": {
+      "nedo:shipped": 0.12075222820976181,
+      "safe-halve1@nedo:shipped": 0.12075222821687202,
+      "safe-halve2@nedo:shipped": 0.12075222816338894,
+      "safe-halve4@nedo:shipped": 0.12075222813870863,
+      "safe-jacobi1@nedo:shipped": 0.12075222813898297,
+      "safe-jacobi2@nedo:shipped": 0.12075222810422297,
+      "safe-jacobi4@nedo:shipped": 0.12075222825587857
+    },
+    "T1-twisted_bar-1|5": {
+      "nedo:shipped": 0.14495256633197048,
+      "safe-halve1@nedo:shipped": 0.14495256633187475,
+      "safe-halve2@nedo:shipped": 0.14495256633200126,
+      "safe-halve4@nedo:shipped": 0.14495256633204814,
+      "safe-jacobi1@nedo:shipped": 0.14495256633178447,
+      "safe-jacobi2@nedo:shipped": 0.14495256633168355,
+      "safe-jacobi4@nedo:shipped": 0.14495256633160283
+    },
+    "T1-cantilever-0|10": {
+      "nedo:shipped": 0.5027967829216989,
+      "safe-halve1@nedo:shipped": 0.5380988439686296,
+      "safe-halve2@nedo:shipped": 0.4824932305376503,
+      "safe-halve4@nedo:shipped": 0.5049585165072663,
+      "safe-jacobi1@nedo:shipped": 0.5826005372117136,
+      "safe-jacobi2@nedo:shipped": 0.5469939560607681,
+      "safe-jacobi4@nedo:shipped": 0.5013311971524661
+    },
+    "T1-cantilever-1|10": {
+      "nedo:shipped": 0.09435966424874598,
+      "safe-halve1@nedo:shipped": 0.09253102081948382,
+      "safe-halve2@nedo:shipped": 0.09312182692476371,
+      "safe-halve4@nedo:shipped": 0.09289036677324539,
+      "safe-jacobi1@nedo:shipped": 0.09495416932308841,
+      "safe-jacobi2@nedo:shipped": 0.09541152069132386,
+      "safe-jacobi4@nedo:shipped": 0.09384245594913831
+    },
+    "T1-drop_on_plane-0|10": {
+      "nedo:shipped": 0.02618131256638126,
+      "safe-halve1@nedo:shipped": 0.02437934695000919,
+      "safe-halve2@nedo:shipped": 0.02437936682908536,
+      "safe-halve4@nedo:shipped": 0.02574821783018499,
+      "safe-jacobi1@nedo:shipped": 0.025843104246192183,
+      "safe-jacobi2@nedo:shipped": 0.02584310424491986,
+      "safe-jacobi4@nedo:shipped": 0.026120654350631017
+    },
+    "T1-drop_on_plane-1|10": {
+      "nedo:shipped": 0.0001676854054036921,
+      "safe-halve1@nedo:shipped": 0.00016768545161747447,
+      "safe-halve2@nedo:shipped": 0.00016768507365495653,
+      "safe-halve4@nedo:shipped": 0.000167685353537463,
+      "safe-jacobi1@nedo:shipped": 0.00016768497153047613,
+      "safe-jacobi2@nedo:shipped": 0.0001676855301627211,
+      "safe-jacobi4@nedo:shipped": 0.00016768495449352909
+    },
+    "T1-drop_on_sphere-0|10": {
+      "nedo:shipped": 0.0001651163548820671,
+      "safe-halve1@nedo:shipped": 0.0001651163548847699,
+      "safe-halve2@nedo:shipped": 0.00016511635488339257,
+      "safe-halve4@nedo:shipped": 0.00016511635488221024,
+      "safe-jacobi1@nedo:shipped": 0.00016511635488240705,
+      "safe-jacobi2@nedo:shipped": 0.00016511635488493007,
+      "safe-jacobi4@nedo:shipped": 0.00016511635488313152
+    },
+    "T1-pulled_bar-0|10": {
+      "nedo:shipped": 0.05916920874798346,
+      "safe-halve1@nedo:shipped": 0.05916959803554308,
+      "safe-halve2@nedo:shipped": 0.05917082066327261,
+      "safe-halve4@nedo:shipped": 0.0591705205717319,
+      "safe-jacobi1@nedo:shipped": 0.05917117973276744,
+      "safe-jacobi2@nedo:shipped": 0.059169127851155974,
+      "safe-jacobi4@nedo:shipped": 0.05917059848097688
+    },
+    "T1-pulled_bar-1|10": {
+      "nedo:shipped": 0.0009003824318750625,
+      "safe-halve1@nedo:shipped": 0.000900382431830109,
+      "safe-halve2@nedo:shipped": 0.0009003824318730177,
+      "safe-halve4@nedo:shipped": 0.0009003824318532619,
+      "safe-jacobi1@nedo:shipped": 0.0009003824318541728,
+      "safe-jacobi2@nedo:shipped": 0.0009003824318742524,
+      "safe-jacobi4@nedo:shipped": 0.000900382431867347
+    },
+    "T1-stacked_bodies-0|10": {
+      "nedo:shipped": 0.0020136200633604434,
+      "safe-halve1@nedo:shipped": 0.0016129987637668538,
+      "safe-halve2@nedo:shipped": 0.00159568747731737,
+      "safe-halve4@nedo:shipped": 0.0015893388327431744,
+      "safe-jacobi1@nedo:shipped": 0.0015945608425407668,
+      "safe-jacobi2@nedo:shipped": 0.0015959034620920572,
+      "safe-jacobi4@nedo:shipped": 0.0015954549544927284
+    },
+    "T1-stacked_bodies-1|10": {
+      "nedo:shipped": 0.0024060180984077795,
+      "safe-halve1@nedo:shipped": 0.002324240283750331,
+      "safe-halve2@nedo:shipped": 0.0023242457187695018,
+      "safe-halve4@nedo:shipped": 0.0023242467714032424,
+      "safe-jacobi1@nedo:shipped": 0.002434761808282036,
+      "safe-jacobi2@nedo:shipped": 0.0024347411180952604,
+      "safe-jacobi4@nedo:shipped": 0.0024348166806236276
+    },
+    "T1-twisted_bar-0|10": {
+      "nedo:shipped": 0.00563205278119821,
+      "safe-halve1@nedo:shipped": 0.005668392669671153,
+      "safe-halve2@nedo:shipped": 0.005648756639238156,
+      "safe-halve4@nedo:shipped": 0.005647716339862603,
+      "safe-jacobi1@nedo:shipped": 0.005655517289698508,
+      "safe-jacobi2@nedo:shipped": 0.005644102763297741,
+      "safe-jacobi4@nedo:shipped": 0.0056481260039729295
+    },
+    "T1-twisted_bar-1|10": {
+      "nedo:shipped": 0.05556290191027198,
+      "safe-halve1@nedo:shipped": 0.05267524395808203,
+      "safe-halve2@nedo:shipped": 0.05267524375240621,
+      "safe-halve4@nedo:shipped": 0.05722601548059981,
+      "safe-jacobi1@nedo:shipped": 0.055568429471747345,
+      "safe-jacobi2@nedo:shipped": 0.05556847226318411,
+      "safe-jacobi4@nedo:shipped": 0.05713015094206177
+    },
+    "T1-cantilever-0|20": {
+      "nedo:shipped": 0.15167347845896023,
+      "safe-halve1@nedo:shipped": 0.15545435425576867,
+      "safe-halve2@nedo:shipped": 0.1492296526613162,
+      "safe-halve4@nedo:shipped": 0.1570048372582484,
+      "safe-jacobi1@nedo:shipped": 0.15732247511765357,
+      "safe-jacobi2@nedo:shipped": 0.1507756740506029,
+      "safe-jacobi4@nedo:shipped": 0.1590993773195511
+    },
+    "T1-cantilever-1|20": {
+      "nedo:shipped": 0.0733237996125049,
+      "safe-halve1@nedo:shipped": 0.07324199743307326,
+      "safe-halve2@nedo:shipped": 0.07100683085112522,
+      "safe-halve4@nedo:shipped": 0.07189844854063976,
+      "safe-jacobi1@nedo:shipped": 0.07885101532229001,
+      "safe-jacobi2@nedo:shipped": 0.07957922973455737,
+      "safe-jacobi4@nedo:shipped": 0.07928592884155523
+    },
+    "T1-drop_on_plane-0|20": {
+      "nedo:shipped": 0.0012080110095934575,
+      "safe-halve1@nedo:shipped": 0.0011984079767039465,
+      "safe-halve2@nedo:shipped": 0.0012116835195994265,
+      "safe-halve4@nedo:shipped": 0.0012099711498980655,
+      "safe-jacobi1@nedo:shipped": 0.0012267479595936299,
+      "safe-jacobi2@nedo:shipped": 0.0012470558071447854,
+      "safe-jacobi4@nedo:shipped": 0.001202967586015725
+    },
+    "T1-drop_on_plane-1|20": {
+      "nedo:shipped": 2.056996274500842e-06,
+      "safe-halve1@nedo:shipped": 1.8051310714115359e-06,
+      "safe-halve2@nedo:shipped": 2.263607935441932e-06,
+      "safe-halve4@nedo:shipped": 2.261585641074821e-06,
+      "safe-jacobi1@nedo:shipped": 5.854685539413166e-08,
+      "safe-jacobi2@nedo:shipped": 2.064496061885656e-06,
+      "safe-jacobi4@nedo:shipped": 1.927356452427989e-06
+    },
+    "T1-drop_on_sphere-0|20": {
+      "nedo:shipped": 1.2888627264474665e-06,
+      "safe-halve1@nedo:shipped": 1.190619147827571e-06,
+      "safe-halve2@nedo:shipped": 1.1461085363550715e-06,
+      "safe-halve4@nedo:shipped": 1.113343744613987e-06,
+      "safe-jacobi1@nedo:shipped": 5.727952511750246e-07,
+      "safe-jacobi2@nedo:shipped": 9.617266674505587e-07,
+      "safe-jacobi4@nedo:shipped": 1.0504466104987544e-06
+    },
+    "T1-pulled_bar-0|20": {
+      "nedo:shipped": 0.003195039127398874,
+      "safe-halve1@nedo:shipped": 0.0034565970490380996,
+      "safe-halve2@nedo:shipped": 0.003414375834599037,
+      "safe-halve4@nedo:shipped": 0.0031934419054531044,
+      "safe-jacobi1@nedo:shipped": 0.0032174347281800483,
+      "safe-jacobi2@nedo:shipped": 0.003217872350785869,
+      "safe-jacobi4@nedo:shipped": 0.003187045445249873
+    },
+    "T1-pulled_bar-1|20": {
+      "nedo:shipped": 7.330649523549e-06,
+      "safe-halve1@nedo:shipped": 7.388393844672818e-06,
+      "safe-halve2@nedo:shipped": 7.4311508440750514e-06,
+      "safe-halve4@nedo:shipped": 7.2123423623139795e-06,
+      "safe-jacobi1@nedo:shipped": 7.269154093237599e-06,
+      "safe-jacobi2@nedo:shipped": 7.558513436172887e-06,
+      "safe-jacobi4@nedo:shipped": 7.754554363058409e-06
+    },
+    "T1-stacked_bodies-0|20": {
+      "nedo:shipped": 1.6740182699254507e-05,
+      "safe-halve1@nedo:shipped": 1.570063616374681e-05,
+      "safe-halve2@nedo:shipped": 1.5805915509941324e-05,
+      "safe-halve4@nedo:shipped": 1.447753363404735e-05,
+      "safe-jacobi1@nedo:shipped": 1.5337503181112302e-05,
+      "safe-jacobi2@nedo:shipped": 1.6106024703166275e-05,
+      "safe-jacobi4@nedo:shipped": 1.5245654682270456e-05
+    },
+    "T1-stacked_bodies-1|20": {
+      "nedo:shipped": 1.4246111040160486e-05,
+      "safe-halve1@nedo:shipped": 1.7609859350102515e-05,
+      "safe-halve2@nedo:shipped": 1.6960740121409045e-05,
+      "safe-halve4@nedo:shipped": 1.4021938739516874e-05,
+      "safe-jacobi1@nedo:shipped": 1.5079142073838716e-05,
+      "safe-jacobi2@nedo:shipped": 1.3948571496086934e-05,
+      "safe-jacobi4@nedo:shipped": 1.297154464901667e-05
+    },
+    "T1-twisted_bar-0|20": {
+      "nedo:shipped": 5.773736549062886e-05,
+      "safe-halve1@nedo:shipped": 6.424590651817282e-05,
+      "safe-halve2@nedo:shipped": 6.035241876071358e-05,
+      "safe-halve4@nedo:shipped": 5.9463507062626773e-05,
+      "safe-jacobi1@nedo:shipped": 6.03505658917017e-05,
+      "safe-jacobi2@nedo:shipped": 5.9501721456319455e-05,
+      "safe-jacobi4@nedo:shipped": 5.87943746138105e-05
+    },
+    "T1-twisted_bar-1|20": {
+      "nedo:shipped": 0.01713184793876315,
+      "safe-halve1@nedo:shipped": 0.018098891218878886,
+      "safe-halve2@nedo:shipped": 0.018761088709523845,
+      "safe-halve4@nedo:shipped": 0.017728973803450322,
+      "safe-jacobi1@nedo:shipped": 0.017703784686324803,
+      "safe-jacobi2@nedo:shipped": 0.01774103491179825,
+      "safe-jacobi4@nedo:shipped": 0.01739223580879645
+    },
+    "T1-cantilever-0|30": {
+      "nedo:shipped": 0.05343404958982833,
+      "safe-halve1@nedo:shipped": 0.051388007556372683,
+      "safe-halve2@nedo:shipped": 0.05010537486517076,
+      "safe-halve4@nedo:shipped": 0.0485948190144201,
+      "safe-jacobi1@nedo:shipped": 0.05028081899767653,
+      "safe-jacobi2@nedo:shipped": 0.05127429172278444,
+      "safe-jacobi4@nedo:shipped": 0.05673645024687936
+    },
+    "T1-cantilever-1|30": {
+      "nedo:shipped": 0.06082169385858062,
+      "safe-halve1@nedo:shipped": 0.059329056323450716,
+      "safe-halve2@nedo:shipped": 0.06007365434843473,
+      "safe-halve4@nedo:shipped": 0.059893793075924566,
+      "safe-jacobi1@nedo:shipped": 0.0595708553634548,
+      "safe-jacobi2@nedo:shipped": 0.058155053470825245,
+      "safe-jacobi4@nedo:shipped": 0.06047699576963179
+    },
+    "T1-drop_on_plane-0|30": {
+      "nedo:shipped": 8.645251201098326e-05,
+      "safe-halve1@nedo:shipped": 8.522959721865618e-05,
+      "safe-halve2@nedo:shipped": 8.994793406964376e-05,
+      "safe-halve4@nedo:shipped": 8.903965976318226e-05,
+      "safe-jacobi1@nedo:shipped": 8.807430096770796e-05,
+      "safe-jacobi2@nedo:shipped": 9.415714298350302e-05,
+      "safe-jacobi4@nedo:shipped": 8.917493881290944e-05
+    },
+    "T1-drop_on_plane-1|30": {
+      "nedo:shipped": 8.961534845674503e-09,
+      "safe-halve1@nedo:shipped": 1.8807848590064668e-08,
+      "safe-halve2@nedo:shipped": 1.3125244470372684e-08,
+      "safe-halve4@nedo:shipped": 8.307000893431173e-09,
+      "safe-jacobi1@nedo:shipped": 8.443188811349442e-10,
+      "safe-jacobi2@nedo:shipped": 7.157784813510413e-09,
+      "safe-jacobi4@nedo:shipped": 6.8111522901882205e-09
+    },
+    "T1-drop_on_sphere-0|30": {
+      "nedo:shipped": 5.307778956798273e-09,
+      "safe-halve1@nedo:shipped": 1.4223544962115134e-08,
+      "safe-halve2@nedo:shipped": 6.224046811389546e-09,
+      "safe-halve4@nedo:shipped": 5.609831556922542e-09,
+      "safe-jacobi1@nedo:shipped": 6.308895677358279e-10,
+      "safe-jacobi2@nedo:shipped": 3.3650805410414767e-09,
+      "safe-jacobi4@nedo:shipped": 3.748663298318475e-09
+    },
+    "T1-pulled_bar-0|30": {
+      "nedo:shipped": 0.00022705845243206952,
+      "safe-halve1@nedo:shipped": 0.00033742476979036975,
+      "safe-halve2@nedo:shipped": 0.000268989823192255,
+      "safe-halve4@nedo:shipped": 0.00027726815742011053,
+      "safe-jacobi1@nedo:shipped": 0.0003133637029357676,
+      "safe-jacobi2@nedo:shipped": 0.0002678866476506697,
+      "safe-jacobi4@nedo:shipped": 0.00025378559153313066
+    },
+    "T1-pulled_bar-1|30": {
+      "nedo:shipped": 4.118626681267354e-08,
+      "safe-halve1@nedo:shipped": 4.5487577799937714e-08,
+      "safe-halve2@nedo:shipped": 4.3448050343896736e-08,
+      "safe-halve4@nedo:shipped": 3.9529737550694655e-08,
+      "safe-jacobi1@nedo:shipped": 4.255200368298285e-08,
+      "safe-jacobi2@nedo:shipped": 3.907703642560141e-08,
+      "safe-jacobi4@nedo:shipped": 3.8937100081431225e-08
+    },
+    "T1-stacked_bodies-0|30": {
+      "nedo:shipped": 1.665667356523837e-07,
+      "safe-halve1@nedo:shipped": 1.120295687235254e-06,
+      "safe-halve2@nedo:shipped": 3.5900094833864395e-07,
+      "safe-halve4@nedo:shipped": 2.3571176455637772e-07,
+      "safe-jacobi1@nedo:shipped": 3.0388058335428804e-07,
+      "safe-jacobi2@nedo:shipped": 2.3551339618603573e-07,
+      "safe-jacobi4@nedo:shipped": 2.2137629620211995e-07
+    },
+    "T1-stacked_bodies-1|30": {
+      "nedo:shipped": 9.691806772442179e-08,
+      "safe-halve1@nedo:shipped": 2.2906827469659723e-06,
+      "safe-halve2@nedo:shipped": 3.786557184691718e-07,
+      "safe-halve4@nedo:shipped": 1.7641626151538228e-07,
+      "safe-jacobi1@nedo:shipped": 2.8725494305807016e-07,
+      "safe-jacobi2@nedo:shipped": 1.4427069336923795e-07,
+      "safe-jacobi4@nedo:shipped": 1.294919368988278e-07
+    },
+    "T1-twisted_bar-0|30": {
+      "nedo:shipped": 8.28798550360119e-07,
+      "safe-halve1@nedo:shipped": 1.317573280472354e-06,
+      "safe-halve2@nedo:shipped": 8.594392176342205e-07,
+      "safe-halve4@nedo:shipped": 7.970250316667763e-07,
+      "safe-jacobi1@nedo:shipped": 8.480216281340808e-07,
+      "safe-jacobi2@nedo:shipped": 7.375870395215952e-07,
+      "safe-jacobi4@nedo:shipped": 7.348668584092898e-07
+    },
+    "T1-twisted_bar-1|30": {
+      "nedo:shipped": 0.008427952153632663,
+      "safe-halve1@nedo:shipped": 0.008853066916566154,
+      "safe-halve2@nedo:shipped": 0.008525048128001827,
+      "safe-halve4@nedo:shipped": 0.008601981585756452,
+      "safe-jacobi1@nedo:shipped": 0.008511072322979051,
+      "safe-jacobi2@nedo:shipped": 0.008613065952385004,
+      "safe-jacobi4@nedo:shipped": 0.00848143396366839
+    }
+  },
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8045454545454546,
+      "iterations": 14.0,
+      "ge": 81.41152891857311
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6136363636363636,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.4772727272727273,
+      "iterations": 26.0,
+      "ge": 151.19283942020718
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7954545454545454,
+      "iterations": 14.0,
+      "ge": 96.66658481604136
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6090909090909091,
+      "iterations": 21.0,
+      "ge": 144.21082260867576
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.36818181818181817,
+      "iterations": 25.0,
+      "ge": 171.679550724614
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 14.0,
+      "ge": 88.77603866217848
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6136363636363636,
+      "iterations": 20.0,
+      "ge": 126.82291237454068
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.42272727272727273,
+      "iterations": 26.0,
+      "ge": 164.86978608690293
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8045454545454546,
+      "iterations": 14.0,
+      "ge": 85.61982020063331
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6181818181818182,
+      "iterations": 20.0,
+      "ge": 121.56254827196541
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.45,
+      "iterations": 26.0,
+      "ge": 157.5052763432975
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.7954545454545454,
+      "iterations": 14.0,
+      "ge": 96.14054840578383
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6045454545454545,
+      "iterations": 20.0,
+      "ge": 137.3436405796912
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.45,
+      "iterations": 26.0,
+      "ge": 178.54673275359855
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8,
+      "iterations": 14.0,
+      "ge": 88.77603866217848
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6090909090909091,
+      "iterations": 20.0,
+      "ge": 126.82291237454068
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.45454545454545453,
+      "iterations": 26.0,
+      "ge": 164.86978608690293
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.01,
+      "reached": 0.8045454545454546,
+      "iterations": 14.0,
+      "ge": 85.61982020063331
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 30,
+      "tolerance": 0.0001,
+      "reached": 0.6136363636363636,
+      "iterations": 20.0,
+      "ge": 121.56254827196541
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "budget": 30,
+      "tolerance": 1e-06,
+      "reached": 0.4636363636363636,
+      "iterations": 26.0,
+      "ge": 158.55734916381255
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 47,
+      "length": 47
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 220,
+      "length": 220
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 3,
+      "length": 3
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 78,
+      "length": 78
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 10,
+      "length": 10
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 4,
+      "length": 4
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 22,
+      "length": 22
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 167,
+      "length": 167
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 8,
+      "length": 8
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 8,
+      "length": 8
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 31,
+      "length": 31
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 188,
+      "length": 188
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 17,
+      "length": 17
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 145,
+      "length": 144,
+      "direction": 1
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 8,
+      "length": 8
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 4,
+      "length": 4
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 42,
+      "length": 42
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 195,
+      "length": 195
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 9,
+      "length": 9
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 10,
+      "length": 10
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "budget",
+      "group": 30,
+      "iterations": 6600,
+      "increase": 207,
+      "length": 207
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 295,
+      "length": 295
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 81,
+      "length": 81
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 203,
+      "length": 203
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 235,
+      "length": 235
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 162,
+      "length": 161,
+      "direction": 1
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 249,
+      "length": 249
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 14300,
+      "increase": 267,
+      "length": 267
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 173,
+      "length": 173
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 71,
+      "length": 71
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 13,
+      "length": 13
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 78,
+      "length": 78
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300
+    },
+    {
+      "method": "safe-halve1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 3,
+      "length": 3
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 138,
+      "length": 138
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 27,
+      "length": 27
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 25,
+      "length": 25
+    },
+    {
+      "method": "safe-halve2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 13,
+      "length": 13
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 152,
+      "length": 152
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 38,
+      "length": 38
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 32,
+      "length": 32
+    },
+    {
+      "method": "safe-halve4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 13,
+      "length": 13
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 139,
+      "length": 138,
+      "direction": 1
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300
+    },
+    {
+      "method": "safe-jacobi1@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 23,
+      "length": 23
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 155,
+      "length": 155
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 28,
+      "length": 28
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 47,
+      "length": 47
+    },
+    {
+      "method": "safe-jacobi2@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "21+",
+      "iterations": 2200,
+      "increase": 162,
+      "length": 162
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 4400,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 3300,
+      "increase": 48,
+      "length": 48
+    },
+    {
+      "method": "safe-jacobi4@nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 4400,
+      "increase": 16,
+      "length": 16
+    }
+  ]
+}

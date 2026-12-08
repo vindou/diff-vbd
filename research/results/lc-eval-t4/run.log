@@ -1,0 +1,286 @@
+W1208 06:51:15.330749   55588 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+E1208 06:51:34.861125   55583 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 06:51:34.865360   55583 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 06:51:34.868738   55593 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3                    bb-lag                               K=  5  steps  20  ratio 3.804e-01    32.9s
+T4-stack3                    bb-lag                               K= 10  steps  20  ratio 2.826e-01     3.1s
+T4-stack3                    bb-lag                               K= 20  steps  20  ratio 2.311e-01     4.0s
+T4-stack3                    bb-lag                               K= 30  steps  20  ratio 1.791e-01     5.0s
+T4-stack3                    bb-lag                               K= 50  steps  20  ratio 1.380e-01     7.1s
+T4-stack3                    lc:v0                                K=  5  steps  20  ratio 3.768e-01    22.1s
+T4-stack3                    lc:v0                                K= 10  steps  20  ratio 2.673e-01     2.6s
+T4-stack3                    lc:v0                                K= 20  steps  20  ratio 4.048e-01     3.3s
+T4-stack3                    lc:v0                                K= 30  steps  20  ratio 2.522e-01     4.7s
+T4-stack3                    lc:v0                                K= 50  steps  20  ratio 2.488e-01     5.5s
+E1208 06:53:06.251575   55591 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 06:53:06.258617   55588 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 06:53:06.268032   55589 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack10                   bb-lag                               K=  5  steps  20  ratio 4.544e-01    37.7s
+T4-stack10                   bb-lag                               K= 10  steps  20  ratio 3.490e-01     9.2s
+T4-stack10                   bb-lag                               K= 20  steps  20  ratio 2.731e-01    11.8s
+T4-stack10                   bb-lag                               K= 30  steps  20  ratio 2.589e-01    15.1s
+T4-stack10                   bb-lag                               K= 50  steps  20  ratio 2.070e-01    20.5s
+T4-stack10                   lc:v0                                K=  5  steps  20  ratio 4.926e-01    27.5s
+T4-stack10                   lc:v0                                K= 10  steps  20  ratio 3.177e-01     9.6s
+T4-stack10                   lc:v0                                K= 20  steps  20  ratio 4.756e-01    12.6s
+T4-stack10                   lc:v0                                K= 30  steps  20  ratio 2.483e-01    15.7s
+T4-stack10                   lc:v0                                K= 50  steps  20  ratio 2.215e-01    20.9s
+E1208 06:56:12.700468   55591 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 06:56:12.700740   55589 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1208 06:56:12.701087   55591 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-pile20                    bb-lag                               K=  5  steps  20  ratio 3.204e-01    46.3s
+T4-pile20                    bb-lag                               K= 10  steps  20  ratio 2.694e-01    14.5s
+T4-pile20                    bb-lag                               K= 20  steps  20  ratio 2.166e-01    18.9s
+T4-pile20                    bb-lag                               K= 30  steps  20  ratio 1.713e-01    23.6s
+T4-pile20                    bb-lag                               K= 50  steps  20  ratio 1.283e-01    32.8s
+T4-pile20                    lc:v0                                K=  5  steps  20  ratio 3.553e-01    46.2s
+T4-pile20                    lc:v0                                K= 10  steps  20  ratio 2.573e-01    15.1s
+T4-pile20                    lc:v0                                K= 20  steps  20  ratio 3.165e-01    19.7s
+T4-pile20                    lc:v0                                K= 30  steps  20  ratio 2.594e-01    23.9s
+T4-pile20                    lc:v0                                K= 50  steps  20  ratio 1.617e-01    33.0s
+T4-bowl                      bb-lag                               K=  5  steps  20  ratio 4.463e-01    11.1s
+T4-bowl                      bb-lag                               K= 10  steps  20  ratio 3.693e-01     1.1s
+T4-bowl                      bb-lag                               K= 20  steps  20  ratio 2.744e-01     1.4s
+T4-bowl                      bb-lag                               K= 30  steps  20  ratio 2.654e-01     1.6s
+T4-bowl                      bb-lag                               K= 50  steps  20  ratio 2.322e-01     1.8s
+T4-bowl                      lc:v0                                K=  5  steps  20  ratio 4.812e-01     7.3s
+T4-bowl                      lc:v0                                K= 10  steps  20  ratio 3.652e-01     1.3s
+T4-bowl                      lc:v0                                K= 20  steps  20  ratio 4.399e-01     1.7s
+T4-bowl                      lc:v0                                K= 30  steps  20  ratio 3.778e-01     1.7s
+T4-bowl                      lc:v0                                K= 50  steps  20  ratio 3.439e-01     2.3s
+TRACE DONE
+SUITE_EXIT 0

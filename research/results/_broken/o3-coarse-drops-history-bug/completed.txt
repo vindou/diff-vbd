@@ -1,0 +1,6 @@
+T2-drop-n10|oracle-coarse2@nedo:shipped|300|forced
+T2-drop-n10|oracle-coarse4@nedo:shipped|300|forced
+T2-drop-n20|oracle-coarse2@nedo:shipped|300|forced
+T2-drop-n20|oracle-coarse4@nedo:shipped|300|forced
+T2-drop-n40|oracle-coarse2@nedo:shipped|300|forced
+T2-drop-n40|oracle-coarse4@nedo:shipped|300|forced

@@ -1,0 +1,6 @@
+T2-drop-n10|pncg-lag[anchor=always]|300|forced
+T2-drop-n10|pncg-lag-c2[anchor=always]|300|forced
+T2-drop-n20|pncg-lag[anchor=always]|300|forced
+T2-drop-n20|pncg-lag-c2[anchor=always]|300|forced
+T2-drop-n40|pncg-lag[anchor=always]|300|forced
+T2-drop-n40|pncg-lag-c2[anchor=always]|300|forced

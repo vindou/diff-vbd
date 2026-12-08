@@ -1,0 +1,11 @@
+T2-cantilever-k4             pncg-lag                             K=300  steps   6  ratio 3.539e-05    16.1s
+T2-twist-k4                  pncg-lag                             K=300  steps   6  ratio 3.245e-06    14.4s
+T2-cantilever-k8             pncg-lag                             K=300  steps   6  ratio 2.945e-03    15.8s
+T2-twist-k8                  pncg-lag                             K=300  steps   6  ratio 4.150e-04    14.7s
+T2-cantilever-k16            pncg-lag                             K=300  steps   6  ratio 5.360e-02    43.3s
+T2-twist-k16                 pncg-lag                             K=300  steps   6  ratio 7.097e-03    37.2s
+T2-drop-n10                  pncg-lag                             K=300  steps   6  ratio 3.327e-05    27.4s
+T2-drop-n20                  pncg-lag                             K=300  steps   6  ratio 8.366e-02    22.0s
+T2-drop-n40                  pncg-lag                             K=300  steps   6  ratio 3.009e-03    33.4s
+TRACE DONE
+SUITE_EXIT 0

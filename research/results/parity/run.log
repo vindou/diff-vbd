@@ -1,0 +1,14 @@
+T1-cantilever-0: largest relative difference 2.841e-12
+T1-cantilever-1: largest relative difference 3.824e-11
+T1-pulled_bar-0: largest relative difference 5.226e-13
+T1-pulled_bar-1: largest relative difference 3.457e-13
+T1-twisted_bar-0: largest relative difference 1.734e-11
+T1-twisted_bar-1: largest relative difference 1.558e-13
+T1-drop_on_plane-0: largest relative difference 3.036e-12
+T1-drop_on_plane-1: largest relative difference 5.996e-11
+T1-drop_on_sphere-0: largest relative difference 9.639e-13
+T1-drop_on_sphere-1: skipped, starts inside a collider (signed distance -0.0111)
+T1-stacked_bodies-0: largest relative difference 7.380e-12
+T1-stacked_bodies-1: largest relative difference 9.147e-11
+PARITY worst 9.147e-11
+SUITE_EXIT 0

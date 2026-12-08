@@ -1,0 +1,1314 @@
+{
+  "invalid": [
+    "T1-drop_on_sphere-1: starts inside a collider (signed distance -0.0111)"
+  ],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.0821922938800247,
+      "low": 0.04073119239561117,
+      "high": 0.16921368910528198,
+      "worst": 0.8944717800838894,
+      "energy_gap": 0.007063752123570551,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.074256998952478
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.007221908030731015,
+      "low": 0.0017348117584878749,
+      "high": 0.031253047528784376,
+      "worst": 0.5032800555572343,
+      "energy_gap": 5.716531003831031e-05,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 11.086410500865895
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.000252290410542137,
+      "low": 2.6209758771274913e-05,
+      "high": 0.003013333737080223,
+      "worst": 0.15651233205649595,
+      "energy_gap": 9.19438334011606e-08,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.26208349625813
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.044434547604959476,
+      "low": 0.019754851301093185,
+      "high": 0.09741261914690275,
+      "worst": 0.5566934192778519,
+      "energy_gap": 0.0023274871743727225,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.277060500404332
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0040548732360966904,
+      "low": 0.0007997126562896874,
+      "high": 0.019766167965748174,
+      "worst": 0.26460823500486935,
+      "energy_gap": 1.9068225629778124e-05,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 11.16505898971809
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0001412959139803588,
+      "low": 1.2473701511462227e-05,
+      "high": 0.001642521661016897,
+      "worst": 0.08767071625559911,
+      "energy_gap": 2.3086055144556717e-08,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.231721499934793
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.21689185579779205,
+      "low": 0.061445301270227064,
+      "high": 0.880680432445381,
+      "worst": 12.081585971308067,
+      "energy_gap": 0.040935297857326976,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 7.94178150681546
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.01794112199043593,
+      "low": 0.0024318262554415986,
+      "high": 0.13870601709001895,
+      "worst": 4.053497879632915,
+      "energy_gap": 0.00035390132704697137,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 10.457198994117789
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0005886628442010604,
+      "low": 3.426359777494521e-05,
+      "high": 0.011106619859321107,
+      "worst": 1.04562114337784,
+      "energy_gap": 3.947913788138046e-07,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.134367004269734
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.017370333658633153,
+      "low": 0.0007056831359225101,
+      "high": 1.2180670903488808,
+      "worst": 468605.4829251645,
+      "energy_gap": 0.00013215960914136926,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.509045001119375
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 8.718133674507013e-05,
+      "low": 1.9002967145734645e-05,
+      "high": 0.00037036803916215967,
+      "worst": 0.004981242832688107,
+      "energy_gap": 5.087718931380012e-09,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 11.055601491534617
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 2.7937984157585617e-06,
+      "low": 2.7871323254669403e-07,
+      "high": 3.2942763315580215e-05,
+      "worst": 0.0016965212149793263,
+      "energy_gap": 2.3918452289328603e-11,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.469727001094725
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.008599325304769385,
+      "low": 0.004163841008966499,
+      "high": 0.01700994945780421,
+      "worst": 0.08274935049142096,
+      "energy_gap": 7.638530251393341e-05,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.561935006582644
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0007182561353189933,
+      "low": 0.00015470889041238657,
+      "high": 0.0033486611213600693,
+      "worst": 0.049940815824378613,
+      "energy_gap": 5.520962745624272e-07,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 10.986661000060849
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 2.4825970121828014e-05,
+      "low": 2.1955374366652993e-06,
+      "high": 0.0002787830446865617,
+      "worst": 0.015621905942511978,
+      "energy_gap": 8.264089868732336e-10,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.521584999281913
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.02445396046138524,
+      "low": 0.01178199883394613,
+      "high": 0.05155573501228238,
+      "worst": 0.26047992482704263,
+      "energy_gap": 0.0006150549438350066,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.32959549734369
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.0021543979073634753,
+      "low": 0.0004939144638856906,
+      "high": 0.009617497729112974,
+      "worst": 0.1511693927418328,
+      "energy_gap": 4.993103895711447e-06,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 11.071837005147245
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 6.96361952057798e-05,
+      "low": 5.678855898352571e-06,
+      "high": 0.0007574628010776735,
+      "worst": 0.04374071601225003,
+      "energy_gap": 6.708709850776787e-09,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.481324499181937
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 1.6664101731339502,
+      "low": 0.548874656417989,
+      "high": 5.846367533612983,
+      "worst": 162.01886134617195,
+      "energy_gap": 3.249141028656495,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.044094996876083
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.14718023014755663,
+      "low": 0.028783660741117618,
+      "high": 0.7221648923973174,
+      "worst": 9.987880449643324,
+      "energy_gap": 0.02577868098057111,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 10.690004499338102
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0043258726392646895,
+      "low": 0.00031930186285733276,
+      "high": 0.05100334785871231,
+      "worst": 1.6932326881272906,
+      "energy_gap": 2.310833724088349e-05,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.163287502422463
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "budget": 5,
+      "scenes": 11,
+      "ratio": 0.4821429822525732,
+      "low": 0.05976884229499823,
+      "high": 13.029201535142727,
+      "worst": 1745617.259894342,
+      "energy_gap": 0.09861142267403365,
+      "ge_per_step": 29.07554604234754,
+      "failures": 0,
+      "ms_per_step": 8.02076599211432
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "budget": 10,
+      "scenes": 11,
+      "ratio": 0.009425310367644163,
+      "low": 0.002064749907194988,
+      "high": 0.03987804865422802,
+      "worst": 0.4317287934131878,
+      "energy_gap": 0.000102870836261031,
+      "ge_per_step": 58.15109208469508,
+      "failures": 0,
+      "ms_per_step": 10.816288500791416
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "budget": 20,
+      "scenes": 11,
+      "ratio": 0.0003717537598452464,
+      "low": 3.941514863446616e-05,
+      "high": 0.0034750398964649345,
+      "worst": 0.13648900279385281,
+      "energy_gap": 1.686973924250752e-07,
+      "ge_per_step": 116.30218416939016,
+      "failures": 0,
+      "ms_per_step": 16.23774750623852
+    }
+  ],
+  "tiers": {},
+  "per_scene": {
+    "T1-cantilever-0|5": {
+      "nedo:shipped": 0.8944717800838894,
+      "nedo:shipped[guess=acceleration]": 0.5566934192778519,
+      "nedo:shipped[guess=inertial]": 12.081585971308067,
+      "nedo:shipped[guess=oracle:0.01]": 0.009243527632517344,
+      "nedo:shipped[guess=oracle:0.1]": 0.08274935049142096,
+      "nedo:shipped[guess=oracle:0.3]": 0.26047992482704263,
+      "nedo:shipped[guess=previous]": 1.5376869608847283,
+      "nedo:shipped[guess=velocity]": 0.8975565984071089
+    },
+    "T1-cantilever-1|5": {
+      "nedo:shipped": 0.15459357477968025,
+      "nedo:shipped[guess=acceleration]": 0.03639421978254266,
+      "nedo:shipped[guess=inertial]": 1.4071278378518863,
+      "nedo:shipped[guess=oracle:0.01]": 468605.4829251645,
+      "nedo:shipped[guess=oracle:0.1]": 0.019215995522892538,
+      "nedo:shipped[guess=oracle:0.3]": 0.04904318766341212,
+      "nedo:shipped[guess=previous]": 1.3993499738599846,
+      "nedo:shipped[guess=velocity]": 1745617.259894342
+    },
+    "T1-drop_on_plane-0|5": {
+      "nedo:shipped": 0.16885127391689322,
+      "nedo:shipped[guess=acceleration]": 0.20502178908168478,
+      "nedo:shipped[guess=inertial]": 0.15191858663320942,
+      "nedo:shipped[guess=oracle:0.01]": 0.0021150399128238343,
+      "nedo:shipped[guess=oracle:0.1]": 0.016798319717641837,
+      "nedo:shipped[guess=oracle:0.3]": 0.05253919044933962,
+      "nedo:shipped[guess=previous]": 1.5838661083170034,
+      "nedo:shipped[guess=velocity]": 0.24651248645670318
+    },
+    "T1-drop_on_plane-1|5": {
+      "nedo:shipped": 0.011637968521621432,
+      "nedo:shipped[guess=acceleration]": 0.005419441267570384,
+      "nedo:shipped[guess=inertial]": 0.010949435248071708,
+      "nedo:shipped[guess=oracle:0.01]": 0.00011607315887371457,
+      "nedo:shipped[guess=oracle:0.1]": 0.0011917197883909154,
+      "nedo:shipped[guess=oracle:0.3]": 0.0032636723654602432,
+      "nedo:shipped[guess=previous]": 0.7807487429542525,
+      "nedo:shipped[guess=velocity]": 0.015807464009488677
+    },
+    "T1-drop_on_sphere-0|5": {
+      "nedo:shipped": 0.011835076971007327,
+      "nedo:shipped[guess=acceleration]": 0.005718495345899739,
+      "nedo:shipped[guess=inertial]": 0.012548527129000078,
+      "nedo:shipped[guess=oracle:0.01]": 0.00013170839811994767,
+      "nedo:shipped[guess=oracle:0.1]": 0.0011162761676319804,
+      "nedo:shipped[guess=oracle:0.3]": 0.0033234671767471595,
+      "nedo:shipped[guess=previous]": 0.12108149994207788,
+      "nedo:shipped[guess=velocity]": 0.012575827750314931
+    },
+    "T1-pulled_bar-0|5": {
+      "nedo:shipped": 0.2112340296494769,
+      "nedo:shipped[guess=acceleration]": 0.2132466633928854,
+      "nedo:shipped[guess=inertial]": 7.750089073138293,
+      "nedo:shipped[guess=oracle:0.01]": 0.002999774703860901,
+      "nedo:shipped[guess=oracle:0.1]": 0.02281307833995436,
+      "nedo:shipped[guess=oracle:0.3]": 0.06094871224750138,
+      "nedo:shipped[guess=previous]": 162.01886134617195,
+      "nedo:shipped[guess=velocity]": 0.2009097582635727
+    },
+    "T1-pulled_bar-1|5": {
+      "nedo:shipped": 0.03842010718839567,
+      "nedo:shipped[guess=acceleration]": 0.023053724623796495,
+      "nedo:shipped[guess=inertial]": 0.046343147960182324,
+      "nedo:shipped[guess=oracle:0.01]": 0.0003225698270703462,
+      "nedo:shipped[guess=oracle:0.1]": 0.0034667906010431224,
+      "nedo:shipped[guess=oracle:0.3]": 0.010794096377766167,
+      "nedo:shipped[guess=previous]": 0.11554078874766255,
+      "nedo:shipped[guess=velocity]": 0.03636845778069714
+    },
+    "T1-stacked_bodies-0|5": {
+      "nedo:shipped": 0.04691600582384903,
+      "nedo:shipped[guess=acceleration]": 0.026244416375902642,
+      "nedo:shipped[guess=inertial]": 0.03934445839384831,
+      "nedo:shipped[guess=oracle:0.01]": 0.0006152408954209242,
+      "nedo:shipped[guess=oracle:0.1]": 0.004727848305323746,
+      "nedo:shipped[guess=oracle:0.3]": 0.012790133780080646,
+      "nedo:shipped[guess=previous]": 1.0644541922739243,
+      "nedo:shipped[guess=velocity]": 0.03995103620780178
+    },
+    "T1-stacked_bodies-1|5": {
+      "nedo:shipped": 0.053959370455656984,
+      "nedo:shipped[guess=acceleration]": 0.03840307793868312,
+      "nedo:shipped[guess=inertial]": 0.056841222456917036,
+      "nedo:shipped[guess=oracle:0.01]": 169.3468409130467,
+      "nedo:shipped[guess=oracle:0.1]": 0.0071029144117726786,
+      "nedo:shipped[guess=oracle:0.3]": 0.01806288437189252,
+      "nedo:shipped[guess=previous]": 34.80356253045454,
+      "nedo:shipped[guess=velocity]": 0.7009537602276636
+    },
+    "T1-twisted_bar-0|5": {
+      "nedo:shipped": 0.1207522280755231,
+      "nedo:shipped[guess=acceleration]": 0.06415636386718575,
+      "nedo:shipped[guess=inertial]": 0.1748948787068063,
+      "nedo:shipped[guess=oracle:0.01]": 0.0021136579282033468,
+      "nedo:shipped[guess=oracle:0.1]": 0.013594595194255786,
+      "nedo:shipped[guess=oracle:0.3]": 0.03811674994270758,
+      "nedo:shipped[guess=previous]": 0.9926928157806979,
+      "nedo:shipped[guess=velocity]": 0.14834127907757863
+    },
+    "T1-twisted_bar-1|5": {
+      "nedo:shipped": 0.14495256633159992,
+      "nedo:shipped[guess=acceleration]": 0.03258198544135264,
+      "nedo:shipped[guess=inertial]": 1.0023202519382144,
+      "nedo:shipped[guess=oracle:0.01]": 0.0014554974242111554,
+      "nedo:shipped[guess=oracle:0.1]": 0.014821465043598174,
+      "nedo:shipped[guess=oracle:0.3]": 0.04433820550691835,
+      "nedo:shipped[guess=previous]": 1.2406026450726884,
+      "nedo:shipped[guess=velocity]": 0.14043663646655827
+    },
+    "T1-cantilever-0|10": {
+      "nedo:shipped": 0.5032800555572343,
+      "nedo:shipped[guess=acceleration]": 0.26460823500486935,
+      "nedo:shipped[guess=inertial]": 4.053497879632915,
+      "nedo:shipped[guess=oracle:0.01]": 0.004981242832688107,
+      "nedo:shipped[guess=oracle:0.1]": 0.049940815824378613,
+      "nedo:shipped[guess=oracle:0.3]": 0.1511693927418328,
+      "nedo:shipped[guess=previous]": 0.8374797742671635,
+      "nedo:shipped[guess=velocity]": 0.4317287934131878
+    },
+    "T1-cantilever-1|10": {
+      "nedo:shipped": 0.0943366029115247,
+      "nedo:shipped[guess=acceleration]": 0.034401109491703094,
+      "nedo:shipped[guess=inertial]": 0.469115157342836,
+      "nedo:shipped[guess=oracle:0.01]": 0.001485465476160652,
+      "nedo:shipped[guess=oracle:0.1]": 0.011320934975661947,
+      "nedo:shipped[guess=oracle:0.3]": 0.027670097104444787,
+      "nedo:shipped[guess=previous]": 1.7329469514205618,
+      "nedo:shipped[guess=velocity]": 0.13589535430301797
+    },
+    "T1-drop_on_plane-0|10": {
+      "nedo:shipped": 0.02618133619707278,
+      "nedo:shipped[guess=acceleration]": 0.026635008549533556,
+      "nedo:shipped[guess=inertial]": 0.024493479798675534,
+      "nedo:shipped[guess=oracle:0.01]": 0.0003159940992153588,
+      "nedo:shipped[guess=oracle:0.1]": 0.0027275040052420533,
+      "nedo:shipped[guess=oracle:0.3]": 0.007939672061151854,
+      "nedo:shipped[guess=previous]": 0.2556529194116225,
+      "nedo:shipped[guess=velocity]": 0.03376066767116114
+    },
+    "T1-drop_on_plane-1|10": {
+      "nedo:shipped": 0.00016768478933995888,
+      "nedo:shipped[guess=acceleration]": 6.604616809906942e-05,
+      "nedo:shipped[guess=inertial]": 0.000172019935987302,
+      "nedo:shipped[guess=oracle:0.01]": 1.4168897172965594e-06,
+      "nedo:shipped[guess=oracle:0.1]": 1.3113797755622246e-05,
+      "nedo:shipped[guess=oracle:0.3]": 4.4652596151162275e-05,
+      "nedo:shipped[guess=previous]": 0.011664585142491002,
+      "nedo:shipped[guess=velocity]": 0.00024575644714390206
+    },
+    "T1-drop_on_sphere-0|10": {
+      "nedo:shipped": 0.00016511635488355005,
+      "nedo:shipped[guess=acceleration]": 7.27775231645771e-05,
+      "nedo:shipped[guess=inertial]": 0.0001539606985821492,
+      "nedo:shipped[guess=oracle:0.01]": 1.6735271242394101e-06,
+      "nedo:shipped[guess=oracle:0.1]": 1.3812360013619028e-05,
+      "nedo:shipped[guess=oracle:0.3]": 4.579256436775925e-05,
+      "nedo:shipped[guess=previous]": 0.0017811643635033587,
+      "nedo:shipped[guess=velocity]": 0.00016566385545784115
+    },
+    "T1-pulled_bar-0|10": {
+      "nedo:shipped": 0.059171236196139426,
+      "nedo:shipped[guess=acceleration]": 0.05570115996738671,
+      "nedo:shipped[guess=inertial]": 1.920881389802122,
+      "nedo:shipped[guess=oracle:0.01]": 0.0006817067010681111,
+      "nedo:shipped[guess=oracle:0.1]": 0.0054729645729463955,
+      "nedo:shipped[guess=oracle:0.3]": 0.017231673162450643,
+      "nedo:shipped[guess=previous]": 9.987880449643324,
+      "nedo:shipped[guess=velocity]": 0.05645587534139573
+    },
+    "T1-pulled_bar-1|10": {
+      "nedo:shipped": 0.0009003824318211835,
+      "nedo:shipped[guess=acceleration]": 0.0006060432144682583,
+      "nedo:shipped[guess=inertial]": 0.0011759868162637603,
+      "nedo:shipped[guess=oracle:0.01]": 8.683900553996797e-06,
+      "nedo:shipped[guess=oracle:0.1]": 8.98624785349972e-05,
+      "nedo:shipped[guess=oracle:0.3]": 0.0002766212521283943,
+      "nedo:shipped[guess=previous]": 0.0023570171946848835,
+      "nedo:shipped[guess=velocity]": 0.0009414251400410842
+    },
+    "T1-stacked_bodies-0|10": {
+      "nedo:shipped": 0.0020133090531530055,
+      "nedo:shipped[guess=acceleration]": 0.001386824963727058,
+      "nedo:shipped[guess=inertial]": 0.0024451494830110654,
+      "nedo:shipped[guess=oracle:0.01]": 2.475816017124024e-05,
+      "nedo:shipped[guess=oracle:0.1]": 0.00018709788516027386,
+      "nedo:shipped[guess=oracle:0.3]": 0.0006125906431504877,
+      "nedo:shipped[guess=previous]": 0.03850262129108669,
+      "nedo:shipped[guess=velocity]": 0.0016421725914719453
+    },
+    "T1-stacked_bodies-1|10": {
+      "nedo:shipped": 0.0024059667309869466,
+      "nedo:shipped[guess=acceleration]": 0.0016116755501919913,
+      "nedo:shipped[guess=inertial]": 0.002505862840360815,
+      "nedo:shipped[guess=oracle:0.01]": 5.387228872738304e-05,
+      "nedo:shipped[guess=oracle:0.1]": 0.00031387164003796465,
+      "nedo:shipped[guess=oracle:0.3]": 0.0007763177467948589,
+      "nedo:shipped[guess=previous]": 2.17378300648787,
+      "nedo:shipped[guess=velocity]": 0.017927154647913106
+    },
+    "T1-twisted_bar-0|10": {
+      "nedo:shipped": 0.00564785219917286,
+      "nedo:shipped[guess=acceleration]": 0.0023532198756841486,
+      "nedo:shipped[guess=inertial]": 0.007473053512963214,
+      "nedo:shipped[guess=oracle:0.01]": 8.55951387487837e-05,
+      "nedo:shipped[guess=oracle:0.1]": 0.0005819201519061142,
+      "nedo:shipped[guess=oracle:0.3]": 0.0017954365323089162,
+      "nedo:shipped[guess=previous]": 0.06381163994596019,
+      "nedo:shipped[guess=velocity]": 0.006775149923593661
+    },
+    "T1-twisted_bar-1|10": {
+      "nedo:shipped": 0.055562902354822905,
+      "nedo:shipped[guess=acceleration]": 0.02354761619686177,
+      "nedo:shipped[guess=inertial]": 0.48588470256599403,
+      "nedo:shipped[guess=oracle:0.01]": 0.0005901540717262219,
+      "nedo:shipped[guess=oracle:0.1]": 0.005590977052093617,
+      "nedo:shipped[guess=oracle:0.3]": 0.016790877233029883,
+      "nedo:shipped[guess=previous]": 0.7242994049661222,
+      "nedo:shipped[guess=velocity]": 0.061002679841642884
+    },
+    "T1-cantilever-0|20": {
+      "nedo:shipped": 0.15651233205649595,
+      "nedo:shipped[guess=acceleration]": 0.08767071625559911,
+      "nedo:shipped[guess=inertial]": 1.04562114337784,
+      "nedo:shipped[guess=oracle:0.01]": 0.0016965212149793263,
+      "nedo:shipped[guess=oracle:0.1]": 0.015621905942511978,
+      "nedo:shipped[guess=oracle:0.3]": 0.04374071601225003,
+      "nedo:shipped[guess=previous]": 0.2586557614818602,
+      "nedo:shipped[guess=velocity]": 0.12589871763961502
+    },
+    "T1-cantilever-1|20": {
+      "nedo:shipped": 0.07131651251393603,
+      "nedo:shipped[guess=acceleration]": 0.039857412514509416,
+      "nedo:shipped[guess=inertial]": 0.3172775190273314,
+      "nedo:shipped[guess=oracle:0.01]": 0.0009546667480008296,
+      "nedo:shipped[guess=oracle:0.1]": 0.007772890993981886,
+      "nedo:shipped[guess=oracle:0.3]": 0.020755509468351554,
+      "nedo:shipped[guess=previous]": 1.6932326881272906,
+      "nedo:shipped[guess=velocity]": 0.13648900279385281
+    },
+    "T1-drop_on_plane-0|20": {
+      "nedo:shipped": 0.0012287071700120065,
+      "nedo:shipped[guess=acceleration]": 0.0010102843364801924,
+      "nedo:shipped[guess=inertial]": 0.001129829917401326,
+      "nedo:shipped[guess=oracle:0.01]": 1.3978346479637487e-05,
+      "nedo:shipped[guess=oracle:0.1]": 0.00012503421615917397,
+      "nedo:shipped[guess=oracle:0.3]": 0.0003481048822367682,
+      "nedo:shipped[guess=previous]": 0.008108436974509513,
+      "nedo:shipped[guess=velocity]": 0.0015361343328422032
+    },
+    "T1-drop_on_plane-1|20": {
+      "nedo:shipped": 2.327001792359281e-06,
+      "nedo:shipped[guess=acceleration]": 4.559326984723859e-07,
+      "nedo:shipped[guess=inertial]": 2.0879602822694296e-06,
+      "nedo:shipped[guess=oracle:0.01]": 1.7256732775455785e-08,
+      "nedo:shipped[guess=oracle:0.1]": 1.664827813758769e-07,
+      "nedo:shipped[guess=oracle:0.3]": 4.476776756867163e-07,
+      "nedo:shipped[guess=previous]": 4.237950816329123e-05,
+      "nedo:shipped[guess=velocity]": 2.899894737304443e-06
+    },
+    "T1-drop_on_sphere-0|20": {
+      "nedo:shipped": 1.4333328242191528e-06,
+      "nedo:shipped[guess=acceleration]": 7.465611637550171e-07,
+      "nedo:shipped[guess=inertial]": 1.3485024468732353e-06,
+      "nedo:shipped[guess=oracle:0.01]": 1.295138917276574e-08,
+      "nedo:shipped[guess=oracle:0.1]": 1.3254396194747355e-07,
+      "nedo:shipped[guess=oracle:0.3]": 3.71351673751181e-07,
+      "nedo:shipped[guess=previous]": 4.852490614668065e-06,
+      "nedo:shipped[guess=velocity]": 1.5955298669573147e-06
+    },
+    "T1-pulled_bar-0|20": {
+      "nedo:shipped": 0.0032830709398621698,
+      "nedo:shipped[guess=acceleration]": 0.002836412666462423,
+      "nedo:shipped[guess=inertial]": 0.09460232245861495,
+      "nedo:shipped[guess=oracle:0.01]": 3.811456980767582e-05,
+      "nedo:shipped[guess=oracle:0.1]": 0.00030767008515592285,
+      "nedo:shipped[guess=oracle:0.3]": 0.0008688169547145085,
+      "nedo:shipped[guess=previous]": 1.1200207248948215,
+      "nedo:shipped[guess=velocity]": 0.0029235371697398154
+    },
+    "T1-pulled_bar-1|20": {
+      "nedo:shipped": 7.798319464496534e-06,
+      "nedo:shipped[guess=acceleration]": 4.230112337439856e-06,
+      "nedo:shipped[guess=inertial]": 9.472579199502809e-06,
+      "nedo:shipped[guess=oracle:0.01]": 6.534464810174945e-08,
+      "nedo:shipped[guess=oracle:0.1]": 6.570227313002762e-07,
+      "nedo:shipped[guess=oracle:0.3]": 2.022595707787872e-06,
+      "nedo:shipped[guess=previous]": 2.5264325936121446e-05,
+      "nedo:shipped[guess=velocity]": 7.0819845269978464e-06
+    },
+    "T1-stacked_bodies-0|20": {
+      "nedo:shipped": 1.565196699087267e-05,
+      "nedo:shipped[guess=acceleration]": 1.3704428745589632e-05,
+      "nedo:shipped[guess=inertial]": 1.545702237007833e-05,
+      "nedo:shipped[guess=oracle:0.01]": 2.0651572884962591e-07,
+      "nedo:shipped[guess=oracle:0.1]": 1.5647242566296599e-06,
+      "nedo:shipped[guess=oracle:0.3]": 4.500223356928242e-06,
+      "nedo:shipped[guess=previous]": 0.0007784861297244808,
+      "nedo:shipped[guess=velocity]": 1.4417386714041465e-05
+    },
+    "T1-stacked_bodies-1|20": {
+      "nedo:shipped": 1.4082473122683233e-05,
+      "nedo:shipped[guess=acceleration]": 1.0730858916566406e-05,
+      "nedo:shipped[guess=inertial]": 1.3085854000099886e-05,
+      "nedo:shipped[guess=oracle:0.01]": 2.0437827532863465e-07,
+      "nedo:shipped[guess=oracle:0.1]": 1.6709109879615413e-06,
+      "nedo:shipped[guess=oracle:0.3]": 4.588369740209507e-06,
+      "nedo:shipped[guess=previous]": 0.0038259269432033465,
+      "nedo:shipped[guess=velocity]": 0.00039165641964005203
+    },
+    "T1-twisted_bar-0|20": {
+      "nedo:shipped": 5.747486462685855e-05,
+      "nedo:shipped[guess=acceleration]": 2.3656972373549045e-05,
+      "nedo:shipped[guess=inertial]": 6.52310568032516e-05,
+      "nedo:shipped[guess=oracle:0.01]": 7.418446715794113e-07,
+      "nedo:shipped[guess=oracle:0.1]": 6.046843940775576e-06,
+      "nedo:shipped[guess=oracle:0.3]": 1.807270995260757e-05,
+      "nedo:shipped[guess=previous]": 0.0005186413243283437,
+      "nedo:shipped[guess=velocity]": 6.461596010607393e-05
+    },
+    "T1-twisted_bar-1|20": {
+      "nedo:shipped": 0.017765206520087812,
+      "nedo:shipped[guess=acceleration]": 0.008934624839382973,
+      "nedo:shipped[guess=inertial]": 0.2357109755104176,
+      "nedo:shipped[guess=oracle:0.01]": 0.00020511717329111802,
+      "nedo:shipped[guess=oracle:0.1]": 0.002062092828641321,
+      "nedo:shipped[guess=oracle:0.3]": 0.005419410226259139,
+      "nedo:shipped[guess=previous]": 0.31097538358904714,
+      "nedo:shipped[guess=velocity]": 0.02031320905469851
+    }
+  },
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.759090909090909,
+      "iterations": 11.0,
+      "ge": 63.96620129316459
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.5,
+      "iterations": 17.0,
+      "ge": 98.85685654398164
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.07272727272727272,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.7818181818181819,
+      "iterations": 10.0,
+      "ge": 58.15109208469508
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.5318181818181819,
+      "iterations": 16.0,
+      "ge": 93.04174733551213
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.16363636363636364,
+      "iterations": 19.0,
+      "ge": 110.48707496092065
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.6681818181818182,
+      "iterations": 11.0,
+      "ge": 63.96620129316459
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.509090909090909,
+      "iterations": 17.0,
+      "ge": 98.85685654398164
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.08181818181818182,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 1.0,
+      "iterations": 1.0,
+      "ge": 5.815109208469508
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.7363636363636363,
+      "iterations": 11.0,
+      "ge": 63.96620129316459
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.4954545454545455,
+      "iterations": 17.0,
+      "ge": 98.85685654398164
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.8954545454545455,
+      "iterations": 8.0,
+      "ge": 46.520873667756064
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.5954545454545455,
+      "iterations": 14.0,
+      "ge": 81.41152891857311
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.2863636363636364,
+      "iterations": 18.0,
+      "ge": 104.67196575245114
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.8136363636363636,
+      "iterations": 10.0,
+      "ge": 58.15109208469508
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.55,
+      "iterations": 15.0,
+      "ge": 87.22663812704262
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.1590909090909091,
+      "iterations": 19.0,
+      "ge": 110.48707496092065
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.5909090909090909,
+      "iterations": 14.0,
+      "ge": 81.41152891857311
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.2727272727272727,
+      "iterations": 18.0,
+      "ge": 104.67196575245114
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.013636363636363636,
+      "iterations": 19.0,
+      "ge": 110.48707496092065
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "budget": 20,
+      "tolerance": 0.01,
+      "reached": 0.75,
+      "iterations": 12.0,
+      "ge": 69.7813105016341
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "budget": 20,
+      "tolerance": 0.0001,
+      "reached": 0.41818181818181815,
+      "iterations": 17.0,
+      "ge": 98.85685654398164
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "budget": 20,
+      "tolerance": 1e-06,
+      "reached": 0.05,
+      "iterations": 20.0,
+      "ge": 116.30218416939016
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 46,
+      "length": 46
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 33,
+      "length": 33
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 35,
+      "length": 35
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 101,
+      "length": 101
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 15,
+      "length": 15
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 70,
+      "length": 70
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 71,
+      "length": 53,
+      "direction": 15,
+      "truncation": 3
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 58,
+      "length": 58
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 227,
+      "length": 227
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 27,
+      "length": 27
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 29,
+      "length": 29
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 94,
+      "length": 94
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 18,
+      "length": 18
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 60,
+      "length": 60
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 41,
+      "length": 41
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 32,
+      "length": 31,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 50,
+      "length": 50
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "budget",
+      "group": 5,
+      "iterations": 1100,
+      "increase": 37,
+      "length": 32,
+      "direction": 5
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 2200,
+      "increase": 29,
+      "length": 29
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "budget",
+      "group": 20,
+      "iterations": 4400,
+      "increase": 59,
+      "length": 59
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 74,
+      "length": 74
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 169,
+      "length": 169
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 104,
+      "length": 104
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 356,
+      "length": 338,
+      "direction": 15,
+      "truncation": 3
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 150,
+      "length": 150
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 94,
+      "length": 94
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 123,
+      "length": 122,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "tier",
+      "group": "T1",
+      "iterations": 7700,
+      "increase": 125,
+      "length": 120,
+      "direction": 5
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 46,
+      "length": 46
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 16,
+      "length": 16
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 127,
+      "length": 127
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 22,
+      "length": 22
+    },
+    {
+      "method": "nedo:shipped[guess=acceleration]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 20,
+      "length": 20
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 70,
+      "length": 70
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 19,
+      "length": 19
+    },
+    {
+      "method": "nedo:shipped[guess=inertial]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 15,
+      "length": 15
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 144,
+      "length": 126,
+      "direction": 15,
+      "truncation": 3
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 35,
+      "length": 35
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.01]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 177,
+      "length": 177
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 82,
+      "length": 82
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 12,
+      "length": 12
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.1]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 56,
+      "length": 56
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 56,
+      "length": 56
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 11,
+      "length": 11
+    },
+    {
+      "method": "nedo:shipped[guess=oracle:0.3]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 27,
+      "length": 27
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 115,
+      "length": 115
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 8,
+      "length": 7,
+      "direction": 1
+    },
+    {
+      "method": "nedo:shipped[guess=previous]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 3300,
+      "increase": 106,
+      "length": 101,
+      "direction": 5
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 2200,
+      "increase": 18,
+      "length": 18
+    },
+    {
+      "method": "nedo:shipped[guess=velocity]",
+      "grouping": "iteration",
+      "group": "11-20",
+      "iterations": 2200,
+      "increase": 1,
+      "length": 1
+    }
+  ]
+}

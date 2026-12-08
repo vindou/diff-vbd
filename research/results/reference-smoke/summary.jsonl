@@ -1,0 +1,2 @@
+{"scene": "T1-cantilever-0", "vertices": 624, "steps": 3, "worst_ratio": 5.9793741714518e-10, "median_iterations": 4.0, "seconds": 21.3}
+{"scene": "T1-drop_on_plane-0", "vertices": 432, "steps": 3, "worst_ratio": 8.503743977083179e-10, "median_iterations": 4.0, "seconds": 3.4}

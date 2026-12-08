@@ -1,0 +1,42 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [
+      "T1",
+      "T2",
+      "T3",
+      "T4"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "nedo:shipped=assets/nedo/nedo.eqx"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": null,
+    "budgets": [
+      5,
+      10,
+      20,
+      30
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": 40,
+    "level": 2,
+    "out": "/home/chang940/nedo-runs/suite/e2-anatomy"
+  },
+  "host": "linbox03",
+  "started": "2026-12-07T07:07:39-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T06:00:10-0500",
+  "mem_fraction": "0.80"
+}

@@ -1,0 +1,14 @@
+T1-cantilever-0: building
+T1-cantilever-0: 624 vertices, 3 steps
+W1207 00:02:35.264339  165722 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+  step    0: ratio 2.73e-12 in   6 Newton iterations, 0 re-detections, 2.4s
+  step    1: ratio 5.98e-10 in   4 Newton iterations, 0 re-detections, 0.1s
+  step    2: ratio 1.13e-11 in   4 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-cantilever-0", "vertices": 624, "steps": 3, "worst_ratio": 5.9793741714518e-10, "median_iterations": 4.0, "seconds": 21.3}
+T1-drop_on_plane-0: building
+T1-drop_on_plane-0: 432 vertices, 3 steps
+  step    0: ratio 8.50e-10 in  11 Newton iterations, 0 re-detections, 3.2s
+  step    1: ratio 4.48e-12 in   4 Newton iterations, 0 re-detections, 0.0s
+  step    2: ratio 5.21e-13 in   4 Newton iterations, 0 re-detections, 0.0s
+{"scene": "T1-drop_on_plane-0", "vertices": 432, "steps": 3, "worst_ratio": 8.503743977083179e-10, "median_iterations": 4.0, "seconds": 3.4}
+SUITE_EXIT 0

@@ -1,0 +1,43 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [
+      "T2"
+    ],
+    "scenes": [],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "nedo:shipped=assets/nedo/nedo.eqx",
+      "jacobi",
+      "bb",
+      "pncg",
+      "plbfgs10",
+      "anderson3",
+      "cheb:0.95",
+      "newton"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": 5e-05,
+    "budgets": [
+      300
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": 6,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/e5-scaling"
+  },
+  "host": "linbox03",
+  "started": "2026-12-07T08:00:28-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T08:00:22-0500",
+  "mem_fraction": "0.80"
+}

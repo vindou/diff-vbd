@@ -1,0 +1,38 @@
+{
+  "arguments": {
+    "command": "flowgate",
+    "tiers": [],
+    "scenes": [
+      "T4-stack3",
+      "T4-stack10",
+      "T4-pile20",
+      "T4-bowl",
+      "T2-drop-n10",
+      "T2-drop-n20",
+      "T2-drop-n40"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "at": [
+      1,
+      3,
+      5,
+      8,
+      14
+    ],
+    "modes": [
+      "frozen",
+      "live"
+    ],
+    "cells": [
+      0,
+      1
+    ],
+    "out": "/home/chang940/nedo-runs/suite/fg-contact"
+  },
+  "host": "linbox03",
+  "started": "2026-12-08T09:54:21-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-08T09:54:17-0500",
+  "mem_fraction": "0.80"
+}

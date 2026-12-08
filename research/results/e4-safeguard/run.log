@@ -1,0 +1,473 @@
+T1-cantilever-0              nedo:shipped                         K=  5  steps  20  ratio 8.945e-01     5.9s
+T1-cantilever-0              nedo:shipped                         K= 10  steps  20  ratio 5.028e-01     0.3s
+T1-cantilever-0              nedo:shipped                         K= 20  steps  20  ratio 1.517e-01     0.4s
+T1-cantilever-0              nedo:shipped                         K= 30  steps  20  ratio 5.343e-02     0.5s
+T1-cantilever-0              safe-halve1@nedo:shipped             K=  5  steps  20  ratio 8.860e-01     1.7s
+T1-cantilever-0              safe-halve1@nedo:shipped             K= 10  steps  20  ratio 5.381e-01     0.3s
+T1-cantilever-0              safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.555e-01     0.5s
+T1-cantilever-0              safe-halve1@nedo:shipped             K= 30  steps  20  ratio 5.139e-02     0.6s
+T1-cantilever-0              safe-halve2@nedo:shipped             K=  5  steps  20  ratio 9.065e-01     1.3s
+T1-cantilever-0              safe-halve2@nedo:shipped             K= 10  steps  20  ratio 4.825e-01     0.3s
+T1-cantilever-0              safe-halve2@nedo:shipped             K= 20  steps  20  ratio 1.492e-01     0.5s
+T1-cantilever-0              safe-halve2@nedo:shipped             K= 30  steps  20  ratio 5.011e-02     0.6s
+T1-cantilever-0              safe-halve4@nedo:shipped             K=  5  steps  20  ratio 8.945e-01     1.3s
+T1-cantilever-0              safe-halve4@nedo:shipped             K= 10  steps  20  ratio 5.050e-01     0.3s
+T1-cantilever-0              safe-halve4@nedo:shipped             K= 20  steps  20  ratio 1.570e-01     0.5s
+T1-cantilever-0              safe-halve4@nedo:shipped             K= 30  steps  20  ratio 4.859e-02     0.6s
+T1-cantilever-0              safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 7.650e-01     2.3s
+T1-cantilever-0              safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 5.826e-01     0.3s
+T1-cantilever-0              safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 1.573e-01     0.5s
+T1-cantilever-0              safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 5.028e-02     0.6s
+T1-cantilever-0              safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 8.496e-01     1.7s
+T1-cantilever-0              safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 5.470e-01     0.3s
+T1-cantilever-0              safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 1.508e-01     0.5s
+T1-cantilever-0              safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 5.127e-02     0.6s
+T1-cantilever-0              safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 8.945e-01     1.7s
+T1-cantilever-0              safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 5.013e-01     0.3s
+T1-cantilever-0              safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.591e-01     0.5s
+T1-cantilever-0              safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 5.674e-02     0.6s
+T1-cantilever-1              nedo:shipped                         K=  5  steps  20  ratio 1.546e-01     5.2s
+T1-cantilever-1              nedo:shipped                         K= 10  steps  20  ratio 9.436e-02     0.3s
+T1-cantilever-1              nedo:shipped                         K= 20  steps  20  ratio 7.332e-02     0.3s
+T1-cantilever-1              nedo:shipped                         K= 30  steps  20  ratio 6.082e-02     0.4s
+T1-cantilever-1              safe-halve1@nedo:shipped             K=  5  steps  20  ratio 1.508e-01     1.7s
+T1-cantilever-1              safe-halve1@nedo:shipped             K= 10  steps  20  ratio 9.253e-02     0.3s
+T1-cantilever-1              safe-halve1@nedo:shipped             K= 20  steps  20  ratio 7.324e-02     0.5s
+T1-cantilever-1              safe-halve1@nedo:shipped             K= 30  steps  20  ratio 5.933e-02     0.7s
+T1-cantilever-1              safe-halve2@nedo:shipped             K=  5  steps  20  ratio 1.508e-01     1.3s
+T1-cantilever-1              safe-halve2@nedo:shipped             K= 10  steps  20  ratio 9.312e-02     0.3s
+T1-cantilever-1              safe-halve2@nedo:shipped             K= 20  steps  20  ratio 7.101e-02     0.5s
+T1-cantilever-1              safe-halve2@nedo:shipped             K= 30  steps  20  ratio 6.007e-02     0.7s
+T1-cantilever-1              safe-halve4@nedo:shipped             K=  5  steps  20  ratio 1.508e-01     1.3s
+T1-cantilever-1              safe-halve4@nedo:shipped             K= 10  steps  20  ratio 9.289e-02     0.3s
+T1-cantilever-1              safe-halve4@nedo:shipped             K= 20  steps  20  ratio 7.190e-02     0.5s
+T1-cantilever-1              safe-halve4@nedo:shipped             K= 30  steps  20  ratio 5.989e-02     0.7s
+T1-cantilever-1              safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 1.550e-01     2.0s
+T1-cantilever-1              safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 9.495e-02     0.3s
+T1-cantilever-1              safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 7.885e-02     0.5s
+T1-cantilever-1              safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 5.957e-02     0.7s
+T1-cantilever-1              safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 1.550e-01     1.9s
+T1-cantilever-1              safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 9.541e-02     0.3s
+T1-cantilever-1              safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 7.958e-02     0.5s
+T1-cantilever-1              safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 5.816e-02     0.7s
+T1-cantilever-1              safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 1.550e-01     1.7s
+T1-cantilever-1              safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 9.384e-02     0.3s
+T1-cantilever-1              safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 7.929e-02     0.5s
+T1-cantilever-1              safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 6.048e-02     0.7s
+T1-pulled_bar-0              nedo:shipped                         K=  5  steps  20  ratio 2.112e-01     5.7s
+T1-pulled_bar-0              nedo:shipped                         K= 10  steps  20  ratio 5.917e-02     0.2s
+T1-pulled_bar-0              nedo:shipped                         K= 20  steps  20  ratio 3.195e-03     0.3s
+T1-pulled_bar-0              nedo:shipped                         K= 30  steps  20  ratio 2.271e-04     0.4s
+T1-pulled_bar-0              safe-halve1@nedo:shipped             K=  5  steps  20  ratio 2.112e-01     1.7s
+T1-pulled_bar-0              safe-halve1@nedo:shipped             K= 10  steps  20  ratio 5.917e-02     0.3s
+T1-pulled_bar-0              safe-halve1@nedo:shipped             K= 20  steps  20  ratio 3.457e-03     0.5s
+T1-pulled_bar-0              safe-halve1@nedo:shipped             K= 30  steps  20  ratio 3.374e-04     0.6s
+T1-pulled_bar-0              safe-halve2@nedo:shipped             K=  5  steps  20  ratio 2.112e-01     1.4s
+T1-pulled_bar-0              safe-halve2@nedo:shipped             K= 10  steps  20  ratio 5.917e-02     0.3s
+T1-pulled_bar-0              safe-halve2@nedo:shipped             K= 20  steps  20  ratio 3.414e-03     0.5s
+T1-pulled_bar-0              safe-halve2@nedo:shipped             K= 30  steps  20  ratio 2.690e-04     0.6s
+T1-pulled_bar-0              safe-halve4@nedo:shipped             K=  5  steps  20  ratio 2.112e-01     1.3s
+T1-pulled_bar-0              safe-halve4@nedo:shipped             K= 10  steps  20  ratio 5.917e-02     0.3s
+T1-pulled_bar-0              safe-halve4@nedo:shipped             K= 20  steps  20  ratio 3.193e-03     0.5s
+T1-pulled_bar-0              safe-halve4@nedo:shipped             K= 30  steps  20  ratio 2.773e-04     0.6s
+T1-pulled_bar-0              safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 2.112e-01     2.2s
+T1-pulled_bar-0              safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 5.917e-02     0.3s
+T1-pulled_bar-0              safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 3.217e-03     0.4s
+T1-pulled_bar-0              safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 3.134e-04     0.5s
+T1-pulled_bar-0              safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 2.112e-01     1.7s
+T1-pulled_bar-0              safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 5.917e-02     0.3s
+T1-pulled_bar-0              safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 3.218e-03     0.5s
+T1-pulled_bar-0              safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 2.679e-04     0.6s
+T1-pulled_bar-0              safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 2.112e-01     1.7s
+T1-pulled_bar-0              safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 5.917e-02     0.3s
+T1-pulled_bar-0              safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 3.187e-03     0.4s
+T1-pulled_bar-0              safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 2.538e-04     0.6s
+T1-pulled_bar-1              nedo:shipped                         K=  5  steps  20  ratio 3.842e-02     5.3s
+T1-pulled_bar-1              nedo:shipped                         K= 10  steps  20  ratio 9.004e-04     0.2s
+T1-pulled_bar-1              nedo:shipped                         K= 20  steps  20  ratio 7.331e-06     0.3s
+T1-pulled_bar-1              nedo:shipped                         K= 30  steps  20  ratio 4.119e-08     0.4s
+T1-pulled_bar-1              safe-halve1@nedo:shipped             K=  5  steps  20  ratio 3.407e-02     1.7s
+T1-pulled_bar-1              safe-halve1@nedo:shipped             K= 10  steps  20  ratio 9.004e-04     0.3s
+T1-pulled_bar-1              safe-halve1@nedo:shipped             K= 20  steps  20  ratio 7.388e-06     0.5s
+T1-pulled_bar-1              safe-halve1@nedo:shipped             K= 30  steps  20  ratio 4.549e-08     0.6s
+T1-pulled_bar-1              safe-halve2@nedo:shipped             K=  5  steps  20  ratio 3.842e-02     1.4s
+T1-pulled_bar-1              safe-halve2@nedo:shipped             K= 10  steps  20  ratio 9.004e-04     0.3s
+T1-pulled_bar-1              safe-halve2@nedo:shipped             K= 20  steps  20  ratio 7.431e-06     0.4s
+T1-pulled_bar-1              safe-halve2@nedo:shipped             K= 30  steps  20  ratio 4.345e-08     0.6s
+T1-pulled_bar-1              safe-halve4@nedo:shipped             K=  5  steps  20  ratio 3.842e-02     1.4s
+T1-pulled_bar-1              safe-halve4@nedo:shipped             K= 10  steps  20  ratio 9.004e-04     0.3s
+T1-pulled_bar-1              safe-halve4@nedo:shipped             K= 20  steps  20  ratio 7.212e-06     0.4s
+T1-pulled_bar-1              safe-halve4@nedo:shipped             K= 30  steps  20  ratio 3.953e-08     0.6s
+T1-pulled_bar-1              safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 3.434e-02     1.9s
+T1-pulled_bar-1              safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 9.004e-04     0.3s
+T1-pulled_bar-1              safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 7.269e-06     0.4s
+T1-pulled_bar-1              safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 4.255e-08     0.5s
+T1-pulled_bar-1              safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 3.842e-02     1.8s
+T1-pulled_bar-1              safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 9.004e-04     0.3s
+T1-pulled_bar-1              safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 7.559e-06     0.5s
+T1-pulled_bar-1              safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 3.908e-08     0.6s
+T1-pulled_bar-1              safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 3.842e-02     2.0s
+T1-pulled_bar-1              safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 9.004e-04     0.3s
+T1-pulled_bar-1              safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 7.755e-06     0.4s
+T1-pulled_bar-1              safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 3.894e-08     0.6s
+T1-twisted_bar-0             nedo:shipped                         K=  5  steps  20  ratio 1.208e-01     5.4s
+T1-twisted_bar-0             nedo:shipped                         K= 10  steps  20  ratio 5.632e-03     0.3s
+T1-twisted_bar-0             nedo:shipped                         K= 20  steps  20  ratio 5.774e-05     0.4s
+T1-twisted_bar-0             nedo:shipped                         K= 30  steps  20  ratio 8.288e-07     0.5s
+T1-twisted_bar-0             safe-halve1@nedo:shipped             K=  5  steps  20  ratio 1.208e-01     1.8s
+T1-twisted_bar-0             safe-halve1@nedo:shipped             K= 10  steps  20  ratio 5.668e-03     0.4s
+T1-twisted_bar-0             safe-halve1@nedo:shipped             K= 20  steps  20  ratio 6.425e-05     0.6s
+T1-twisted_bar-0             safe-halve1@nedo:shipped             K= 30  steps  20  ratio 1.318e-06     0.7s
+T1-twisted_bar-0             safe-halve2@nedo:shipped             K=  5  steps  20  ratio 1.208e-01     1.4s
+T1-twisted_bar-0             safe-halve2@nedo:shipped             K= 10  steps  20  ratio 5.649e-03     0.4s
+T1-twisted_bar-0             safe-halve2@nedo:shipped             K= 20  steps  20  ratio 6.035e-05     0.6s
+T1-twisted_bar-0             safe-halve2@nedo:shipped             K= 30  steps  20  ratio 8.594e-07     0.8s
+T1-twisted_bar-0             safe-halve4@nedo:shipped             K=  5  steps  20  ratio 1.208e-01     1.5s
+T1-twisted_bar-0             safe-halve4@nedo:shipped             K= 10  steps  20  ratio 5.648e-03     0.3s
+T1-twisted_bar-0             safe-halve4@nedo:shipped             K= 20  steps  20  ratio 5.946e-05     0.5s
+T1-twisted_bar-0             safe-halve4@nedo:shipped             K= 30  steps  20  ratio 7.970e-07     0.8s
+T1-twisted_bar-0             safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 1.208e-01     2.0s
+T1-twisted_bar-0             safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 5.656e-03     0.4s
+T1-twisted_bar-0             safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 6.035e-05     0.6s
+T1-twisted_bar-0             safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 8.480e-07     0.8s
+T1-twisted_bar-0             safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 1.208e-01     1.9s
+T1-twisted_bar-0             safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 5.644e-03     0.4s
+T1-twisted_bar-0             safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 5.950e-05     0.6s
+T1-twisted_bar-0             safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 7.376e-07     0.8s
+T1-twisted_bar-0             safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 1.208e-01     1.9s
+T1-twisted_bar-0             safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 5.648e-03     0.4s
+T1-twisted_bar-0             safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 5.879e-05     0.6s
+T1-twisted_bar-0             safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 7.349e-07     0.8s
+T1-twisted_bar-1             nedo:shipped                         K=  5  steps  20  ratio 1.450e-01     5.2s
+T1-twisted_bar-1             nedo:shipped                         K= 10  steps  20  ratio 5.556e-02     0.3s
+T1-twisted_bar-1             nedo:shipped                         K= 20  steps  20  ratio 1.713e-02     0.4s
+T1-twisted_bar-1             nedo:shipped                         K= 30  steps  20  ratio 8.428e-03     0.5s
+T1-twisted_bar-1             safe-halve1@nedo:shipped             K=  5  steps  20  ratio 1.450e-01     2.1s
+T1-twisted_bar-1             safe-halve1@nedo:shipped             K= 10  steps  20  ratio 5.268e-02     0.3s
+T1-twisted_bar-1             safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.810e-02     0.5s
+T1-twisted_bar-1             safe-halve1@nedo:shipped             K= 30  steps  20  ratio 8.853e-03     0.7s
+T1-twisted_bar-1             safe-halve2@nedo:shipped             K=  5  steps  20  ratio 1.450e-01     1.3s
+T1-twisted_bar-1             safe-halve2@nedo:shipped             K= 10  steps  20  ratio 5.268e-02     0.4s
+T1-twisted_bar-1             safe-halve2@nedo:shipped             K= 20  steps  20  ratio 1.876e-02     0.6s
+T1-twisted_bar-1             safe-halve2@nedo:shipped             K= 30  steps  20  ratio 8.525e-03     0.7s
+T1-twisted_bar-1             safe-halve4@nedo:shipped             K=  5  steps  20  ratio 1.450e-01     1.3s
+T1-twisted_bar-1             safe-halve4@nedo:shipped             K= 10  steps  20  ratio 5.723e-02     0.3s
+T1-twisted_bar-1             safe-halve4@nedo:shipped             K= 20  steps  20  ratio 1.773e-02     0.5s
+T1-twisted_bar-1             safe-halve4@nedo:shipped             K= 30  steps  20  ratio 8.602e-03     0.7s
+T1-twisted_bar-1             safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 1.450e-01     2.0s
+T1-twisted_bar-1             safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 5.557e-02     0.3s
+T1-twisted_bar-1             safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 1.770e-02     0.5s
+T1-twisted_bar-1             safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 8.511e-03     0.7s
+T1-twisted_bar-1             safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 1.450e-01     1.8s
+T1-twisted_bar-1             safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 5.557e-02     0.3s
+T1-twisted_bar-1             safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 1.774e-02     0.5s
+T1-twisted_bar-1             safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 8.613e-03     0.7s
+T1-twisted_bar-1             safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 1.450e-01     1.7s
+T1-twisted_bar-1             safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 5.713e-02     0.3s
+T1-twisted_bar-1             safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.739e-02     0.5s
+T1-twisted_bar-1             safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 8.481e-03     0.7s
+T1-drop_on_plane-0           nedo:shipped                         K=  5  steps  20  ratio 1.689e-01     7.1s
+T1-drop_on_plane-0           nedo:shipped                         K= 10  steps  20  ratio 2.618e-02     0.3s
+T1-drop_on_plane-0           nedo:shipped                         K= 20  steps  20  ratio 1.208e-03     0.4s
+T1-drop_on_plane-0           nedo:shipped                         K= 30  steps  20  ratio 8.645e-05     0.6s
+T1-drop_on_plane-0           safe-halve1@nedo:shipped             K=  5  steps  20  ratio 1.689e-01     2.6s
+T1-drop_on_plane-0           safe-halve1@nedo:shipped             K= 10  steps  20  ratio 2.438e-02     0.4s
+T1-drop_on_plane-0           safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.198e-03     0.6s
+T1-drop_on_plane-0           safe-halve1@nedo:shipped             K= 30  steps  20  ratio 8.523e-05     0.8s
+T1-drop_on_plane-0           safe-halve2@nedo:shipped             K=  5  steps  20  ratio 1.689e-01     2.3s
+T1-drop_on_plane-0           safe-halve2@nedo:shipped             K= 10  steps  20  ratio 2.438e-02     0.4s
+T1-drop_on_plane-0           safe-halve2@nedo:shipped             K= 20  steps  20  ratio 1.212e-03     0.6s
+T1-drop_on_plane-0           safe-halve2@nedo:shipped             K= 30  steps  20  ratio 8.995e-05     0.8s
+T1-drop_on_plane-0           safe-halve4@nedo:shipped             K=  5  steps  20  ratio 1.689e-01     2.3s
+T1-drop_on_plane-0           safe-halve4@nedo:shipped             K= 10  steps  20  ratio 2.575e-02     0.4s
+T1-drop_on_plane-0           safe-halve4@nedo:shipped             K= 20  steps  20  ratio 1.210e-03     0.6s
+T1-drop_on_plane-0           safe-halve4@nedo:shipped             K= 30  steps  20  ratio 8.904e-05     0.9s
+T1-drop_on_plane-0           safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 1.689e-01     3.6s
+T1-drop_on_plane-0           safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 2.584e-02     0.4s
+T1-drop_on_plane-0           safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 1.227e-03     0.5s
+T1-drop_on_plane-0           safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 8.807e-05     0.8s
+T1-drop_on_plane-0           safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 1.689e-01     2.8s
+T1-drop_on_plane-0           safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 2.584e-02     0.4s
+T1-drop_on_plane-0           safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 1.247e-03     0.6s
+T1-drop_on_plane-0           safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 9.416e-05     0.9s
+T1-drop_on_plane-0           safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 1.689e-01     2.9s
+T1-drop_on_plane-0           safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 2.612e-02     0.4s
+T1-drop_on_plane-0           safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.203e-03     0.6s
+T1-drop_on_plane-0           safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 8.917e-05     0.8s
+T1-drop_on_plane-1           nedo:shipped                         K=  5  steps  20  ratio 1.164e-02     6.8s
+T1-drop_on_plane-1           nedo:shipped                         K= 10  steps  20  ratio 1.677e-04     0.3s
+T1-drop_on_plane-1           nedo:shipped                         K= 20  steps  20  ratio 2.057e-06     0.4s
+T1-drop_on_plane-1           nedo:shipped                         K= 30  steps  20  ratio 8.962e-09     0.5s
+T1-drop_on_plane-1           safe-halve1@nedo:shipped             K=  5  steps  20  ratio 1.164e-02     2.4s
+T1-drop_on_plane-1           safe-halve1@nedo:shipped             K= 10  steps  20  ratio 1.677e-04     0.4s
+T1-drop_on_plane-1           safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.805e-06     0.6s
+T1-drop_on_plane-1           safe-halve1@nedo:shipped             K= 30  steps  20  ratio 1.881e-08     0.8s
+T1-drop_on_plane-1           safe-halve2@nedo:shipped             K=  5  steps  20  ratio 1.164e-02     2.1s
+T1-drop_on_plane-1           safe-halve2@nedo:shipped             K= 10  steps  20  ratio 1.677e-04     0.4s
+T1-drop_on_plane-1           safe-halve2@nedo:shipped             K= 20  steps  20  ratio 2.264e-06     0.6s
+T1-drop_on_plane-1           safe-halve2@nedo:shipped             K= 30  steps  20  ratio 1.313e-08     0.8s
+T1-drop_on_plane-1           safe-halve4@nedo:shipped             K=  5  steps  20  ratio 1.164e-02     2.1s
+T1-drop_on_plane-1           safe-halve4@nedo:shipped             K= 10  steps  20  ratio 1.677e-04     0.3s
+T1-drop_on_plane-1           safe-halve4@nedo:shipped             K= 20  steps  20  ratio 2.262e-06     0.5s
+T1-drop_on_plane-1           safe-halve4@nedo:shipped             K= 30  steps  20  ratio 8.307e-09     0.7s
+T1-drop_on_plane-1           safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 1.164e-02     3.0s
+T1-drop_on_plane-1           safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 1.677e-04     0.3s
+T1-drop_on_plane-1           safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 5.855e-08     0.5s
+T1-drop_on_plane-1           safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 8.443e-10     0.7s
+T1-drop_on_plane-1           safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 1.164e-02     2.7s
+T1-drop_on_plane-1           safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 1.677e-04     0.4s
+T1-drop_on_plane-1           safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 2.064e-06     0.6s
+T1-drop_on_plane-1           safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 7.158e-09     0.8s
+T1-drop_on_plane-1           safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 1.164e-02     2.6s
+T1-drop_on_plane-1           safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 1.677e-04     0.4s
+T1-drop_on_plane-1           safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.927e-06     0.6s
+T1-drop_on_plane-1           safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 6.811e-09     0.8s
+T1-drop_on_sphere-0          nedo:shipped                         K=  5  steps  20  ratio 1.184e-02     7.0s
+T1-drop_on_sphere-0          nedo:shipped                         K= 10  steps  20  ratio 1.651e-04     0.3s
+T1-drop_on_sphere-0          nedo:shipped                         K= 20  steps  20  ratio 1.289e-06     0.4s
+T1-drop_on_sphere-0          nedo:shipped                         K= 30  steps  20  ratio 5.308e-09     0.5s
+T1-drop_on_sphere-0          safe-halve1@nedo:shipped             K=  5  steps  20  ratio 1.086e-02     2.5s
+T1-drop_on_sphere-0          safe-halve1@nedo:shipped             K= 10  steps  20  ratio 1.651e-04     0.4s
+T1-drop_on_sphere-0          safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.191e-06     0.6s
+T1-drop_on_sphere-0          safe-halve1@nedo:shipped             K= 30  steps  20  ratio 1.422e-08     0.8s
+T1-drop_on_sphere-0          safe-halve2@nedo:shipped             K=  5  steps  20  ratio 1.147e-02     2.2s
+T1-drop_on_sphere-0          safe-halve2@nedo:shipped             K= 10  steps  20  ratio 1.651e-04     0.4s
+T1-drop_on_sphere-0          safe-halve2@nedo:shipped             K= 20  steps  20  ratio 1.146e-06     0.6s
+T1-drop_on_sphere-0          safe-halve2@nedo:shipped             K= 30  steps  20  ratio 6.224e-09     0.8s
+T1-drop_on_sphere-0          safe-halve4@nedo:shipped             K=  5  steps  20  ratio 1.098e-02     2.3s
+T1-drop_on_sphere-0          safe-halve4@nedo:shipped             K= 10  steps  20  ratio 1.651e-04     0.4s
+T1-drop_on_sphere-0          safe-halve4@nedo:shipped             K= 20  steps  20  ratio 1.113e-06     0.6s
+T1-drop_on_sphere-0          safe-halve4@nedo:shipped             K= 30  steps  20  ratio 5.610e-09     0.9s
+T1-drop_on_sphere-0          safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 7.227e-03     3.4s
+T1-drop_on_sphere-0          safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 1.651e-04     0.4s
+T1-drop_on_sphere-0          safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 5.728e-07     0.6s
+T1-drop_on_sphere-0          safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 6.309e-10     0.8s
+T1-drop_on_sphere-0          safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 1.071e-02     3.0s
+T1-drop_on_sphere-0          safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 1.651e-04     0.4s
+T1-drop_on_sphere-0          safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 9.617e-07     0.6s
+T1-drop_on_sphere-0          safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 3.365e-09     0.8s
+T1-drop_on_sphere-0          safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 1.081e-02     2.8s
+T1-drop_on_sphere-0          safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 1.651e-04     0.4s
+T1-drop_on_sphere-0          safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.050e-06     0.6s
+T1-drop_on_sphere-0          safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 3.749e-09     0.8s
+T1-drop_on_sphere-1: skipped, starts inside a collider (signed distance -0.0111)
+T1-stacked_bodies-0          nedo:shipped                         K=  5  steps  20  ratio 4.692e-02    19.3s
+T1-stacked_bodies-0          nedo:shipped                         K= 10  steps  20  ratio 2.014e-03     1.5s
+T1-stacked_bodies-0          nedo:shipped                         K= 20  steps  20  ratio 1.674e-05     2.3s
+T1-stacked_bodies-0          nedo:shipped                         K= 30  steps  20  ratio 1.666e-07     3.1s
+T1-stacked_bodies-0          safe-halve1@nedo:shipped             K=  5  steps  20  ratio 4.173e-02    11.4s
+T1-stacked_bodies-0          safe-halve1@nedo:shipped             K= 10  steps  20  ratio 1.613e-03     1.7s
+T1-stacked_bodies-0          safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.570e-05     2.6s
+T1-stacked_bodies-0          safe-halve1@nedo:shipped             K= 30  steps  20  ratio 1.120e-06     3.5s
+T1-stacked_bodies-0          safe-halve2@nedo:shipped             K=  5  steps  20  ratio 4.550e-02    12.5s
+T1-stacked_bodies-0          safe-halve2@nedo:shipped             K= 10  steps  20  ratio 1.596e-03     1.8s
+T1-stacked_bodies-0          safe-halve2@nedo:shipped             K= 20  steps  20  ratio 1.581e-05     2.6s
+T1-stacked_bodies-0          safe-halve2@nedo:shipped             K= 30  steps  20  ratio 3.590e-07     3.6s
+T1-stacked_bodies-0          safe-halve4@nedo:shipped             K=  5  steps  20  ratio 4.692e-02    12.4s
+T1-stacked_bodies-0          safe-halve4@nedo:shipped             K= 10  steps  20  ratio 1.589e-03     1.7s
+T1-stacked_bodies-0          safe-halve4@nedo:shipped             K= 20  steps  20  ratio 1.448e-05     2.5s
+T1-stacked_bodies-0          safe-halve4@nedo:shipped             K= 30  steps  20  ratio 2.357e-07     3.4s
+E1207 07:53:24.943934  340134 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:53:24.944597  340134 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:53:24.950833  340133 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-0          safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 3.795e-02    17.2s
+T1-stacked_bodies-0          safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 1.595e-03     2.3s
+T1-stacked_bodies-0          safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 1.534e-05     3.9s
+T1-stacked_bodies-0          safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 3.039e-07     5.4s
+T1-stacked_bodies-0          safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 5.269e-02    16.0s
+T1-stacked_bodies-0          safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 1.596e-03     2.1s
+T1-stacked_bodies-0          safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 1.611e-05     3.3s
+T1-stacked_bodies-0          safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 2.355e-07     4.7s
+T1-stacked_bodies-0          safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 4.692e-02    16.3s
+T1-stacked_bodies-0          safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 1.595e-03     1.9s
+T1-stacked_bodies-0          safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.525e-05     3.0s
+T1-stacked_bodies-0          safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 2.214e-07     4.3s
+T1-stacked_bodies-1          nedo:shipped                         K=  5  steps  20  ratio 5.396e-02    20.5s
+T1-stacked_bodies-1          nedo:shipped                         K= 10  steps  20  ratio 2.406e-03     1.5s
+T1-stacked_bodies-1          nedo:shipped                         K= 20  steps  20  ratio 1.425e-05     2.3s
+T1-stacked_bodies-1          nedo:shipped                         K= 30  steps  20  ratio 9.692e-08     3.1s
+T1-stacked_bodies-1          safe-halve1@nedo:shipped             K=  5  steps  20  ratio 5.263e-02    11.8s
+T1-stacked_bodies-1          safe-halve1@nedo:shipped             K= 10  steps  20  ratio 2.324e-03     1.6s
+T1-stacked_bodies-1          safe-halve1@nedo:shipped             K= 20  steps  20  ratio 1.761e-05     2.5s
+T1-stacked_bodies-1          safe-halve1@nedo:shipped             K= 30  steps  20  ratio 2.291e-06     3.5s
+T1-stacked_bodies-1          safe-halve2@nedo:shipped             K=  5  steps  20  ratio 5.263e-02    12.5s
+T1-stacked_bodies-1          safe-halve2@nedo:shipped             K= 10  steps  20  ratio 2.324e-03     1.6s
+T1-stacked_bodies-1          safe-halve2@nedo:shipped             K= 20  steps  20  ratio 1.696e-05     2.6s
+T1-stacked_bodies-1          safe-halve2@nedo:shipped             K= 30  steps  20  ratio 3.787e-07     3.6s
+T1-stacked_bodies-1          safe-halve4@nedo:shipped             K=  5  steps  20  ratio 5.263e-02    12.7s
+T1-stacked_bodies-1          safe-halve4@nedo:shipped             K= 10  steps  20  ratio 2.324e-03     1.6s
+T1-stacked_bodies-1          safe-halve4@nedo:shipped             K= 20  steps  20  ratio 1.402e-05     2.4s
+T1-stacked_bodies-1          safe-halve4@nedo:shipped             K= 30  steps  20  ratio 1.764e-07     3.3s
+E1207 07:56:11.786282  340132 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:56:11.786361  340136 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 07:56:11.786447  340127 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T1-stacked_bodies-1          safe-jacobi1@nedo:shipped            K=  5  steps  20  ratio 5.099e-02    16.3s
+T1-stacked_bodies-1          safe-jacobi1@nedo:shipped            K= 10  steps  20  ratio 2.435e-03     2.2s
+T1-stacked_bodies-1          safe-jacobi1@nedo:shipped            K= 20  steps  20  ratio 1.508e-05     3.6s
+T1-stacked_bodies-1          safe-jacobi1@nedo:shipped            K= 30  steps  20  ratio 2.873e-07     5.1s
+T1-stacked_bodies-1          safe-jacobi2@nedo:shipped            K=  5  steps  20  ratio 5.099e-02    15.8s
+T1-stacked_bodies-1          safe-jacobi2@nedo:shipped            K= 10  steps  20  ratio 2.435e-03     1.9s
+T1-stacked_bodies-1          safe-jacobi2@nedo:shipped            K= 20  steps  20  ratio 1.395e-05     3.1s
+T1-stacked_bodies-1          safe-jacobi2@nedo:shipped            K= 30  steps  20  ratio 1.443e-07     4.3s
+T1-stacked_bodies-1          safe-jacobi4@nedo:shipped            K=  5  steps  20  ratio 5.099e-02    15.6s
+T1-stacked_bodies-1          safe-jacobi4@nedo:shipped            K= 10  steps  20  ratio 2.435e-03     1.7s
+T1-stacked_bodies-1          safe-jacobi4@nedo:shipped            K= 20  steps  20  ratio 1.297e-05     2.7s
+T1-stacked_bodies-1          safe-jacobi4@nedo:shipped            K= 30  steps  20  ratio 1.295e-07     3.7s
+TRACE DONE
+SUITE_EXIT 0

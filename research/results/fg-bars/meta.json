@@ -1,0 +1,32 @@
+{
+  "arguments": {
+    "command": "flowgate",
+    "tiers": [],
+    "scenes": [
+      "T2-cantilever-k8",
+      "T2-twist-k8",
+      "T2-cantilever-k16",
+      "T2-twist-k16"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "at": [
+      1,
+      3,
+      5
+    ],
+    "modes": [
+      "smooth"
+    ],
+    "cells": [
+      0,
+      8
+    ],
+    "out": "/home/chang940/nedo-runs/suite/fg-bars"
+  },
+  "host": "linbox03",
+  "started": "2026-12-08T10:36:29-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-08T09:54:17-0500",
+  "mem_fraction": "0.80"
+}

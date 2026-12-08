@@ -1,0 +1,39 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [],
+    "scenes": [
+      "T3-long-freefall",
+      "T3-long-rest",
+      "T3-long-cantilever"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "nedo:shipped=assets/nedo/nedo.eqx",
+      "vbd"
+    ],
+    "reanchor": [
+      "travel"
+    ],
+    "guess": [
+      "adaptive"
+    ],
+    "dt": [
+      null
+    ],
+    "stop_ratio": null,
+    "budgets": [
+      10
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference",
+    "steps": null,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/e6-drift"
+  },
+  "host": "linbox03",
+  "started": "2026-12-07T07:53:50-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T06:00:10-0500",
+  "mem_fraction": "0.80"
+}

@@ -1,0 +1,167 @@
+T2-cantilever-k4             safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 2.975e-01     6.7s
+T2-cantilever-k4             safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 3.139e-01     1.1s
+T2-cantilever-k4             safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 3.060e-01     1.5s
+T2-cantilever-k4             safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 2.920e-01     2.8s
+T2-cantilever-k4             safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 3.190e-01     1.1s
+T2-cantilever-k4             safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 2.872e-01     1.5s
+T2-cantilever-k4             safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 2.900e-01     0.9s
+T2-cantilever-k4             safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 3.544e-01     1.0s
+T2-cantilever-k4             safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 3.177e-01     1.5s
+T2-cantilever-k4             safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 3.070e-01     0.9s
+T2-cantilever-k4             safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 3.436e-01     1.1s
+T2-cantilever-k4             safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 3.170e-01     1.5s
+T2-twist-k4                  safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 3.322e-01     2.2s
+T2-twist-k4                  safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 2.881e-01     1.1s
+T2-twist-k4                  safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 2.192e-01     1.5s
+T2-twist-k4                  safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 3.339e-01     2.2s
+T2-twist-k4                  safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 2.860e-01     1.1s
+T2-twist-k4                  safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 2.187e-01     1.6s
+T2-twist-k4                  safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 3.722e-01     0.9s
+T2-twist-k4                  safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 3.605e-01     1.1s
+T2-twist-k4                  safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 2.066e-01     1.6s
+T2-twist-k4                  safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 3.724e-01     0.9s
+T2-twist-k4                  safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 3.619e-01     1.1s
+T2-twist-k4                  safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 2.072e-01     1.6s
+T2-drop-n10                  safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 3.690e-01     7.4s
+T2-drop-n10                  safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 3.368e-01     1.3s
+T2-drop-n10                  safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 3.063e-01     2.0s
+T2-drop-n10                  safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 3.832e-01     3.5s
+T2-drop-n10                  safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 3.361e-01     1.3s
+T2-drop-n10                  safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 3.132e-01     1.9s
+T2-drop-n10                  safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 3.453e-01     1.0s
+T2-drop-n10                  safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 3.035e-01     1.3s
+T2-drop-n10                  safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 2.624e-01     2.0s
+T2-drop-n10                  safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 3.445e-01     1.0s
+T2-drop-n10                  safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 3.076e-01     1.3s
+T2-drop-n10                  safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 2.574e-01     1.9s
+T3-cantilever-poisson0.49    safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 3.749e-01     0.9s
+T3-cantilever-poisson0.49    safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 3.397e-01     1.0s
+T3-cantilever-poisson0.49    safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 2.393e-01     1.6s
+T3-cantilever-poisson0.49    safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 3.484e-01     1.0s
+T3-cantilever-poisson0.49    safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 3.386e-01     1.1s
+T3-cantilever-poisson0.49    safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 2.509e-01     1.5s
+T3-cantilever-poisson0.49    safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 3.766e-01     0.9s
+T3-cantilever-poisson0.49    safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 3.481e-01     1.1s
+T3-cantilever-poisson0.49    safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 2.438e-01     1.5s
+T3-cantilever-poisson0.49    safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 3.645e-01     0.9s
+T3-cantilever-poisson0.49    safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 3.560e-01     1.1s
+T3-cantilever-poisson0.49    safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 2.359e-01     1.5s
+T3-drop-poisson0.49          safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 3.909e-01     1.1s
+T3-drop-poisson0.49          safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 3.548e-01     1.3s
+T3-drop-poisson0.49          safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 2.797e-01     1.9s
+T3-drop-poisson0.49          safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 3.903e-01     1.1s
+T3-drop-poisson0.49          safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 3.443e-01     1.3s
+T3-drop-poisson0.49          safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 2.869e-01     1.9s
+T3-drop-poisson0.49          safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 3.933e-01     1.0s
+T3-drop-poisson0.49          safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 3.810e-01     1.3s
+T3-drop-poisson0.49          safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 2.735e-01     1.9s
+T3-drop-poisson0.49          safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 4.162e-01     1.0s
+T3-drop-poisson0.49          safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 3.674e-01     1.3s
+T3-drop-poisson0.49          safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 2.582e-01     1.9s
+T4-stack3                    safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 3.586e-01    22.9s
+T4-stack3                    safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 3.943e-01     6.7s
+T4-stack3                    safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 5.249e-01     8.2s
+E1207 08:31:48.719406  350804 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 08:31:48.729329  350797 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+E1207 08:31:48.732703  350797 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: ===
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+*** End stack trace ***
+
+T4-stack3                    safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 3.761e-01    19.7s
+T4-stack3                    safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 3.914e-01     9.0s
+T4-stack3                    safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 5.316e-01    13.0s
+T4-stack3                    safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 3.393e-01     5.9s
+T4-stack3                    safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 3.057e-01     6.7s
+T4-stack3                    safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 2.791e-01     8.4s
+T4-stack3                    safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 3.413e-01     7.4s
+T4-stack3                    safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 3.076e-01     9.0s
+T4-stack3                    safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 2.879e-01    13.1s
+T4-bowl                      safe-halve1@nedo:shipped             K=  3 dt=0.03333  steps 100  ratio 3.713e-01     7.0s
+T4-bowl                      safe-halve1@nedo:shipped             K=  5 dt=0.03333  steps 100  ratio 4.255e-01     1.2s
+T4-bowl                      safe-halve1@nedo:shipped             K= 10 dt=0.03333  steps 100  ratio 6.832e-01     1.8s
+T4-bowl                      safe-jacobi1@nedo:shipped            K=  3 dt=0.03333  steps 100  ratio 3.668e-01     3.7s
+T4-bowl                      safe-jacobi1@nedo:shipped            K=  5 dt=0.03333  steps 100  ratio 4.427e-01     1.1s
+T4-bowl                      safe-jacobi1@nedo:shipped            K= 10 dt=0.03333  steps 100  ratio 6.157e-01     1.5s
+T4-bowl                      safe-halve1@nedo:shipped             K=  3 dt=0.01667  steps 100  ratio 3.540e-01     1.0s
+T4-bowl                      safe-halve1@nedo:shipped             K=  5 dt=0.01667  steps 100  ratio 4.382e-01     1.2s
+T4-bowl                      safe-halve1@nedo:shipped             K= 10 dt=0.01667  steps 100  ratio 5.627e-01     1.8s
+T4-bowl                      safe-jacobi1@nedo:shipped            K=  3 dt=0.01667  steps 100  ratio 3.506e-01     1.0s
+T4-bowl                      safe-jacobi1@nedo:shipped            K=  5 dt=0.01667  steps 100  ratio 4.115e-01     1.1s
+T4-bowl                      safe-jacobi1@nedo:shipped            K= 10 dt=0.01667  steps 100  ratio 5.475e-01     1.6s
+TRACE DONE
+SUITE_EXIT 0

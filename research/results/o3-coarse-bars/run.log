@@ -1,0 +1,8 @@
+oracle-coarse4: 60 coarse modes on 37281 vertices
+T2-twist-k16                 oracle-coarse4@nedo:shipped          K=300  steps   6  ratio 1.326e-06   101.6s
+oracle-coarse8: 108 coarse modes on 37281 vertices
+T2-twist-k16                 oracle-coarse8@nedo:shipped          K=300  steps   6  ratio 1.287e-06    65.5s
+oracle-coarse16: 459 coarse modes on 37281 vertices
+T2-twist-k16                 oracle-coarse16@nedo:shipped         K=300  steps   6  ratio 1.200e-06   140.6s
+TRACE DONE
+SUITE_EXIT 0

@@ -1,0 +1,6 @@
+T3-long-freefall|nedo:shipped|10|forced
+T3-long-freefall|vbd|10|forced
+T3-long-rest|nedo:shipped|10|forced
+T3-long-rest|vbd|10|forced
+T3-long-cantilever|nedo:shipped|10|forced
+T3-long-cantilever|vbd|10|forced

@@ -1,0 +1,165 @@
+{
+  "invalid": [],
+  "weights": {
+    "evals_gradient": 1.0,
+    "evals_energy": 0.5260364102575267,
+    "evals_hvp": 1.0621284761233154,
+    "evals_network": 4.815109208469508,
+    "evals_block": 8.467645340156722
+  },
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 3,
+      "ratio": 0.6741596675903913,
+      "low": 0.4762339228201955,
+      "high": 1.004035991668898,
+      "worst": 1.004035991668898,
+      "energy_gap": 0.03687913838494073,
+      "ge_per_step": 58.15109208469506,
+      "failures": 0,
+      "ms_per_step": 41.64832551032305
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "scenes": 3,
+      "ratio": 1.2729666298099733,
+      "low": 0.9670993060491532,
+      "high": 2.0793516320385246,
+      "worst": 2.0793516320385246,
+      "energy_gap": 0.007904730634086359,
+      "ge_per_step": 84.67645340156722,
+      "failures": 0,
+      "ms_per_step": 37.191192983300425
+    }
+  ],
+  "tiers": {},
+  "per_scene": {
+    "T3-long-cantilever|10": {
+      "nedo:shipped": 0.6407943760580627,
+      "vbd": 2.0793516320385246
+    },
+    "T3-long-freefall|10": {
+      "nedo:shipped": 1.004035991668898,
+      "vbd": 1.025774852136938
+    },
+    "T3-long-rest|10": {
+      "nedo:shipped": 0.47623392282019555,
+      "vbd": 0.9670993060491532
+    }
+  },
+  "trivial": [
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "steps": 499,
+      "put_back": 1.1902692106846722,
+      "worst": 21.441745606589816
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "steps": 499,
+      "put_back": 1.025436367578685,
+      "worst": 1.025774221379625
+    }
+  ],
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "tolerance": 0.01,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "tolerance": 0.0001,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "grouping": "budget",
+      "group": 10,
+      "iterations": 15000,
+      "increase": 1182,
+      "length": 941,
+      "direction": 241
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "tier",
+      "group": "T3",
+      "iterations": 15000,
+      "increase": 1182,
+      "length": 941,
+      "direction": 241
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "01-05",
+      "iterations": 7500,
+      "increase": 869,
+      "length": 628,
+      "direction": 241
+    },
+    {
+      "method": "nedo:shipped",
+      "grouping": "iteration",
+      "group": "06-10",
+      "iterations": 7500,
+      "increase": 313,
+      "length": 313
+    }
+  ],
+  "drift": [
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T3-long-cantilever",
+      "steps": 500,
+      "scale_early": 8.598705765801485e-05,
+      "scale_late": 1.1663851209910048e-05,
+      "ratio_early": 0.3088643151239833,
+      "ratio_late": 0.8971369285293361
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T3-long-freefall",
+      "steps": 500,
+      "scale_early": 0.011493339856091621,
+      "scale_late": 0.04597557100608684,
+      "ratio_early": 19743767.027323246,
+      "ratio_late": 471166375.39552903
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scene": "T3-long-rest",
+      "steps": 500,
+      "scale_early": 6.16882025658143e-06,
+      "scale_late": 2.6495315098762315e-13,
+      "ratio_early": 0.2367994928772298,
+      "ratio_late": 0.9999993464876604
+    }
+  ]
+}

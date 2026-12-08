@@ -1,0 +1,12 @@
+T4-stack3|lc-c2:v0|10|forced
+T4-stack3|lc-c2:v0|20|forced
+T4-stack3|lc-c2:v0|30|forced
+T4-stack3|lc-c2:v0|50|forced
+T4-stack10|lc-c2:v0|10|forced
+T4-stack10|lc-c2:v0|20|forced
+T4-stack10|lc-c2:v0|30|forced
+T4-stack10|lc-c2:v0|50|forced
+T4-bowl|lc-c2:v0|10|forced
+T4-bowl|lc-c2:v0|20|forced
+T4-bowl|lc-c2:v0|30|forced
+T4-bowl|lc-c2:v0|50|forced

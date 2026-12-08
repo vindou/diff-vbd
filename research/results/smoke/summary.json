@@ -1,0 +1,144 @@
+{
+  "invalid": [],
+  "overall": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "scenes": 2,
+      "ratio": 0.5868670402775549,
+      "low": 0.06460782621689418,
+      "high": 5.3308235724866,
+      "worst": 5.3308235724866,
+      "energy_gap": 0.03627670113129915,
+      "failures": 0,
+      "ms_per_step": 6.934151497262064
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "scenes": 2,
+      "ratio": 0.11219766203673659,
+      "low": 0.009749817040624702,
+      "high": 1.2911334965628432,
+      "worst": 1.2911334965628432,
+      "energy_gap": 0.001834289213255695,
+      "failures": 0,
+      "ms_per_step": 8.76498750585597
+    },
+    {
+      "method": "vbd",
+      "budget": 5,
+      "scenes": 2,
+      "ratio": 0.5753000665807354,
+      "low": 0.48114008960814175,
+      "high": 0.687887319631488,
+      "worst": 0.687887319631488,
+      "energy_gap": 0.5343254775312676,
+      "failures": 0,
+      "ms_per_step": 16.146827008924447
+    },
+    {
+      "method": "vbd",
+      "budget": 10,
+      "scenes": 2,
+      "ratio": 0.4210449222643777,
+      "low": 0.3914206642141504,
+      "high": 0.452911260882294,
+      "worst": 0.452911260882294,
+      "energy_gap": 0.296572506221182,
+      "failures": 0,
+      "ms_per_step": 31.467328997678123
+    }
+  ],
+  "tiers": {
+    "T1": [
+      {
+        "method": "nedo:shipped",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.5868670402775549,
+        "low": 0.06460782621689418,
+        "high": 5.3308235724866,
+        "worst": 5.3308235724866,
+        "energy_gap": 0.03627670113129915,
+        "failures": null,
+        "ms_per_step": 6.934151497262064
+      },
+      {
+        "method": "nedo:shipped",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.11219766203673659,
+        "low": 0.009749817040624702,
+        "high": 1.2911334965628432,
+        "worst": 1.2911334965628432,
+        "energy_gap": 0.001834289213255695,
+        "failures": null,
+        "ms_per_step": 8.76498750585597
+      },
+      {
+        "method": "vbd",
+        "budget": 5,
+        "scenes": 2,
+        "ratio": 0.5753000665807354,
+        "low": 0.48114008960814175,
+        "high": 0.687887319631488,
+        "worst": 0.687887319631488,
+        "energy_gap": 0.5343254775312676,
+        "failures": null,
+        "ms_per_step": 16.146827008924447
+      },
+      {
+        "method": "vbd",
+        "budget": 10,
+        "scenes": 2,
+        "ratio": 0.4210449222643777,
+        "low": 0.3914206642141504,
+        "high": 0.452911260882294,
+        "worst": 0.452911260882294,
+        "energy_gap": 0.296572506221182,
+        "failures": null,
+        "ms_per_step": 31.467328997678123
+      }
+    ]
+  },
+  "failures": {},
+  "to_tolerance": [
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "tolerance": 0.01,
+      "reached": 0.3333333333333333,
+      "iterations": 9.0,
+      "ge": 9.0
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "tolerance": 0.0001,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "tolerance": 1e-06,
+      "reached": 0.0,
+      "iterations": NaN,
+      "ge": NaN
+    }
+  ],
+  "anatomy": [
+    {
+      "method": "nedo:shipped",
+      "budget": 5,
+      "iterations": 30
+    },
+    {
+      "method": "nedo:shipped",
+      "budget": 10,
+      "iterations": 60
+    }
+  ]
+}

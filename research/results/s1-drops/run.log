@@ -1,0 +1,30 @@
+T2-drop-n10                  bb-lag                               K=300  steps   6  ratio 2.025e-03    30.3s
+pncg-lag-c2: 81 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c2                          K=300  steps   6  ratio 2.488e-05    17.5s
+pncg-lag-c4: 375 coarse unknowns on 1000 vertices
+T2-drop-n10                  pncg-lag-c4                          K=300  steps   6  ratio 2.240e-05    16.3s
+bb-lag-c4: 375 coarse unknowns on 1000 vertices
+T2-drop-n10                  bb-lag-c4                            K=300  steps   6  ratio 2.348e-05    10.0s
+T2-drop-n20                  bb-lag                               K=300  steps   6  ratio 4.090e-01    39.9s
+pncg-lag-c2: 81 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c2                          K=300  steps   6  ratio 1.102e-01    43.2s
+pncg-lag-c4: 375 coarse unknowns on 8000 vertices
+T2-drop-n20                  pncg-lag-c4                          K=300  steps   6  ratio 1.038e-01    40.5s
+bb-lag-c4: 375 coarse unknowns on 8000 vertices
+T2-drop-n20                  bb-lag-c4                            K=300  steps   6  ratio 1.179e-01    25.0s
+T2-drop-n40                  bb-lag                               K=300  steps   6  ratio 1.072e-01    31.1s
+pncg-lag-c2: 81 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c2                          K=300  steps   6  ratio 2.584e-03    36.2s
+pncg-lag-c4: 375 coarse unknowns on 64000 vertices
+T2-drop-n40                  pncg-lag-c4                          K=300  steps   6  ratio 2.401e-03    37.5s
+bb-lag-c4: 375 coarse unknowns on 64000 vertices
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/chang940/diff-vbd-suite/research/suite/cli.py", line 476, in <module>
+    main()
+  File "/home/chang940/diff-vbd-suite/research/suite/cli.py", line 455, in main
+    ratios = [r["free_final"] / r["free_guess"] for r in step_rows if r.get("free_guess")]
+              ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'
+SUITE_EXIT 1

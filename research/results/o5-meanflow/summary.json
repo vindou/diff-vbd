@@ -1,0 +1,250 @@
+{
+  "failures": {},
+  "meanflow": [
+    {
+      "horizon": 1.0,
+      "ring": 0,
+      "fit_error": 0.12146084880197013,
+      "energy_removed": 0.4801128717883383,
+      "states": 33
+    },
+    {
+      "horizon": 1.0,
+      "ring": 1,
+      "fit_error": 0.011905013633864328,
+      "energy_removed": 0.5038022357012588,
+      "states": 33
+    },
+    {
+      "horizon": 1.0,
+      "ring": 2,
+      "fit_error": 0.0007070736736238737,
+      "energy_removed": 0.5040550806071851,
+      "states": 33
+    },
+    {
+      "horizon": 1.0,
+      "ring": 4,
+      "fit_error": 6.465533160817749e-05,
+      "energy_removed": 0.5040671109262761,
+      "states": 33
+    },
+    {
+      "horizon": 1.0,
+      "ring": 8,
+      "fit_error": 6.296700146885097e-05,
+      "energy_removed": 0.5040671092328766,
+      "states": 33
+    },
+    {
+      "horizon": 2.0,
+      "ring": 0,
+      "fit_error": 0.21221837071307678,
+      "energy_removed": 0.5680420916468203,
+      "states": 33
+    },
+    {
+      "horizon": 2.0,
+      "ring": 1,
+      "fit_error": 0.04549446152323454,
+      "energy_removed": 0.6916185057733135,
+      "states": 33
+    },
+    {
+      "horizon": 2.0,
+      "ring": 2,
+      "fit_error": 0.008305431063623308,
+      "energy_removed": 0.6958285371435211,
+      "states": 33
+    },
+    {
+      "horizon": 2.0,
+      "ring": 4,
+      "fit_error": 0.0002648808657160113,
+      "energy_removed": 0.6961189113689144,
+      "states": 33
+    },
+    {
+      "horizon": 2.0,
+      "ring": 8,
+      "fit_error": 0.0001371952806032098,
+      "energy_removed": 0.6961188739778255,
+      "states": 33
+    },
+    {
+      "horizon": 4.0,
+      "ring": 0,
+      "fit_error": 0.3233062304509822,
+      "energy_removed": 0.6093587248922977,
+      "states": 33
+    },
+    {
+      "horizon": 4.0,
+      "ring": 1,
+      "fit_error": 0.1112132097762023,
+      "energy_removed": 0.8275466159464131,
+      "states": 33
+    },
+    {
+      "horizon": 4.0,
+      "ring": 2,
+      "fit_error": 0.04130909748182238,
+      "energy_removed": 0.882115462725925,
+      "states": 33
+    },
+    {
+      "horizon": 4.0,
+      "ring": 4,
+      "fit_error": 0.002934017580582627,
+      "energy_removed": 0.8864293881830086,
+      "states": 33
+    },
+    {
+      "horizon": 4.0,
+      "ring": 8,
+      "fit_error": 0.0002143144590770654,
+      "energy_removed": 0.8864402440007866,
+      "states": 33
+    },
+    {
+      "horizon": 8.0,
+      "ring": 0,
+      "fit_error": 0.38469540504840566,
+      "energy_removed": 0.5872056497254414,
+      "states": 33
+    },
+    {
+      "horizon": 8.0,
+      "ring": 1,
+      "fit_error": 0.182290935825043,
+      "energy_removed": 0.820766284794661,
+      "states": 33
+    },
+    {
+      "horizon": 8.0,
+      "ring": 2,
+      "fit_error": 0.09401073997333657,
+      "energy_removed": 0.9060341151643044,
+      "states": 33
+    },
+    {
+      "horizon": 8.0,
+      "ring": 4,
+      "fit_error": 0.020872189740724398,
+      "energy_removed": 0.9667964362445777,
+      "states": 33
+    },
+    {
+      "horizon": 8.0,
+      "ring": 8,
+      "fit_error": 0.0007240909359631751,
+      "energy_removed": 0.9672857606553457,
+      "states": 33
+    },
+    {
+      "horizon": 16.0,
+      "ring": 0,
+      "fit_error": 0.42459723232188024,
+      "energy_removed": 0.5552106941312298,
+      "states": 33
+    },
+    {
+      "horizon": 16.0,
+      "ring": 1,
+      "fit_error": 0.227812656905403,
+      "energy_removed": 0.833050347622683,
+      "states": 33
+    },
+    {
+      "horizon": 16.0,
+      "ring": 2,
+      "fit_error": 0.12569667516585464,
+      "energy_removed": 0.9228684306842403,
+      "states": 33
+    },
+    {
+      "horizon": 16.0,
+      "ring": 4,
+      "fit_error": 0.04885814318746953,
+      "energy_removed": 0.9790807022685761,
+      "states": 33
+    },
+    {
+      "horizon": 16.0,
+      "ring": 8,
+      "fit_error": 0.00586259411522573,
+      "energy_removed": 0.9920368637114784,
+      "states": 33
+    },
+    {
+      "horizon": 32.0,
+      "ring": 0,
+      "fit_error": 0.434910505383385,
+      "energy_removed": 0.5380137169865706,
+      "states": 33
+    },
+    {
+      "horizon": 32.0,
+      "ring": 1,
+      "fit_error": 0.24628092684782663,
+      "energy_removed": 0.8128444554507723,
+      "states": 33
+    },
+    {
+      "horizon": 32.0,
+      "ring": 2,
+      "fit_error": 0.15523103137311547,
+      "energy_removed": 0.9053022225899146,
+      "states": 33
+    },
+    {
+      "horizon": 32.0,
+      "ring": 4,
+      "fit_error": 0.06618559071326754,
+      "energy_removed": 0.9872935122551392,
+      "states": 33
+    },
+    {
+      "horizon": 32.0,
+      "ring": 8,
+      "fit_error": 0.015709610353705224,
+      "energy_removed": 0.9984261143929674,
+      "states": 33
+    },
+    {
+      "horizon": 64.0,
+      "ring": 0,
+      "fit_error": 0.4441449244846745,
+      "energy_removed": 0.5326619268917624,
+      "states": 33
+    },
+    {
+      "horizon": 64.0,
+      "ring": 1,
+      "fit_error": 0.25702890215735363,
+      "energy_removed": 0.8138884336724962,
+      "states": 33
+    },
+    {
+      "horizon": 64.0,
+      "ring": 2,
+      "fit_error": 0.19182062747634332,
+      "energy_removed": 0.9016726995388288,
+      "states": 33
+    },
+    {
+      "horizon": 64.0,
+      "ring": 4,
+      "fit_error": 0.06713284538586779,
+      "energy_removed": 0.9859073016430784,
+      "states": 33
+    },
+    {
+      "horizon": 64.0,
+      "ring": 8,
+      "fit_error": 0.018923616642903943,
+      "energy_removed": 0.9984892867681299,
+      "states": 33
+    }
+  ]
+}

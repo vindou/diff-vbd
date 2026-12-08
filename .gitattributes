@@ -1,0 +1,4 @@
+research/results/**/iterations.jsonl filter=lfs diff=lfs merge=lfs -text
+research/results/**/steps.jsonl filter=lfs diff=lfs merge=lfs -text
+research/results/**/flowgate.jsonl filter=lfs diff=lfs merge=lfs -text
+research/results/**/meanflow.jsonl filter=lfs diff=lfs merge=lfs -text

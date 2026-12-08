@@ -1,0 +1,29 @@
+{
+  "arguments": {
+    "command": "trace",
+    "tiers": [],
+    "scenes": [
+      "T1-cantilever-0",
+      "T1-drop_on_plane-0"
+    ],
+    "include_optional": false,
+    "precision": "float64",
+    "methods": [
+      "nedo:shipped=assets/nedo/nedo.eqx",
+      "vbd"
+    ],
+    "budgets": [
+      5,
+      10
+    ],
+    "protocol": "forced",
+    "reference": "/home/chang940/nedo-runs/suite/reference-smoke",
+    "steps": 3,
+    "level": 1,
+    "out": "/home/chang940/nedo-runs/suite/smoke"
+  },
+  "host": "linbox01",
+  "started": "2026-12-07T00:36:23-0500",
+  "version": "98a406ed3d985ebd98f8d14ca8566c24eee94cc5 dirty synced 2026-12-07T00:36:20-0500",
+  "mem_fraction": "0.80"
+}
