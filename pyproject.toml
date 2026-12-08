@@ -25,8 +25,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cuda = ["jax[cuda12]>=0.4.28"]
+# Linux-only: there are no CUDA wheels for macOS, and the marker is what lets one lockfile
+# serve both the laptop (CPU) and the GPU hosts.
+cuda = ["jax[cuda12]>=0.4.28; sys_platform == 'linux'"]
 dev = ["pytest>=8.0"]
+# The NeDO learned solver: Equinox for the network, optax for training it.
+train = ["equinox>=0.11", "optax>=0.2.4"]
 # XDMF/HDF5 trajectory export. scipy is only used to label disconnected bodies, and there is
 # a pure-Python fallback, but the fallback is interpreter-bound and a large mesh will feel it.
 viz = ["h5py>=3.0", "scipy>=1.10"]

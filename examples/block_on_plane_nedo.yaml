@@ -1,0 +1,53 @@
+# The block-on-plane example, solved by the learned NeDO solver instead of VBD.
+#
+# Three things differ from block_on_plane.yaml, and they go together:
+#
+#   solver.type: nedo        a trained network proposes each iteration's update
+#   solver.nedo.checkpoint   its weights -- the solver has no meaning without them
+#   contact.model: cubic     the cubic penalty NeDO is trained with; penetration-freedom
+#                            then comes from Divide-and-Truncate, not from a log barrier
+#
+# The ground is also placed differently. beam.msh spans z in [-10, 10], and NeDO needs a
+# start that is clear of every collider -- its truncation preserves penetration-freedom,
+# it does not create it -- so the plane sits half a unit below the block.
+#
+# Needs the optional dependencies:  pip install 'diff-vbd[train]'
+#
+#     diff-vbd --config examples/block_on_plane_nedo.yaml --platform cpu --precision float64
+
+mesh:
+  path: beam.msh
+
+material:
+  mu: 5.0e3
+  lam: 5.0e3
+  density: 1.0
+
+simulation:
+  steps: 200
+
+solver:
+  type: nedo
+  dt: 0.005
+  num_iterations: 20        # learned iterations per timestep; more buys a lower residual
+  nedo:
+    checkpoint: ../assets/nedo/nedo.eqx
+    # query_radius: 0.175   # collision query radius r_q; default 3.5 * contact.d_hat
+    # relaxation: 0.85      # DAT relaxation: fraction of the way to a contact a step may go
+    # initial_scale: 1.0e-2 # first step scale; default 1e-4 * the mesh's bounding box
+
+contact:
+  enabled: true
+  model: cubic
+  d_hat: 5.0e-2            # the contact radius r_c: the penalty turns on inside this gap
+  friction_mu: 0.3
+  eps_v: 1.0e-4
+  colliders:
+    - kind: plane
+      normal: [0.0, 0.0, 1.0]
+      offset: -10.5
+
+body_force:
+  - 0.0
+  - 0.0
+  - -9.81

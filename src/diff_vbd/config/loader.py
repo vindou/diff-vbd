@@ -61,12 +61,25 @@ class LineSearchConfig:
 
 
 @dataclass(frozen=True)
+class NedoConfig:
+    """Settings of the learned NeDO solver (``solver.type: nedo``)."""
+
+    checkpoint: Path
+    initial_scale: float | None = None
+    query_radius: float | None = None
+    relaxation: float = 0.85
+
+
+@dataclass(frozen=True)
 class SolverConfig:
     dt: float
     num_iterations: int
     eps: float
     acceleration: AccelerationConfig
     line_search: LineSearchConfig
+    #: "vbd" or "nedo".
+    type: str = "vbd"
+    nedo: NedoConfig | None = None
 
 
 @dataclass(frozen=True)
@@ -103,6 +116,8 @@ class ContactConfig:
     capacity: int
     max_per_vertex: int
     colliders: tuple[dict, ...]
+    #: "barrier" | "penalty" | "cubic"; None defers to ``use_barrier``.
+    model: str | None = None
 
 
 @dataclass(frozen=True)
@@ -250,11 +265,46 @@ def _parse_selector_classification_config(data: Any) -> SelectorClassificationCo
     )
 
 
-def _parse_solver_config(data: Any) -> SolverConfig:
+def _parse_nedo_config(data: Any, base_dir: Path) -> NedoConfig:
+    section = _require_mapping(data, "solver.nedo")
+    if section.get("checkpoint") is None:
+        raise ValueError(
+            "solver.nedo.checkpoint is required when solver.type is 'nedo': the solver "
+            "is a trained network and has no meaning without its weights"
+        )
+
+    def optional(name):
+        value = section.get(name)
+        return None if value is None else _require_float(value, f"solver.nedo.{name}")
+
+    relaxation = _require_float(section.get("relaxation", 0.85), "solver.nedo.relaxation")
+    if not 0.0 < relaxation < 1.0:
+        raise ValueError("solver.nedo.relaxation must satisfy 0 < relaxation < 1")
+    return NedoConfig(
+        checkpoint=_resolve_path(
+            base_dir, section.get("checkpoint"), "solver.nedo.checkpoint"
+        ),
+        initial_scale=optional("initial_scale"),
+        query_radius=optional("query_radius"),
+        relaxation=relaxation,
+    )
+
+
+def _parse_solver_config(data: Any, base_dir: Path | None = None) -> SolverConfig:
     section = _require_mapping(data, "solver")
     acceleration = _parse_acceleration_config(section.get("acceleration"))
     line_search = _parse_line_search_config(section.get("line_search"))
+    solver_type = section.get("type", "vbd")
+    if solver_type not in ("vbd", "nedo"):
+        raise ValueError(f"solver.type must be 'vbd' or 'nedo', got {solver_type!r}")
+    nedo = None
+    if solver_type == "nedo":
+        nedo = _parse_nedo_config(section.get("nedo"), base_dir or Path.cwd())
+    elif section.get("nedo") is not None:
+        raise ValueError("solver.nedo is set but solver.type is not 'nedo'")
     return SolverConfig(
+        type=solver_type,
+        nedo=nedo,
         dt=_require_float(section.get("dt"), "solver.dt"),
         num_iterations=_require_int(
             section.get("num_iterations"), "solver.num_iterations"
@@ -340,6 +390,16 @@ def _parse_line_search_config(data: Any) -> LineSearchConfig:
     return LineSearchConfig(enabled=enabled_raw, alphas=alphas)
 
 
+def _parse_contact_model(value: Any) -> str | None:
+    if value is None:
+        return None
+    if value not in ("barrier", "penalty", "cubic"):
+        raise ValueError(
+            f"contact.model must be one of 'barrier', 'penalty', 'cubic', got {value!r}"
+        )
+    return value
+
+
 def _parse_contact_config(data: Any) -> ContactConfig:
     """Parse the optional `contact` block. Absent means no contact at all."""
     if data is None:
@@ -374,6 +434,7 @@ def _parse_contact_config(data: Any) -> ContactConfig:
         ),
         eps_v=_require_float(section.get("eps_v", 1.0e-3), "contact.eps_v"),
         use_barrier=bool(section.get("use_barrier", True)),
+        model=_parse_contact_model(section.get("model")),
         self_collision=bool(section.get("self_collision", False)),
         self_collision_ccd=bool(section.get("self_collision_ccd", True)),
         ccd_slack=_require_float(
@@ -526,7 +587,7 @@ def load_config(path: str | Path) -> ProblemConfig:
         raw_config.get("selector_classification")
     )
     material = _parse_material_config(raw_config.get("material"))
-    solver = _parse_solver_config(raw_config.get("solver"))
+    solver = _parse_solver_config(raw_config.get("solver"), base_dir)
     simulation = _parse_simulation_config(raw_config.get("simulation"))
     body_force = _parse_body_force(raw_config.get("body_force"))
     dirichlet = _parse_dirichlet_config(raw_config.get("dirichlet"), set(selectors))
@@ -621,10 +682,40 @@ def load_problem_from_yaml(
         contact_friction_mu=config.contact.friction_mu,
         contact_eps_v=config.contact.eps_v,
         contact_use_barrier=config.contact.use_barrier,
+        contact_model=config.contact.model,
         contact_enabled=config.contact.enabled,
         self_collision=config.contact.self_collision,
         self_collision_ccd=config.contact.self_collision_ccd,
         ccd_slack=config.contact.ccd_slack,
         contact_capacity=config.contact.capacity,
         contact_max_per_vertex=config.contact.max_per_vertex,
+    )
+
+
+def build_solver(config: ProblemConfig):
+    """Return the solver object a config asks for, ready to pass to ``simulate``.
+
+    ``None`` for VBD -- ``simulate`` defaults to it, and returning nothing keeps a VBD
+    run from importing the NeDO stack (and Equinox) at all.
+    """
+    if config.solver.type == "vbd":
+        return None
+    from diff_vbd.solver.nedo import NedoOptions, NedoSolver
+    from diff_vbd.solver.nedo.checkpoint import load_network
+
+    nedo = config.solver.nedo
+    if not nedo.checkpoint.exists():
+        raise FileNotFoundError(f"solver.nedo.checkpoint not found: {nedo.checkpoint}")
+    if config.contact.enabled and config.contact.model != "cubic":
+        raise ValueError(
+            "solver.type 'nedo' needs contact.model: cubic -- the learned solver is "
+            "trained on, and its truncation is paired with, the cubic contact energy"
+        )
+    return NedoSolver(
+        load_network(nedo.checkpoint),
+        NedoOptions(
+            initial_scale=nedo.initial_scale,
+            query_radius=nedo.query_radius,
+            relaxation=nedo.relaxation,
+        ),
     )
