@@ -234,6 +234,11 @@ class ContactParams:
     eps_v: jnp.ndarray  # friction static/dynamic transition velocity
     use_barrier: jnp.ndarray  # bool: IPC log barrier, else quadratic penalty
     enabled: jnp.ndarray  # bool
+    # bool: the cubic penalty ``kappa * max(d_hat - gap, 0)**3`` of the NeDO paper. It
+    # overrides ``use_barrier``; ``d_hat`` is then the paper's contact radius r_c and
+    # ``kappa`` its k_c. Last, and separate from ``use_barrier``, so every existing
+    # barrier/penalty problem keeps its exact meaning.
+    use_cubic: jnp.ndarray
 
 
 @pytree_dataclass
