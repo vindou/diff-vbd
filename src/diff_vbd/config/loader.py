@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import jax.numpy as jnp
 
 from diff_vbd.model import DirichletSpec, SimulationProblem
+from diff_vbd.solver.constitutive import (
+    DEFAULT_MODEL,
+    build_law,
+    parse_model_parameters,
+    textbook_shear_modulus,
+)
 from diff_vbd.setup import (
     SelectorClassificationOptions,
     assemble_boundary_conditions,
@@ -42,9 +48,17 @@ class MeshConfig:
 
 @dataclass(frozen=True)
 class MaterialConfig:
+    #: small-strain Lame parameters, whatever the model
     mu: float
     lam: float
     density: float
+    model: str = DEFAULT_MODEL
+    #: the model's own parameters, validated and with defaults filled in
+    parameters: Mapping[str, Any] = field(default_factory=dict)
+
+    def law(self):
+        """The constitutive law object; ``None`` for the default stable Neo-Hookean."""
+        return build_law(self.model, self.parameters)
 
 
 @dataclass(frozen=True)
@@ -234,10 +248,24 @@ def _parse_selectors_config(data: Any, base_dir: Path) -> dict[str, Path]:
 
 def _parse_material_config(data: Any) -> MaterialConfig:
     section = _require_mapping(data, "material")
+    model = _require_string(section.get("model", DEFAULT_MODEL), "material.model")
+    common = ("mu", "lam", "density", "model")
+    parameters = parse_model_parameters(
+        model, {key: value for key, value in section.items() if key not in common}
+    )
+    # ``mu`` is the small-strain shear modulus. A law given by its own coefficients
+    # (Mooney-Rivlin, Yeoh, polynomial, Ogden) already implies one, so it may be left out.
+    implied_mu = textbook_shear_modulus(model, parameters)
+    if section.get("mu") is None and implied_mu is not None:
+        mu = implied_mu
+    else:
+        mu = _require_float(section.get("mu"), "material.mu")
     return MaterialConfig(
-        mu=_require_float(section.get("mu"), "material.mu"),
+        mu=mu,
         lam=_require_float(section.get("lam"), "material.lam"),
         density=_require_float(section.get("density"), "material.density"),
+        model=model,
+        parameters=parameters,
     )
 
 
@@ -664,6 +692,7 @@ def load_problem_from_yaml(
         mu=config.material.mu,
         lam=config.material.lam,
         density=config.material.density,
+        material_law=config.material.law(),
         eps=config.solver.eps,
         num_iterations=config.solver.num_iterations,
         acceleration_enabled=config.solver.acceleration.enabled,

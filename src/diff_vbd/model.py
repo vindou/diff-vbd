@@ -1,6 +1,7 @@
 """Core immutable data models for the VBD solver."""
 
 from dataclasses import dataclass
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -202,9 +203,17 @@ class BoundaryConditions:
 
 @pytree_dataclass
 class MaterialParams:
+    """``mu`` and ``lam`` are the small-strain Lame parameters, whatever the law.
+
+    ``law`` is a constitutive law from ``solver.constitutive``, or ``None`` for the default
+    stable Neo-Hookean. A law's own coefficients set the shape of its response; ``mu`` and
+    ``lam`` set its small-strain stiffness.
+    """
+
     mu: jnp.ndarray
     lam: jnp.ndarray
     density: jnp.ndarray
+    law: Any = None
 
 
 @pytree_dataclass

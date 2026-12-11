@@ -131,14 +131,15 @@ def gap_energy(
     force alike -- the three must agree on which energy is in force, or friction would be
     driven by a normal force the solve is not applying.
     """
-    index = jnp.where(use_cubic, 2, jnp.where(use_barrier, 0, 1))
-    return jax.lax.switch(
-        index,
-        (
-            lambda: barrier_energy(gap, d_hat, active),
-            lambda: penalty_energy(gap, d_hat, active),
-            lambda: cubic_energy(gap, d_hat, active),
-        ),
+    # A select, not a ``lax.switch``: the flags are configuration, unbatched even under vmap, so a
+    # switch stays a real XLA conditional whose predicate is copied to the host on every energy
+    # evaluation (about 0.7 ms each inside a device-side Newton loop; research loop log iteration
+    # 58). All three energies are NaN-safe in value and gradient wherever they are not selected,
+    # so the select gives the same value and gradient as the switch.
+    return jnp.where(
+        use_cubic,
+        cubic_energy(gap, d_hat, active),
+        jnp.where(use_barrier, barrier_energy(gap, d_hat, active), penalty_energy(gap, d_hat, active)),
     )
 
 

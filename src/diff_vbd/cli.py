@@ -303,6 +303,7 @@ def main() -> int:
         mu=config.material.mu,
         lam=config.material.lam,
         density=config.material.density,
+        material_law=config.material.law(),
         eps=config.solver.eps,
         num_iterations=config.solver.num_iterations,
         acceleration_enabled=config.solver.acceleration.enabled,

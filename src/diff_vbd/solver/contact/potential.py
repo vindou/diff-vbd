@@ -16,6 +16,8 @@ Nothing here differentiates through detection. The active set, the collider para
 any classification are frozen inputs.
 """
 
+from functools import partial
+
 import jax
 import jax.numpy as jnp
 
@@ -270,7 +272,7 @@ def colliding_vertex_mask(
     return touching_collider | (jnp.any(incident, axis=1) & params.enabled)
 
 
-@jax.jit
+@partial(jax.jit, static_argnames=("differentiable_lag",))
 def contact_potential(
     params: ContactParams,
     colliders: ColliderData,
@@ -279,6 +281,8 @@ def contact_potential(
     positions: jnp.ndarray,
     previous_positions: jnp.ndarray,
     dt: jnp.ndarray,
+    *,
+    differentiable_lag: bool = False,
 ) -> jnp.ndarray:
     """Return the mesh's total contact energy, counting each PRIMITIVE exactly once.
 
@@ -307,6 +311,10 @@ def contact_potential(
     ``previous_positions`` is the lagged reference the friction terms are measured from. Pass a
     *distinct* array -- passing ``positions`` itself puts the live positions on both sides of a
     ``stop_gradient``, and the gradient then legitimately disagrees with a finite difference.
+
+    ``differentiable_lag`` (static, off by default) is passed to both friction energies: it
+    keeps the lagged normal force, basis and weights differentiable with respect to
+    ``previous_positions`` and changes nothing else. See ``collider_friction_energy``.
     """
     collider_barrier = jnp.sum(
         jax.vmap(lambda x: collider_contact_energy(params, colliders, x))(positions)
@@ -314,7 +322,7 @@ def contact_potential(
     collider_friction = jnp.sum(
         jax.vmap(
             lambda x, previous: collider_friction_energy(
-                params, colliders, x, previous, dt
+                params, colliders, x, previous, dt, differentiable_lag=differentiable_lag
             )
         )(positions, previous_positions)
     )
@@ -332,7 +340,8 @@ def contact_potential(
         return pair_contact_energy(
             params, live, rest, pair_type, active
         ) + pair_friction_energy(
-            params, live, previous, rest, pair_type, active, dt
+            params, live, previous, rest, pair_type, active, dt,
+            differentiable_lag=differentiable_lag,
         )
 
     pair_energies = jax.vmap(one_pair)(
