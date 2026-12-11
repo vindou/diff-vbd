@@ -423,3 +423,138 @@ def linear_elastic_energy_density(mu: float, lam: float, f: np.ndarray) -> float
 def uniform_scaling_jacobian(scale: float) -> float:
     """``det(s * I)`` for a uniform dilation: the simplest exact statement about J."""
     return float(scale**3)
+
+
+# ---- stable forms of the other constitutive laws ----------------------------------------
+#
+# ``solver.constitutive`` gets every law's constants by autodiff of the law in F. The
+# references below get them the other way: from each law's partial derivatives in the
+# invariants, written out by hand, and with every energy in its plain, cancelling form.
+# For f(I1, I2) the small-strain expansion f = p tr(e) + A tr(e^2) + B tr(e)^2 has
+#
+#     p = 2 f1 + 4 f2,    A = f1,    B = 2 f2 + 2 f11 + 8 f12 + 8 f22
+#
+# with the partials taken at rest, and the origin constant is f1 at I1 = I2 = 0.
+
+
+def stable_law_reference(
+    mu: float,
+    lam: float,
+    f: np.ndarray,
+    *,
+    distortion,
+    rest_expansion: tuple[float, float, float],
+    origin: float,
+) -> float:
+    """``s [f - c log((I1 + 1) / 4)] + lam' / 2 [(J - alpha)^2 - (1 - alpha)^2]``.
+
+    ``distortion(i1, i2, f)`` is the law's ``f``; ``rest_expansion`` is its ``(p, A, B)``
+    and ``origin`` its ``c`` before clamping at zero.
+    """
+    f = np.asarray(f, dtype=np.float64)
+    p, a, b = rest_expansion
+    c = max(float(origin), 0.0)
+    p, a, b = p - c / 2.0, a - c / 4.0, b + c / 8.0
+    scale = mu / (a + p / 2.0)
+    model_lam = lam + scale * (p - 2.0 * b)
+    alpha = 1.0 + scale * p / model_lam
+
+    cauchy_green = f.T @ f
+    i1 = np.trace(cauchy_green)
+    i2 = 0.5 * (i1**2 - np.trace(cauchy_green @ cauchy_green))
+    j = np.linalg.det(f)
+    return float(
+        scale * (distortion(i1, i2, f) - c * np.log((i1 + 1.0) / 4.0))
+        + 0.5 * model_lam * ((j - alpha) ** 2 - (1.0 - alpha) ** 2)
+    )
+
+
+def polynomial_reference_terms(coefficients):
+    """``(distortion, rest_expansion, origin)`` for ``sum C[p, q] (I1 - 3)^p (I2 - 3)^q``."""
+    c = np.array(coefficients, dtype=np.float64)
+    c[0, 0] = 0.0
+    padded = np.zeros((max(c.shape[0], 3), max(c.shape[1], 3)))
+    padded[: c.shape[0], : c.shape[1]] = c
+
+    def distortion(i1, i2, _f):
+        return sum(
+            c[p, q] * (i1 - 3.0) ** p * (i2 - 3.0) ** q
+            for p in range(c.shape[0])
+            for q in range(c.shape[1])
+        )
+
+    f1, f2 = padded[1, 0], padded[0, 1]
+    f11, f12, f22 = 2.0 * padded[2, 0], padded[1, 1], 2.0 * padded[0, 2]
+    expansion = (2.0 * f1 + 4.0 * f2, f1, 2.0 * f2 + 2.0 * f11 + 8.0 * f12 + 8.0 * f22)
+    origin = sum(
+        p * c[p, q] * (-3.0) ** (p - 1) * (-3.0) ** q
+        for p in range(1, c.shape[0])
+        for q in range(c.shape[1])
+    )
+    return distortion, expansion, origin
+
+
+def arruda_boyce_reference_terms(chain_segments: float):
+    """The five-term Arruda-Boyce series, ``sum a_i (I1^i - 3^i)``, as printed."""
+    n = float(chain_segments)
+    series = [0.5, 1.0 / (20.0 * n), 11.0 / (1050.0 * n**2), 19.0 / (7000.0 * n**3), 519.0 / (673750.0 * n**4)]
+
+    def distortion(i1, _i2, _f):
+        return sum(a * (i1**i - 3.0**i) for i, a in enumerate(series, start=1))
+
+    f1 = sum(i * a * 3.0 ** (i - 1) for i, a in enumerate(series, start=1))
+    f11 = sum(i * (i - 1) * a * 3.0 ** (i - 2) for i, a in enumerate(series, start=1))
+    return distortion, (2.0 * f1, f1, 2.0 * f11), series[0]
+
+
+def gent_reference_terms(limit: float, fraction: float = 0.9):
+    """Gent, ``-Jm / 2 log(1 - (I1 - 3) / Jm)``, with its Taylor continuation past the threshold."""
+    start = fraction * limit
+
+    def distortion(i1, _i2, _f):
+        x = i1 - 3.0
+        if x <= start:
+            return -0.5 * limit * np.log(1.0 - x / limit)
+        slope = 0.5 / (1.0 - start / limit)
+        curvature = 0.5 * limit / (limit - start) ** 2
+        value = -0.5 * limit * np.log(1.0 - start / limit)
+        return value + slope * (x - start) + 0.5 * curvature * (x - start) ** 2
+
+    return distortion, (1.0, 0.5, 1.0 / limit), 0.5 / (1.0 + 3.0 / limit)
+
+
+def ogden_reference_terms(moduli, exponents, stretch_floor: float = 0.5):
+    """Ogden in the singular values of F, each term continued below the stretch floor."""
+    moduli = np.asarray(moduli, dtype=np.float64)
+    exponents = np.asarray(exponents, dtype=np.float64)
+    floor = stretch_floor**2
+    half = exponents / 2.0
+    slope = half * floor ** (half - 1.0)
+    curvature = half * (half - 1.0) * floor ** (half - 2.0)
+
+    def distortion(_i1, _i2, f):
+        total = 0.0
+        for stretch in np.linalg.svd(f, compute_uv=False):
+            squared = stretch**2
+            if squared >= floor:
+                terms = squared**half - 1.0
+            else:
+                terms = (
+                    floor**half
+                    - 1.0
+                    + slope * (squared - floor)
+                    + 0.5 * curvature * (squared - floor) ** 2
+                )
+            total += np.sum(moduli / exponents * terms)
+        return total
+
+    expansion = (np.sum(moduli), 0.5 * np.sum(moduli * (exponents - 1.0)), 0.0)
+    origin = np.sum(moduli / exponents * (slope - curvature * floor))
+    return distortion, expansion, origin
+
+
+def stable_st_venant_kirchhoff_reference(mu: float, lam: float, f: np.ndarray) -> float:
+    """``mu tr(E^2) + lam / 2 (J - 1)^2``: the stable construction applied to StVK."""
+    f = np.asarray(f, dtype=np.float64)
+    green = 0.5 * (f.T @ f - np.eye(3))
+    return float(mu * np.sum(green * green) + 0.5 * lam * (np.linalg.det(f) - 1.0) ** 2)

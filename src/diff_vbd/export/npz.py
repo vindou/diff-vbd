@@ -9,6 +9,7 @@ import jax
 import numpy as np
 
 from diff_vbd.model import SimulationProblem, SimulationState
+from diff_vbd.solver.constitutive import model_name
 
 
 def _to_numpy(value):
@@ -93,6 +94,7 @@ def build_export_metadata(
         "mu": float(_to_numpy(problem.material.mu)),
         "lam": float(_to_numpy(problem.material.lam)),
         "density": float(_to_numpy(problem.material.density)),
+        "material_model": model_name(problem.material),
         "constrained_vertex_count": int(constrained_mask.sum()),
         "dirichlet_vertex_count": int(dirichlet_mask.sum()),
         "rigid_vertex_count": int(rigid_mask.sum()),

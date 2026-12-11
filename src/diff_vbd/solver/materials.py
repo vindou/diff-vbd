@@ -4,6 +4,7 @@ import jax
 import jax.numpy as jnp
 
 from diff_vbd.model import MaterialParams
+from diff_vbd.solver.constitutive import stable_energy_density
 from diff_vbd.solver.kinematics import deformation_gradient, tet_volume
 
 
@@ -47,6 +48,19 @@ def stable_neo_hookean_energy_density(
     return 0.5 * mu * deviatoric + 0.5 * lam * volumetric
 
 
+def energy_density(material: MaterialParams, f: jnp.ndarray) -> jnp.ndarray:
+    """Return the energy density of the material's constitutive law.
+
+    ``material.law`` picks the law, and it is part of the pytree *structure*, so the choice
+    is made once at trace time and costs nothing per element. ``None`` is the stable
+    Neo-Hookean above, untouched; every other law goes through the shared stable
+    construction in ``constitutive``.
+    """
+    if material.law is None:
+        return stable_neo_hookean_energy_density(material, f)
+    return stable_energy_density(material, f)
+
+
 @jax.jit
 def tet_energy(
     material: MaterialParams,
@@ -55,6 +69,4 @@ def tet_energy(
 ) -> jnp.ndarray:
     """Return total elastic energy of one tetrahedron."""
     f = deformation_gradient(rest_tet_positions, deformed_tet_positions)
-    return tet_volume(rest_tet_positions) * stable_neo_hookean_energy_density(
-        material, f
-    )
+    return tet_volume(rest_tet_positions) * energy_density(material, f)
