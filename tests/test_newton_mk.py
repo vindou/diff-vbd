@@ -1,0 +1,531 @@
+"""The experimental megakernel solver on a CUDA device: forward, gradient, and behaviour.
+
+Skipped as a whole when there is no CUDA device or the solver's libraries are not built
+(``python -m diff_vbd.solver.newton_mk.build``).
+
+What is checked:
+
+- forward: the megakernel's end-of-step positions against ``reference_step`` (plain JAX, no kernel),
+  both taken to a tight stop ratio, on a block landing on a plane with friction and on two blocks
+  with mesh-mesh contact; and the kernel's own stop test re-evaluated in JAX at its answer;
+- derivative: ``jax.grad`` through ``differentiable_step`` against the implicit rule called directly;
+- finite differences of a loss through re-solved steps against that gradient, at the trust tolerance;
+- constitutive laws: for every law of ``solver.constitutive``, the elastic kernel's energy, gradient
+  and Hessian blocks against ``jax.grad`` and ``jax.hessian`` of ``materials.tet_energy`` (at rest,
+  near rest, under large and inverting deformations, past the Gent limit and below the Ogden
+  stretch floor), a contact step against the JAX reference, and the step gradient;
+- behaviour: a rollout through ``simulate``, a stack of ten cubes converging at every step, the
+  not-converged error and the accept option.
+
+Tolerances are the measured values with a margin of about ten.
+"""
+
+import dataclasses
+import unittest
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
+
+from _meshes import block_on_plane_problem, kuhn_grid
+from diff_vbd import initial_state, simulate
+from diff_vbd.setup.problem_builder import assemble_problem
+from diff_vbd.solver.newton_mk import NewtonMkOptions, library
+
+pytestmark = pytest.mark.cuda
+
+
+def setUpModule():
+    jax.config.update("jax_enable_x64", True)
+    if jax.default_backend() != "gpu":
+        raise unittest.SkipTest("newton_mk needs a CUDA device")
+    try:
+        library.check()
+    except library.NewtonMkLibraryError as error:
+        raise unittest.SkipTest(str(error))
+
+
+def landing_block(**kwargs):
+    """A block that reaches the ground plane within a few steps, with friction."""
+    return block_on_plane_problem(contact_model="cubic", contact_friction_mu=0.4, **kwargs)
+
+
+def two_blocks(**kwargs):
+    """Two free blocks, one resting above the other, over a ground plane: mesh-mesh pairs."""
+    # The lower block starts just above the ground and the upper one 0.012 above it (inside the
+    # query radius of 1.5 d_hat), so mesh pairs exist from the first step and close within a few.
+    lower, lower_tets = kuhn_grid(3, 3, 2, spacing=0.25, origin=(0.0, 0.0, 0.005))
+    upper, upper_tets = kuhn_grid(3, 3, 2, spacing=0.25, origin=(0.03, 0.02, 0.267))
+    positions = jnp.concatenate([lower, upper])
+    tets = jnp.concatenate([lower_tets, upper_tets + lower.shape[0]])
+    options = dict(
+        dt=0.01, num_iterations=15, mu=200.0, lam=200.0, external_acceleration=(0.0, 0.0, -9.81),
+        colliders=[{"kind": "plane", "normal": (0.0, 0.0, 1.0), "offset": 0.0}],
+        contact_d_hat=1.0e-2, contact_model="cubic", self_collision=True, contact_capacity=2048,
+        contact_max_per_vertex=64,
+    )
+    options.update(kwargs)
+    return assemble_problem(positions, tets, jnp.ones((positions.shape[0],)), **options)
+
+
+def stack(count=10, cells=4, **kwargs):
+    """``count`` free cubes stacked over a ground plane, each a little off the one below.
+
+    The hard case for the Newton loop: once the cubes meet, residuals rise and fall for many passes
+    while the contacts sort themselves out. A stall rule that reads that as "no progress" leaves
+    early with a large residual (an earlier rule did).
+    """
+    size = 0.2
+    spacing = size / cells
+    rng = np.random.default_rng(10)
+    positions, tets, offset = [], [], 0
+    for layer in range(count):
+        shift = rng.uniform(-0.3, 0.3, 2) * spacing
+        # Half a cell above the ground and a third of a cell between cubes: the lowest cube lands after
+        # about twenty steps and the ones above run into it.
+        origin = (shift[0], shift[1], 0.5 * spacing + layer * (size + 0.3 * spacing))
+        block, block_tets = kuhn_grid(cells + 1, cells + 1, cells + 1, spacing=spacing, origin=origin)
+        positions.append(np.asarray(block))
+        tets.append(np.asarray(block_tets) + offset)
+        offset += block.shape[0]
+    positions, tets = jnp.asarray(np.concatenate(positions)), jnp.asarray(np.concatenate(tets))
+    options = dict(
+        dt=1.0 / 300.0, num_iterations=10, mu=1.0e5, lam=1.0e5, external_acceleration=(0.0, 0.0, -9.81),
+        colliders=[{"kind": "plane", "normal": (0.0, 0.0, 1.0), "offset": 0.0}],
+        contact_d_hat=0.15 * spacing, contact_model="cubic", self_collision=True, contact_capacity=16384,
+        contact_max_per_vertex=256,
+    )
+    options.update(kwargs)
+    return assemble_problem(positions, tets, jnp.ones((positions.shape[0],)), **options)
+
+
+TIGHT = NewtonMkOptions(stop_ratio=1.0e-9, round_off_ratio=1.0e-10, pair_capacity=2048, max_newton_passes=200)
+
+
+def advance(solver, problem, steps):
+    """States before each of ``steps`` steps and after the last, with the carry before each."""
+    state = initial_state(problem)
+    carry = solver.init_carry(problem, state)
+    states, carries = [state], [carry]
+    for _ in range(steps):
+        result = solver.step(problem, state, carry)
+        state, carry = result.state, result.carry
+        states.append(state)
+        carries.append(carry)
+    return states, carries
+
+
+class ForwardTests(unittest.TestCase):
+    def _against_reference(self, problem, steps, tolerance, options=TIGHT):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+        from diff_vbd.solver.newton_mk.reference import reference_step
+
+        solver = NewtonMkSolver(options)
+        states, carries = advance(solver, problem, steps)
+        worst, pairs = 0.0, 0
+        for index in range(steps):
+            state, carry = states[index], carries[index]
+            self.assertTrue(carries[index + 1].report.converged, f"step {index}")
+            pairs = max(pairs, carries[index + 1].report.pairs_found)
+            reference = reference_step(problem, state, options, carry.previous_velocity)
+            self.assertTrue(reference.converged, f"reference, step {index}: residual {reference.residual:.3e}")
+            moved = float(jnp.max(jnp.abs(reference.position - state.position)))
+            difference = float(jnp.max(jnp.abs(states[index + 1].position - reference.position)))
+            worst = max(worst, difference / moved)
+            report = carries[index + 1].report
+            print(f"newton_mk forward: step {index}: |x_mk - x_ref| {difference:.2e}, moved {moved:.2e}, "
+                  f"passes {report.passes} / {reference.passes}, residual {report.residual:.1e} / "
+                  f"{reference.residual:.1e}, threshold {report.threshold:.1e}, pairs {report.pairs_found}, "
+                  f"stalled {report.stalled}")
+        self.assertLess(worst, tolerance)
+        return pairs
+
+    def test_block_landing_on_a_plane_matches_the_jax_reference(self):
+        self._against_reference(landing_block(), steps=6, tolerance=1.0e-6)
+
+    def test_two_blocks_in_mesh_contact_match_the_jax_reference(self):
+        # Stiffer and in free fall at first: the line search's rounding floor sits near 3e-8 of the start
+        # residual here, so this scene is run at a stop ratio of 1e-7, not the tight one.
+        options = dataclasses.replace(TIGHT, stop_ratio=1.0e-7, round_off_ratio=1.0e-8)
+        pairs = self._against_reference(two_blocks(), steps=10, tolerance=1.0e-4, options=options)
+        self.assertGreater(pairs, 0, "the scene never produced a mesh pair, so it tests nothing new")
+
+    def test_the_stop_test_holds_in_jax_at_the_kernels_answer(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+        from diff_vbd.solver.newton_mk.reference import reference_step
+
+        problem = landing_block()
+        solver = NewtonMkSolver(NewtonMkOptions(pair_capacity=2048))
+        states, carries = advance(solver, problem, 4)
+        # A reference step that is allowed no Newton pass only builds the threshold: same number.
+        report = carries[4].report
+        check = reference_step(problem, states[3], solver.options, carries[3].previous_velocity, max_passes=0)
+        self.assertAlmostEqual(check.threshold, report.threshold, delta=1.0e-9 * report.threshold)
+        # The free residual at the kernel's answer, evaluated by the JAX frame and gradient.
+        from diff_vbd.solver.newton_mk import reference
+        from diff_vbd.solver.newton_mk.solver import SEPARATION_FRACTION
+        from diff_vbd.solver.stepping import predict_inertial_target
+
+        options, x = solver.options, states[4].position
+        d_hat = float(problem.contact.params.d_hat)
+        radius = options.query_radius_factor * d_hat
+        detected = reference.detect_on_host(problem, x, radius, options.pair_capacity)
+        _, residual = reference._start_residuals(
+            detected, x, predict_inertial_target(problem, states[3]), states[3].position,
+            jnp.asarray(radius), jnp.asarray(options.gap_fraction), jnp.asarray(SEPARATION_FRACTION * d_hat),
+            near=options.near_separations, probe=options.probe_separations)
+        print(f"newton_mk forward: free residual at the kernel's answer {float(residual):.3e} (kernel "
+              f"{report.residual:.3e}), threshold {report.threshold:.3e}")
+        self.assertLessEqual(float(residual), report.threshold * (1.0 + 1.0e-6))
+        self.assertAlmostEqual(float(residual), report.residual, delta=1.0e-6 * report.threshold)
+
+    def test_the_first_newton_update_solves_the_system_assembled_outside_the_kernel(self):
+        # Pass level, independent of the kernel's own assembly and PCG: with the linear solve taken
+        # to a tight tolerance in double precision, the megakernel's first update direction d must
+        # satisfy P (H d + g) = 0, with g the gradient from JAX autodiff, H summed here from the
+        # stand-alone block kernels (Gauss-Newton pair blocks, as on a first pass) and P the contact
+        # frame's projection computed in JAX.
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, coarse, frame, kernel
+        from diff_vbd.solver.newton_mk.gradient import _projector, detect_at
+        from diff_vbd.solver.newton_mk.stepping import objective_gradient, truncate_from_anchor
+
+        problem = two_blocks()
+        options = NewtonMkOptions(pair_capacity=2048)
+        solver = NewtonMkSolver(options)
+        states, carries = advance(solver, problem, 4)
+        state, carry = states[3], carries[3]
+        setup = solver.prepare(problem, state, carry)
+        tight = kernel.KernelSettings(single=False, near_separations=options.near_separations,
+                                      probe_separations=options.probe_separations, forcing=1.0e-12, max_cg=5000,
+                                      max_backtracks=options.max_backtracks)
+        # Called without a guess: the kernel takes x0 as it is and the threshold given (0: never stop).
+        detected = detect_at(solver, problem, carry, state.position)
+        x0, _ = truncate_from_anchor(detected, state.position, setup.first, **setup.device)
+        result = kernel.make_step(carry.detector, tight)(
+            detected, setup.space, x0, setup.target, state.position, setup.prescribed_position,
+            jnp.asarray(0.0, x0.dtype), budget=1, **setup.device)
+        row = np.asarray(result.rows[0])
+        alpha = float(row[3])
+        self.assertEqual(float(row[5]), 0.0, "the update was truncated; pick another step")
+        self.assertEqual(float(row[9]), 0.0, "bad curvature or a non-descent direction")
+        d = (result.position - x0) / alpha
+
+        locked = problem.boundary_conditions.dirichlet_component_mask
+        g = jnp.where(locked, 0.0, objective_gradient(detected, x0, setup.target, state.position))
+        contact = frame.contact_frame(detected, x0, g, setup.device["query_radius"], setup.device["relaxation"],
+                                      setup.device["separation"], near_separations=options.near_separations,
+                                      probe_separations=options.probe_separations)
+        project = _projector(contact, x0.shape[0])
+        apply = lambda v: jnp.einsum("vij,vj->vi", project, v)  # noqa: E731
+        vertex, tets, tet, pairs, pair = coarse.hessian_blocks(detected, x0, state.position, gn=jnp.asarray(True))
+        product = jnp.einsum("vij,vj->vi", vertex, d)
+        product = product.at[tets].add(jnp.einsum("eabij,ebj->eai", tet, d[tets]))
+        product = product.at[pairs].add(jnp.einsum("eabij,ebj->eai", pair, d[pairs]))
+        rms = lambda v: float(jnp.sqrt(jnp.mean(v * v)))  # noqa: E731
+        outside, residual, right = rms(d - apply(d)), rms(apply(product + g)), rms(apply(g))
+        print(f"newton_mk first update: |P(Hd + g)| / |Pg| {residual / right:.2e}, |d - Pd| / |d| {outside / rms(d):.2e}, "
+              f"step length {alpha:g}, CG {int(row[2])}, pairs {int(result.found)}")
+        self.assertLess(outside, 1.0e-12 * rms(d))
+        self.assertLess(residual, 1.0e-8 * right)
+
+    def test_no_contact_cantilever_runs(self):
+        from _meshes import cantilever_problem
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        problem = cantilever_problem()
+        final, _ = simulate(problem, initial_state(problem), 3, show_progress=False,
+                            solver=NewtonMkSolver(NewtonMkOptions(pair_capacity=64)))
+        self.assertTrue(bool(jnp.all(jnp.isfinite(final.position))))
+
+
+class GradientTests(unittest.TestCase):
+    def setUp(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        self.problem = landing_block()
+        self.options = NewtonMkOptions(pair_capacity=2048, max_newton_passes=200)
+        self.solver = NewtonMkSolver(self.options)
+        states, carries = advance(self.solver, self.problem, 4)  # in contact by now
+        self.state, self.carry = states[4], carries[4]
+        self.weights = jax.random.normal(jax.random.PRNGKey(0), self.state.position.shape)
+        material = self.problem.material
+        self.theta = (material.mu, material.lam, self.state.position, self.state.velocity)
+
+    def _grad(self):
+        from diff_vbd.solver.newton_mk import differentiable_step
+
+        step = differentiable_step(self.solver, self.problem, self.state, self.carry)
+        loss = lambda mu, lam, xp, vp: jnp.vdot(self.weights, step(mu, lam, xp, vp))
+        return jax.grad(loss, argnums=(0, 1, 2, 3))(*self.theta), step
+
+    def test_grad_through_the_step_is_the_direct_rule(self):
+        from diff_vbd.solver.newton_mk import gradient
+
+        grads, step = self._grad()
+        x = step.last.state.position
+        detected = gradient.detect_at(self.solver, self.problem, self.carry, x)
+        (d_mu, d_lam), (d_xp, d_vp), info = gradient.make_implicit_gradient(self.options)(
+            detected, self.carry.space, x, *self.theta, self.weights)
+        self.assertEqual(int(info[1]), 0, "the adjoint solve met negative curvature")
+        for name, a, b in zip(("mu", "lam", "previous position", "previous velocity"), grads, (d_mu, d_lam, d_xp, d_vp)):
+            relative = float(jnp.max(jnp.abs(a - b)) / jnp.max(jnp.abs(b)))
+            print(f"newton_mk gradient: custom_vjp against the direct rule, {name}: {relative:.1e}")
+            self.assertLess(relative, 1.0e-10, name)
+
+    def test_grad_matches_finite_differences(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        grads, _ = self._grad()
+        tight = NewtonMkSolver(dataclasses.replace(self.options, stop_ratio=1.0e-10, round_off_ratio=0.0,
+                                                   on_not_converged="accept"))
+        problem, state, material = self.problem, self.state, self.problem.material
+        carry = dataclasses.replace(tight.init_carry(problem, state), previous_velocity=self.carry.previous_velocity)
+
+        def loss_at(problem_, state_):
+            return float(jnp.vdot(self.weights, tight.step(problem_, state_, carry).state.position))
+
+        key = jax.random.PRNGKey(5)
+        shape = state.position.shape
+        s_mu = jax.random.normal(key, jnp.shape(material.mu)) * material.mu
+        s_lam = jax.random.normal(jax.random.fold_in(key, 1), jnp.shape(material.lam)) * material.lam
+        s_x = jax.random.normal(jax.random.fold_in(key, 2), shape)
+        s_v = jax.random.normal(jax.random.fold_in(key, 3), shape)
+        with_material = lambda **c: dataclasses.replace(problem, material=dataclasses.replace(material, **c))
+        cases = {
+            "mu": (lambda e: (with_material(mu=material.mu + e * s_mu), state), 1e-4, s_mu, grads[0]),
+            "lam": (lambda e: (with_material(lam=material.lam + e * s_lam), state), 1e-4, s_lam, grads[1]),
+            "previous position": (lambda e: (problem, dataclasses.replace(state, position=state.position + e * s_x)),
+                                  1e-7, s_x, grads[2]),
+            "previous velocity": (lambda e: (problem, dataclasses.replace(state, velocity=state.velocity + e * s_v)),
+                                  1e-5, s_v, grads[3]),
+        }
+        for name, (perturb, eps, direction, grad) in cases.items():
+            fd = (loss_at(*perturb(eps)) - loss_at(*perturb(-eps))) / (2 * eps)
+            relative = abs(float(jnp.vdot(grad, direction)) - fd) / abs(fd)
+            print(f"newton_mk gradient: against finite differences, {name}: {relative:.1e}")
+            self.assertLess(relative, 5.0e-6, name)
+
+    def test_a_loose_stop_ratio_is_refused(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, differentiable_step
+
+        loose = NewtonMkSolver(dataclasses.replace(self.options, stop_ratio=1.0e-3))
+        with self.assertRaisesRegex(ValueError, "trusted"):
+            differentiable_step(loose, self.problem, self.state)
+
+
+def constitutive_laws():
+    from diff_vbd.solver import constitutive
+
+    return {
+        "neo_hookean preset": constitutive.neo_hookean(),
+        "mooney_rivlin": constitutive.mooney_rivlin(0.3, 0.1),
+        "yeoh": constitutive.yeoh(1.0, -0.05, 0.01),
+        "polynomial": constitutive.Polynomial(
+            coefficients=jnp.asarray([[0.0, 0.2, 0.03], [0.5, 0.04, 0.0], [0.06, 0.0, 0.0]])),
+        "arruda_boyce": constitutive.arruda_boyce(8.0),
+        "gent": constitutive.gent(30.0),
+        "ogden": constitutive.ogden([1.3, 0.012, -0.02], [1.3, 5.0, -2.0]),
+        "st_venant_kirchhoff": constitutive.st_venant_kirchhoff(),
+    }
+
+
+class ConstitutiveLawTests(unittest.TestCase):
+    def test_kernel_energy_gradient_and_blocks_match_jax_for_every_law(self):
+        from diff_vbd.solver.materials import tet_energy
+        from diff_vbd.solver.newton_mk.kernels import elastic_blocks
+
+        spacing = 0.25
+        rest, tets = kuhn_grid(3, 3, 3, spacing=spacing)
+        rng = np.random.default_rng(3)
+        noise = rng.normal(size=rest.shape)
+        centre = np.asarray(rest).mean(axis=0)
+        stretch = lambda *factors: jnp.asarray(centre + (np.asarray(rest) - centre) * np.asarray(factors))  # noqa: E731
+        positions = {
+            "rest": rest,
+            "near rest": rest + 1.0e-6 * spacing * noise,
+            "moderate": rest + 0.08 * spacing * noise,
+            "large, some tets inverted": rest + 0.6 * spacing * noise,
+            "stretched past the Gent limit": stretch(7.0, 1.0, 1.0) + 0.05 * spacing * noise,
+            "squeezed below the stretch floor": stretch(0.3, 1.0, 1.1) + 0.02 * spacing * noise,
+            "two equal stretches": stretch(1.2, 1.2, 0.9),
+            "mirrored": stretch(-1.0, 1.0, 1.0),
+        }
+        free = jnp.ones(rest.shape)
+        worst = {}
+        for name, law in constitutive_laws().items():
+            problem = landing_block(material_law=law)
+            material = problem.material
+
+            def energies(x):
+                return jax.vmap(lambda t: tet_energy(material, rest[t], x[t]))(tets)
+
+            reference = jax.jit(lambda x: (
+                energies(x), jax.grad(lambda y: jnp.sum(energies(y)))(x),
+                jax.vmap(lambda t: jax.hessian(lambda y: tet_energy(material, rest[t], y))(x[t]))(tets)))
+            kernel = jax.jit(lambda x: elastic_blocks(x, rest, tets, material.mu, material.lam, free, material.law))
+            errors = [0.0, 0.0, 0.0]
+            for case, x in positions.items():
+                x = jnp.asarray(x)
+                energy, gradient, hessian = reference(x)
+                hessian = jnp.transpose(hessian, (0, 1, 3, 2, 4))  # (T, 4, 3, 4, 3) -> (T, 4, 4, 3, 3)
+                k_gradient, k_blocks, k_energy = kernel(x)
+                self.assertTrue(bool(jnp.all(jnp.isfinite(k_blocks))), f"{name}, {case}")
+                scale = float(jnp.max(jnp.abs(hessian)))
+                found = (
+                    float(jnp.max(jnp.abs(k_energy - energy))) / (scale * spacing**2),
+                    float(jnp.max(jnp.abs(k_gradient - gradient))) / (scale * spacing),
+                    float(jnp.max(jnp.abs(k_blocks - hessian))) / scale,
+                )
+                errors = [max(a, b) for a, b in zip(errors, found)]
+                # Ogden's blocks go through divided differences of the stress, whose switch to the
+                # derivative at nearly equal eigenvalues is good to eps^(2/3) on both sides.
+                limits = (1.0e-13, 1.0e-13, 1.0e-9 if name == "ogden" else 1.0e-13)
+                for what, value, limit in zip(("energy", "gradient", "blocks"), found, limits):
+                    self.assertLess(value, limit, f"{name}, {case}: {what}")
+            worst[name] = errors
+            print(f"newton_mk laws: {name}: kernel against JAX, energy {errors[0]:.1e}, gradient {errors[1]:.1e}, "
+                  f"blocks {errors[2]:.1e} (of the largest block entry)")
+
+    def test_a_contact_step_with_each_law_matches_the_jax_reference(self):
+        forward = ForwardTests()
+        for name, law in constitutive_laws().items():
+            with self.subTest(law=name):
+                print(f"newton_mk laws: {name}")
+                forward._against_reference(landing_block(material_law=law), steps=5, tolerance=1.0e-6)
+
+    def test_a_law_changes_the_answer(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        finals = []
+        for law in (None, constitutive_laws()["ogden"]):
+            problem = landing_block(material_law=law)
+            states, _ = advance(NewtonMkSolver(TIGHT), problem, 6)
+            finals.append(states[-1].position)
+        self.assertGreater(float(jnp.max(jnp.abs(finals[0] - finals[1]))), 1.0e-6)
+
+    def test_grad_through_a_step_with_a_law_matches_finite_differences(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, differentiable_step
+
+        for name in ("gent", "ogden"):
+            problem = landing_block(material_law=constitutive_laws()[name])
+            options = NewtonMkOptions(pair_capacity=2048, max_newton_passes=200)
+            solver = NewtonMkSolver(options)
+            states, carries = advance(solver, problem, 4)
+            state, carry = states[4], carries[4]
+            weights = jax.random.normal(jax.random.PRNGKey(0), state.position.shape)
+            material = problem.material
+            step = differentiable_step(solver, problem, state, carry)
+            loss = lambda mu, lam, xp, vp: jnp.vdot(weights, step(mu, lam, xp, vp))  # noqa: E731
+            grads = jax.grad(loss, argnums=(0, 1, 2, 3))(material.mu, material.lam, state.position, state.velocity)
+            tight = NewtonMkSolver(dataclasses.replace(options, stop_ratio=1.0e-10, round_off_ratio=0.0,
+                                                       on_not_converged="accept"))
+            tight_carry = dataclasses.replace(tight.init_carry(problem, state),
+                                              previous_velocity=carry.previous_velocity)
+
+            def loss_at(problem_, state_):
+                return float(jnp.vdot(weights, tight.step(problem_, state_, tight_carry).state.position))
+
+            key = jax.random.PRNGKey(5)
+            s_mu = jax.random.normal(key, jnp.shape(material.mu)) * material.mu
+            s_x = jax.random.normal(jax.random.fold_in(key, 2), state.position.shape)
+            with_mu = lambda e: dataclasses.replace(  # noqa: E731
+                problem, material=dataclasses.replace(material, mu=material.mu + e * s_mu))
+            cases = {
+                "mu": (lambda e: (with_mu(e), state), 1e-4, s_mu, grads[0]),
+                "previous position": (
+                    lambda e: (problem, dataclasses.replace(state, position=state.position + e * s_x)),
+                    1e-7, s_x, grads[2]),
+            }
+            for what, (perturb, eps, direction, grad) in cases.items():
+                fd = (loss_at(*perturb(eps)) - loss_at(*perturb(-eps))) / (2 * eps)
+                relative = abs(float(jnp.vdot(grad, direction)) - fd) / abs(fd)
+                print(f"newton_mk laws: {name}: gradient against finite differences, {what}: {relative:.1e}")
+                self.assertLess(relative, 5.0e-6, f"{name}, {what}")
+
+
+class BehaviourTests(unittest.TestCase):
+    def test_rollout_through_simulate(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        problem = two_blocks()
+        solver = NewtonMkSolver(NewtonMkOptions(pair_capacity=2048))
+        final, history = simulate(problem, initial_state(problem), 10, show_progress=False, solver=solver)
+        self.assertEqual(history.position.shape[0], 10)
+        self.assertTrue(solver.last_report.converged)
+        self.assertGreater(float(jnp.min(final.position[:, 2])), 0.0)  # nothing went through the ground
+
+    def test_a_stack_of_ten_converges_at_every_step(self):
+        # Rebuilt every step, as the stack needs (README). Every step must converge, and a step that
+        # left through the stall exit must be on the rounding floor, not at a large residual.
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        problem = stack()
+        solver = NewtonMkSolver(NewtonMkOptions(coarse_rebuild_interval=1))
+        state = initial_state(problem)
+        carry = solver.init_carry(problem, state)
+        most_passes, most_pairs = 0, 0
+        history = []
+        for index in range(45):
+            result = solver.step(problem, state, carry)
+            state, carry = result.state, result.carry
+            report = carry.report
+            self.assertTrue(report.converged, f"step {index}: {report}")
+            if report.stalled:
+                self.assertLess(report.residual, 1.0e-4 * report.start_residual, f"step {index}: {report}")
+            most_passes, most_pairs = max(most_passes, report.passes), max(most_pairs, report.pairs_found)
+            history.append(report.passes)
+        print(f"newton_mk stack of ten: most passes in a step {most_passes}, most pairs {most_pairs}, "
+              f"passes per step {history}")
+        self.assertGreater(most_pairs, 500)  # the cubes did meet
+        self.assertGreater(most_passes, 8)  # and the contact phase was reached
+        self.assertGreater(float(jnp.min(state.position[:, 2])), 0.0)
+
+    def test_a_small_pair_buffer_grows_and_gives_the_same_step(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+        from diff_vbd.solver.newton_mk.detector import PairOverflow
+
+        problem = two_blocks()
+        # Both to a tight stop ratio, so that the two answers can be compared below the default one.
+        roomy = NewtonMkSolver(TIGHT)
+        tight = NewtonMkSolver(dataclasses.replace(TIGHT, pair_capacity=16))  # the scene has 67 pairs
+        states, _ = advance(roomy, problem, 2)
+        grown_states, grown_carries = advance(tight, problem, 2)
+        self.assertGreaterEqual(grown_carries[-1].detector.capacity, 128)
+        self.assertGreater(grown_carries[-1].report.pairs_found, 16)
+        difference = float(jnp.max(jnp.abs(grown_states[-1].position - states[-1].position)))
+        print(f"newton_mk pair buffer: grown to {grown_carries[-1].detector.capacity}, difference {difference:.2e}")
+        self.assertLess(difference, 1.0e-9)
+        capped = NewtonMkSolver(NewtonMkOptions(pair_capacity=16, pair_capacity_max=32))
+        state = initial_state(problem)
+        with self.assertRaisesRegex(PairOverflow, "pair_capacity_max"):
+            capped.step(problem, state, capped.init_carry(problem, state))
+
+    def test_a_step_that_cannot_converge_raises_or_is_accepted(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+        from diff_vbd.solver.newton_mk.solver import NewtonMkNotConverged
+
+        problem = landing_block()
+        state = initial_state(problem)
+        starved = NewtonMkOptions(pair_capacity=2048, max_newton_passes=1, stop_ratio=1.0e-12, round_off_ratio=0.0)
+        solver = NewtonMkSolver(starved)
+        with self.assertRaisesRegex(NewtonMkNotConverged, "on_not_converged"):
+            solver.step(problem, state, solver.init_carry(problem, state))
+        lenient = NewtonMkSolver(dataclasses.replace(starved, on_not_converged="accept"))
+        result = lenient.step(problem, state, lenient.init_carry(problem, state))
+        self.assertFalse(lenient.last_report.converged)
+        self.assertGreater(lenient.last_report.residual, lenient.last_report.threshold)
+        self.assertTrue(bool(jnp.all(jnp.isfinite(result.state.position))))
+
+    def test_float32_is_refused(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        problem = landing_block()
+        state = initial_state(problem)
+        single = dataclasses.replace(state, position=state.position.astype(jnp.float32))
+        with self.assertRaisesRegex(ValueError, "float64"):
+            NewtonMkSolver().init_carry(problem, single)
+
+
+if __name__ == "__main__":
+    unittest.main()

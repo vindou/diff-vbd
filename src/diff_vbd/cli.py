@@ -84,6 +84,15 @@ def parse_args() -> argparse.Namespace:
         help="Path to the YAML simulation config.",
     )
     parser.add_argument(
+        "--solver",
+        choices=("vbd", "nedo", "newton_mk"),
+        default=None,
+        help=(
+            "Override solver.type from the YAML config. Default: the config's value, which "
+            "is vbd when unset. newton_mk is experimental (CUDA only, float64, cubic contact)."
+        ),
+    )
+    parser.add_argument(
         "--steps",
         type=int,
         default=None,
@@ -182,6 +191,10 @@ def main() -> int:
     _log_stage(3, total_stages, f"Loading YAML config from {args.config}")
     config_output_path = _load_yaml_output_path(args.config)
     config = load_config(args.config)
+    if args.solver is not None:
+        from diff_vbd.config.loader import override_solver_type
+
+        config = override_solver_type(config, args.solver)
     selector_options = SelectorClassificationOptions(
         mode=config.selector_classification.mode,
         grid_resolution=config.selector_classification.grid_resolution,
