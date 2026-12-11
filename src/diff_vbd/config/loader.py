@@ -91,9 +91,13 @@ class SolverConfig:
     eps: float
     acceleration: AccelerationConfig
     line_search: LineSearchConfig
-    #: "vbd" or "nedo".
+    #: "vbd", "nedo" or "newton_mk" (experimental).
     type: str = "vbd"
     nedo: NedoConfig | None = None
+    #: ``diff_vbd.solver.newton_mk.NewtonMkOptions`` when ``type`` is "newton_mk".
+    newton_mk: Any = None
+    #: False when a newton_mk config left ``num_iterations`` out (it is then a placeholder).
+    num_iterations_given: bool = True
 
 
 @dataclass(frozen=True)
@@ -293,6 +297,10 @@ def _parse_selector_classification_config(data: Any) -> SelectorClassificationCo
     )
 
 
+#: ``solver.type`` values. "vbd" is the default; the others are explicit opt-ins.
+SOLVER_TYPES = ("vbd", "nedo", "newton_mk")
+
+
 def _parse_nedo_config(data: Any, base_dir: Path) -> NedoConfig:
     section = _require_mapping(data, "solver.nedo")
     if section.get("checkpoint") is None:
@@ -323,19 +331,40 @@ def _parse_solver_config(data: Any, base_dir: Path | None = None) -> SolverConfi
     acceleration = _parse_acceleration_config(section.get("acceleration"))
     line_search = _parse_line_search_config(section.get("line_search"))
     solver_type = section.get("type", "vbd")
-    if solver_type not in ("vbd", "nedo"):
-        raise ValueError(f"solver.type must be 'vbd' or 'nedo', got {solver_type!r}")
+    if solver_type not in SOLVER_TYPES:
+        raise ValueError(
+            f"solver.type must be one of {', '.join(repr(name) for name in SOLVER_TYPES)}, got {solver_type!r}"
+        )
     nedo = None
     if solver_type == "nedo":
         nedo = _parse_nedo_config(section.get("nedo"), base_dir or Path.cwd())
     elif section.get("nedo") is not None:
         raise ValueError("solver.nedo is set but solver.type is not 'nedo'")
+    newton_mk = None
+    if solver_type == "newton_mk":
+        # Options only: no JAX and no CUDA library is touched until ``build_solver``.
+        from diff_vbd.solver.newton_mk.options import NewtonMkOptions
+
+        newton_mk = NewtonMkOptions.from_mapping(
+            None
+            if section.get("newton_mk") is None
+            else _require_mapping(section.get("newton_mk"), "solver.newton_mk")
+        )
+    elif section.get("newton_mk") is not None:
+        raise ValueError("solver.newton_mk is set but solver.type is not 'newton_mk'")
     return SolverConfig(
         type=solver_type,
         nedo=nedo,
+        newton_mk=newton_mk,
+        num_iterations_given=section.get("num_iterations") is not None,
         dt=_require_float(section.get("dt"), "solver.dt"),
+        # newton_mk iterates to its own tolerance (solver.newton_mk.max_newton_passes), so the
+        # key is optional there; VBD and NeDO still require it.
         num_iterations=_require_int(
-            section.get("num_iterations"), "solver.num_iterations"
+            section.get("num_iterations", 1)
+            if solver_type == "newton_mk"
+            else section.get("num_iterations"),
+            "solver.num_iterations",
         ),
         eps=_require_float(section.get("eps", 1.0e-6), "solver.eps"),
         acceleration=acceleration,
@@ -729,6 +758,8 @@ def build_solver(config: ProblemConfig):
     """
     if config.solver.type == "vbd":
         return None
+    if config.solver.type == "newton_mk":
+        return _build_newton_mk(config)
     from diff_vbd.solver.nedo import NedoOptions, NedoSolver
     from diff_vbd.solver.nedo.checkpoint import load_network
 
@@ -748,3 +779,57 @@ def build_solver(config: ProblemConfig):
             relaxation=nedo.relaxation,
         ),
     )
+
+
+def override_solver_type(config: ProblemConfig, solver_type: str) -> ProblemConfig:
+    """``config`` with another ``solver.type`` (the CLI's ``--solver``).
+
+    ``newton_mk`` takes its options from the config's ``solver.newton_mk`` block when the
+    config already named that solver, and the defaults otherwise. ``nedo`` cannot be
+    chosen this way unless the config carries its checkpoint.
+    """
+    import dataclasses
+
+    if solver_type not in SOLVER_TYPES:
+        raise ValueError(f"unknown solver type {solver_type!r}")
+    if solver_type == config.solver.type:
+        return config
+    if solver_type == "nedo":
+        raise ValueError(
+            "--solver nedo needs solver.nedo.checkpoint, which only a config with "
+            "solver.type: nedo carries"
+        )
+    if not config.solver.num_iterations_given:
+        raise ValueError(
+            f"--solver {solver_type} needs solver.num_iterations, which this newton_mk config leaves out"
+        )
+    newton_mk = None
+    if solver_type == "newton_mk":
+        from diff_vbd.solver.newton_mk.options import NewtonMkOptions
+
+        newton_mk = NewtonMkOptions()
+    solver = dataclasses.replace(config.solver, type=solver_type, nedo=None, newton_mk=newton_mk)
+    return dataclasses.replace(config, solver=solver)
+
+
+def _build_newton_mk(config: ProblemConfig):
+    """The experimental megakernel solver, after checking what it cannot do.
+
+    Every limit is checked here, before any CUDA library is loaded, so that a config the
+    solver cannot run fails with one sentence instead of inside a compiled kernel.
+    """
+    if config.contact.enabled and config.contact.model != "cubic":
+        raise ValueError(
+            "solver.type 'newton_mk' needs contact.model: cubic -- the kernel implements the "
+            "cubic barrier and its truncation (DAT) only"
+        )
+    import jax
+
+    if not jax.config.jax_enable_x64:
+        raise ValueError(
+            "solver.type 'newton_mk' needs float64 (run with --precision float64): the Newton "
+            "loop and its stop test are in double precision"
+        )
+    from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+    return NewtonMkSolver(config.solver.newton_mk)

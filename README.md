@@ -182,6 +182,7 @@ change. Two laws need one more device: Gent follows a quadratic continuation bey
 `fraction * Jm`, where the textbook energy is singular, and Ogden does the same below
 `stretch_floor`. Assembly rejects parameters with no positive shear or volumetric stiffness
 and warns if the energy has a second rest state under uniaxial stretch or uniform scaling.
+The experimental `newton_mk` solver has CUDA kernels for every model listed here (see its section).
 
 Dirichlet `components` are sandboxed expressions evaluated per step. Besides time `t` they
 may reference the constrained vertices' *reference* coordinates `x`, `y`, `z` and the
@@ -478,6 +479,177 @@ milliseconds spent issuing device calls, waiting for them, and building instance
 the loop is arranged to read from the device once per step, which is what its speed
 depends on when the host is slow.
 
+### Newton-Krylov megakernel (experimental)
+
+`solver.type: newton_mk` selects a projected Newton-Krylov solver whose whole time step
+runs as one CUDA kernel: contact detection, element and pair Hessian blocks, a two-level
+preconditioned conjugate gradient (single precision inside a double-precision Newton
+loop), Divide-and-Truncate and an energy line search. It is **experimental and opt-in**.
+VBD remains the default, and nothing on the VBD path changes when this solver is not
+selected.
+
+```bash
+# once, on the machine with the GPU (needs nvcc of the JAX plugin's CUDA major version)
+python -m diff_vbd.solver.newton_mk.build            # --nvcc PATH  --out DIR  --arch sm_NN
+
+diff-vbd --config examples/block_on_plane_newton_mk.yaml --precision float64
+diff-vbd --config my_cubic_scene.yaml --solver newton_mk --precision float64   # override
+```
+
+```python
+from diff_vbd.solver.newton_mk import NewtonMkOptions, NewtonMkSolver, differentiable_step
+
+solver = NewtonMkSolver(NewtonMkOptions(coarse_rebuild_interval=2))
+final_state, _ = simulate(problem, state, 100, solver=solver)
+solver.last_report      # converged, passes, cg_iterations, residual, threshold, stalled, ...
+```
+
+**Build.** The libraries are compiled from `src/diff_vbd/solver/newton_mk/cuda/` into
+`$DIFF_VBD_NEWTON_MK_BUILD` (default `~/.cache/diff_vbd/newton_mk/<source hash>`) together
+with a `manifest.json` recording the source hash, compiler, flags and jaxlib version. The
+build looks for an nvcc whose CUDA major version is the JAX plugin's (`$NVCC`, `PATH`,
+`/usr/local/cuda*/bin`; `--nvcc` names one, which matters when several toolkits of that
+major version are installed) and targets the least capable GPU `nvidia-smi` lists; on a
+machine without the GPU, pass `--arch`. At load time a missing directory, a manifest
+that does not match the sources or the running jaxlib, or a build for a newer GPU than
+this machine's raises `NewtonMkLibraryError` with the build command in the message.
+`tools/newton_mk_gpu_check.sh` builds and runs the GPU tests in one command.
+
+**Options** (`solver.newton_mk` in the YAML, or `NewtonMkOptions`). The defaults are the
+settings the speed table was measured at (`benchmarks/newton_mk`).
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `query_radius_factor` | 1.5 | contact query radius in units of `contact.d_hat` |
+| `near_separations`, `probe_separations` | 0.1 | the tight contact frame on analytic colliders |
+| `gap_fraction` | 0.99 | share of a gap one update may close (DAT) |
+| `initial_guess` | `previous` | or `adaptive` (the table used it on the bars) |
+| `coarse_cells` | 1 | coarse grid cells per axis (table: 1 contact scenes, 4 drops, 16 bars) |
+| `coarse_rebuild_interval` | 4 | rebuild the coarse inverse every Nth step (table: stack of ten 1, pile 2) |
+| `single_precision_pcg` | true | PCG in single precision inside the kernel |
+| `stop_ratio` | 1e-6 | stop when the free residual has fallen by this factor |
+| `round_off_ratio` | 1e-8 | floor of the stop threshold, as a fraction of the start residual |
+| `stall_passes` | 6 | leave the Newton loop after this many passes without progress (0: off) |
+| `stop_absolute` | 0 | absolute floor of the stop test |
+| `max_newton_passes`, `max_cg`, `forcing`, `max_backtracks` | 100, 300, 1e-3, 60 | budgets |
+| `pair_capacity`, `pair_capacity_max` | 16384, 1048576 | mesh-pair buffer at the start, and the size it may grow to |
+| `on_not_converged` | `raise` | or `accept`: keep the step and report its residual in `last_report` |
+
+**Differentiable step.** `differentiable_step(solver, problem, state)` returns one
+`jax.custom_vjp` function `x = step(mu, lam, previous_position, previous_velocity)`.
+The forward pass is the solver; the backward pass is the implicit rule at the converged
+state (one adjoint solve with the step's Hessian, one VJP of the residual).
+
+```python
+step = differentiable_step(solver, problem, state)
+grad_mu = jax.grad(lambda mu: loss(step(mu, lam, state.position, state.velocity)))(mu)
+```
+
+- *Not differentiated:* the Newton and PCG iterations, the Divide-and-Truncate cut, the
+  line search, the contact frame and the pair set. They are taken as found at the
+  converged state and held fixed.
+- *Trust tolerance:* the rule is exact only at a converged state. It is checked against
+  finite differences at `stop_ratio` 1e-6 (relative error 2.4e-7 or better on the
+  checked scenes; at 1e-4 it rises to as much as 7.8e-6), so `differentiable_step` refuses a solver
+  with a looser stop ratio, and by default refuses a step that did not converge.
+- *Eager only:* the forward pass runs on concrete values. Use it under `jax.grad` or
+  `jax.vjp`, not inside `jit`, `vmap` or `scan`.
+
+**Materials.** Every `material.model` runs. The default stable Neo-Hookean keeps its own
+code path in the kernels. The other laws share one: per tet, the kernel evaluates the
+law's second Piola-Kirchhoff stress and material tangent (in closed form from the
+invariants for the polynomial family, Gent and St. Venant-Kirchhoff; from the eigenvalues
+of `C - I` with divided differences for Ogden) and builds the gradient and Hessian rows
+from them, with the model constants `constitutive.model_constants` gives the JAX energy.
+The kernels agree with `jax.grad` and `jax.hessian` of the JAX energy to rounding (Ogden's
+Hessian to 3e-11 of its largest entry). The general path costs more than the default: on
+the benchmark scenes (RTX 4090, 2026-12-11) the whole step is up to 0.8 ms slower below
+10K vertices for Mooney-Rivlin and Gent (2.5 ms for Ogden), 15 to 19% slower on the 37K
+bar and the 64K drop (Ogden 44 to 46%) and 11% slower on the 280K bar (Ogden 28%), at
+iteration counts within 6% of the default law's.
+
+**Limits.**
+
+- `contact.model: cubic` only; float64 only. The loader rejects anything else before a
+  library is loaded.
+- The step gradient is taken in `mu`, `lam` and the previous state. A law's own
+  coefficients (`c10`, `limit`, `moduli`, ...) are not differentiated through the solver,
+  and they are read once, when the solver's carry is made.
+- Rigid regions are not supported; a problem that has them is refused.
+- An NVIDIA GPU is required: contact detection runs in the kernel (no CPU detector).
+  The start state must be free of penetration.
+- The problem a step returns (what the exporters see) carries the mesh pairs of the
+  kernel's last detection, near the end of the step, not those of the step's start.
+- A step is not repeatable to the last bit: the kernel adds element and pair contributions
+  with floating-point atomics, in the order the threads arrive. Two runs from the same
+  state agree to about 1e-8 in position and can differ by one Newton pass or a few CG
+  iterations, and so by about a millisecond.
+- A step that finds more mesh pairs than the buffer holds is run again with a buffer of
+  twice the count found; the kernel binding is compiled again for the new size, so the
+  first such step is slow. Past `pair_capacity_max` the step raises.
+- The line search compares energies and cannot resolve a decrease below their rounding
+  (free residual about 1e-9 to 5e-9 on the test scenes). A step that sits on that floor
+  (`stall_passes` passes in a row without progress whose step left the energy unchanged
+  to rounding) leaves through the stall exit and is reported with `stalled=True`; it counts as
+  converged only if its residual is within `stop_ratio` of the step's start residual or
+  every stalled pass had a sound Newton direction.
+- Run-to-run results differ at round-off (atomic sums in the kernel); on scenes with
+  several stationary points (a stack of ten blocks) rollouts can therefore diverge
+  visibly while each step still converges.
+
+**Choosing the per-scene settings.** Three options have no single best value; the speed
+table tuned them per scene, and these are the measurements to go by.
+
+- `coarse_rebuild_interval`: ms per step when rebuilding every step / every 2nd / every
+  4th: stack of three 8.4 / 7.7 / 7.6, stack of ten 22.9 / 24.1 / 27.4, pile of twenty
+  16.8 / 14.9 / 15.8, bowl 3.0 / 2.7 / 2.6. Start from 4; lower it when many bodies
+  change contact from step to step (the sign is `last_report.cg_iterations` climbing on
+  the steps without a rebuild).
+- `coarse_cells`: 1 for small compact bodies (cubes of 64 to 125 vertices each), 4 for one
+  cube of 1K to 64K vertices, 16 for an 8:1 bar of 5K to 280K. More cells for larger or
+  more slender bodies; too few shows as many CG iterations per Newton pass, too many as a
+  slow rebuild.
+- `initial_guess`: `previous` where contact changes during the step (stacks, pile, bowl,
+  drops), `adaptive` where it does not (the bars).
+
+**Open items.**
+
+- `coarse_cells`, `coarse_rebuild_interval` and `initial_guess` were chosen per scene in
+  the speed table; no single default is best. The stack of ten is fastest only with the
+  coarse inverse rebuilt every step, and its gradient is not covered by finite differences.
+- The backward pass has not been timed or optimised.
+- The coarse rebuild runs outside the kernel (2.3 to 4.8 ms when it runs on the contact
+  scenes); handing it over from the previous step did not work.
+- The kernel measures its stop threshold in two gradient-only evaluations before the
+  first pass (0.4 to 1.8 ms on scenes up to 64K vertices, 6 ms at 280K). With the
+  previous-state guess and no moving boundary condition the first of them repeats the
+  gradient the first pass computes; that reuse has not been done. Outside the kernel 2 to
+  4 ms a step remain on scenes up to 64K (three compiled calls, one read-back, and the
+  coarse rebuild on the steps that have one).
+- Why the barrier between the narrow phase and the tet rows speeds the kernel up is not
+  established; the layout costs the double-precision kernel 0.4 to 0.8 ms on small scenes.
+
+**Tests.** `tests/test_newton_mk_config.py` runs anywhere. `tests/test_newton_mk.py`
+(marker `cuda`) needs a GPU and the built libraries and is skipped otherwise, so the
+ordinary test run does not exercise the solver: run `tools/newton_mk_gpu_check.sh` on a
+GPU machine after any change to it. It checks the converged step against a plain-JAX
+reference (`newton_mk/reference.py`); the first Newton update against the linear system
+assembled outside the kernel; a stack of ten cubes converging at every step; the
+`custom_vjp` against the direct rule; finite differences on a small scene; the growth
+of the pair buffer; and, for every constitutive law, the elastic kernel against
+`jax.hessian` of the JAX energy, a contact step against the reference, and the gradient.
+
+**Benchmark.** `python -m benchmarks.newton_mk.speed_table` (from the repository root, on
+an idle GPU) times the solver on the ten scenes of the speed table at the settings each
+was tuned to, and prints the recorded figures beside the new ones. It reports two times:
+the kernel call alone, and the whole `solver.step`. The recorded figures cover the kernel
+loop, detection and the coarse rebuild, but not the stop threshold's two residual
+evaluations (the kernel now makes them itself) or reading the result back. On an RTX 4090
+the whole step is between 1.8 ms below and 1.3 ms above the recorded figure on scenes up
+to 64K vertices and 5.4 ms above at 280K (measured 2026-12-11: stack of three 6.6 ms a
+step against 7.6 recorded, stack of ten 21.1 against 22.9, 280K bar 184.7 against 179.3).
+`--model NAME` runs the same scenes with another constitutive law.
+
 ## Testing
 
 ```bash
@@ -551,6 +723,7 @@ src/diff_vbd/        # the installable package
     stepping.py      #     solver-agnostic timestep scaffolding and the Solver interface
     vbd.py           #     Vertex Block Descent
     nedo/            #     Neural Deformable Optimizer: network, solver, training, evaluation
+    newton_mk/       #     experimental Newton-Krylov megakernel: CUDA sources, build, solver, gradient
     contact/         #     barrier / cubic energies, friction, detection, CCD, DAT truncation
   export/            #   NPZ archives, and streaming XDMF/HDF5 for ParaView
   validation/        #   closed-form references, mesh QA, asset loading
@@ -560,4 +733,6 @@ examples/            # example YAML configs
 assets/validation/   # author-supplied validation meshes (Gmsh 2.2 binary)
 assets/nedo/         # trained NeDO checkpoint
 tests/               # unit tests
+benchmarks/          # speed table of the experimental newton_mk solver
+tools/               # newton_mk_gpu_check.sh: build the CUDA libraries and run the GPU tests
 ```
