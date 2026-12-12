@@ -659,6 +659,10 @@ uv run pytest
 The test suite is self-contained: it synthesizes small meshes in temp directories, so no
 external data files are required.
 
+Every pull request runs this suite on CPU (`.github/workflows/cpu-tests.yml`, one job per
+test file). Locally it needs the `dev`, `train` and `viz` extras:
+`uv sync --extra dev --extra train --extra viz`.
+
 ## Validation
 
 `tests/test_validation.py` checks the solver against closed-form results, in three tiers that
