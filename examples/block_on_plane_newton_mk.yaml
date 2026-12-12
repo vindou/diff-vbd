@@ -1,0 +1,56 @@
+# The block-on-plane example, solved by the experimental megakernel Newton-Krylov solver.
+#
+# What differs from block_on_plane.yaml, and goes together:
+#
+#   solver.type: newton_mk   one CUDA kernel per time step: projected Newton, two-level PCG,
+#                            Divide-and-Truncate. Experimental; VBD stays the default.
+#   contact.model: cubic     the cubic penalty; penetration-freedom comes from
+#                            Divide-and-Truncate, not from a log barrier
+#
+# The start must be clear of every collider (truncation preserves penetration-freedom, it
+# does not create it), so the plane sits half a unit below the block.
+#
+# Needs an NVIDIA GPU, double precision, and the CUDA libraries built once:
+#
+#     python -m diff_vbd.solver.newton_mk.build
+#     diff-vbd --config examples/block_on_plane_newton_mk.yaml --precision float64
+
+mesh:
+  path: beam.msh
+
+material:
+  mu: 5.0e3
+  lam: 5.0e3
+  density: 1.0
+
+simulation:
+  steps: 200
+
+solver:
+  type: newton_mk
+  dt: 0.005
+  newton_mk:
+    # Every key is optional; these are the defaults.
+    query_radius_factor: 1.5      # contact query radius, in units of contact.d_hat
+    gap_fraction: 0.99            # share of a gap one update may close
+    initial_guess: previous       # or: adaptive
+    coarse_cells: 1               # cells per axis of the coarse grid of the preconditioner
+    coarse_rebuild_interval: 4    # rebuild the coarse inverse every Nth step
+    stop_ratio: 1.0e-6            # stop when the free residual has fallen by this factor
+    on_not_converged: raise       # or: accept (keep the step and report its residual)
+
+contact:
+  enabled: true
+  model: cubic
+  d_hat: 5.0e-2
+  friction_mu: 0.3
+  eps_v: 1.0e-4
+  colliders:
+    - kind: plane
+      normal: [0.0, 0.0, 1.0]
+      offset: -10.5
+
+body_force:
+  - 0.0
+  - 0.0
+  - -9.81

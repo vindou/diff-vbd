@@ -27,7 +27,11 @@ dependencies = [
 [project.optional-dependencies]
 # Linux-only: there are no CUDA wheels for macOS, and the marker is what lets one lockfile
 # serve both the laptop (CPU) and the GPU hosts.
-cuda = ["jax[cuda12]>=0.4.28; sys_platform == 'linux'"]
+cuda = [
+    # CUDA 13 on the GPU hosts (Python 3.12), so FFI kernels built with /usr/local/cuda-13.0 match jaxlib.
+    "jax[cuda13]>=0.12.1; sys_platform == 'linux' and python_version >= '3.12'",
+    "jax[cuda12]>=0.4.28; sys_platform == 'linux' and python_version < '3.12'",
+]
 dev = ["pytest>=8.0"]
 # The NeDO learned solver: Equinox for the network, optax for training it.
 train = ["equinox>=0.11", "optax>=0.2.4"]
@@ -47,3 +51,6 @@ packages = ["src/diff_vbd"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "cuda: needs a CUDA device and the newton_mk libraries (python -m diff_vbd.solver.newton_mk.build)",
+]
