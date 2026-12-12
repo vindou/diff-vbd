@@ -124,6 +124,26 @@ __device__ __forceinline__ void tet_state(const double* x, const double* rest, c
 #define SNH_STATE 35
 #define LAW_STATE 60
 
+// A law's static shape. The handlers take it as attributes and check the record's length against
+// it (law_record_size); device code branches on it and never on the record's own values, so a
+// record that does not belong to the law cannot select another branch or a longer read.
+struct LawDims {
+  int kind, n0, n1;
+};
+#define LAW_TERMS_MAX 64
+// Doubles in the record of a law of this shape; -1 when the shape is not one the kernels implement.
+static inline long long law_record_size(int kind, int n0, int n1) {
+  switch (kind) {
+    case 0: return (n0 == 0 && n1 == 0) ? 0 : -1;  // stable Neo-Hookean: the record is not read
+    case LAW_POLYNOMIAL:
+      return (n0 >= 1 && n1 >= 1 && n0 <= LAW_TERMS_MAX && n1 <= LAW_TERMS_MAX) ? LAW_HEAD + (long long)n0 * n1 : -1;
+    case LAW_GENT: return (n0 == 0 && n1 == 0) ? LAW_HEAD + 2 : -1;
+    case LAW_OGDEN: return (n0 >= 1 && n0 <= LAW_TERMS_MAX && n1 == 0) ? LAW_HEAD + 2LL * n0 + 1 : -1;
+    case LAW_SVK: return (n0 == 0 && n1 == 0) ? LAW_HEAD : -1;
+  }
+  return -1;
+}
+
 __device__ __forceinline__ int sym6(int a, int b) { return a == b ? a : 6 - a - b; }
 __device__ __forceinline__ int tri21(int A, int B) {
   if (A > B) { const int t = A; A = B; B = t; }
@@ -198,9 +218,9 @@ struct LawOut {
 
 // Energy density of a law at F (columns f[c]), and with ``derivs`` its S and D. The strain measures
 // are built from F - I as constitutive.strain_measures builds them, without cancellation near rest.
-__device__ __forceinline__ void law_eval(const double* law, const double f[3][3], double J, double mu_raw,
-                                         double lam_raw, const bool derivs, LawOut& o) {
-  const int kind = (int)law[0];
+__device__ __forceinline__ void law_eval(const double* law, const LawDims dims, const double f[3][3], double J,
+                                         double mu_raw, double lam_raw, const bool derivs, LawOut& o) {
+  const int kind = dims.kind;
   const double s = mu_raw * law[1];
   const double lam = lam_raw + mu_raw * law[2];
   const double alpha = 1.0 + mu_raw * law[3] / lam;
@@ -220,7 +240,7 @@ __device__ __forceinline__ void law_eval(const double* law, const double f[3][3]
   for (int A = 0; A < 6; ++A) T[A] = 0.0;
   for (int A = 0; A < 21; ++A) K[A] = 0.0;
   if (kind == LAW_OGDEN) {
-    const int terms = (int)law[5];
+    const int terms = dims.n0;
     double values[3], Q[3][3], h[3], h1[3], h2[3];
     jacobi3(G, values, Q);
     for (int k = 0; k < 3; ++k) {
@@ -262,7 +282,7 @@ __device__ __forceinline__ void law_eval(const double* law, const double f[3][3]
     // f = g(i1, i2) and its partial derivatives
     double g = 0.0, g1 = 0.0, g2 = 0.0, g11 = 0.0, g12 = 0.0, g22 = 0.0;
     if (kind == LAW_POLYNOMIAL) {
-      const int rows = (int)law[5], columns = (int)law[6];
+      const int rows = dims.n0, columns = dims.n1;
       double xp = 1.0, xm1 = 0.0, xm2 = 0.0;  // i1^p, i1^(p-1), i1^(p-2)
       for (int p = 0; p < rows; ++p) {
         const double a0 = xp, a1 = p * xm1, a2 = (double)(p * (p - 1)) * xm2;
@@ -335,21 +355,21 @@ __device__ __forceinline__ void law_eval(const double* law, const double f[3][3]
 
 // A law's energy of one tet.
 __device__ __forceinline__ double law_energy(const double* x, const double* rest, const int* t, double mu_raw,
-                                             double lam_raw, const double* law) {
+                                             double lam_raw, const double* law, const LawDims dims) {
   TetFrame fr;
   tet_frame(x, rest, t, fr);
   LawOut o;
-  law_eval(law, fr.f, fr.J, mu_raw, lam_raw, false, o);
+  law_eval(law, dims, fr.f, fr.J, mu_raw, lam_raw, false, o);
   return fr.vol * o.psi;
 }
 
 // A law's per-tet state (LAW_STATE doubles at ``st``); returns the tet's energy.
 __device__ __forceinline__ double law_store(const double* x, const double* rest, const int* t, double mu_raw,
-                                            double lam_raw, const double* law, double* st) {
+                                            double lam_raw, const double* law, const LawDims dims, double* st) {
   TetFrame fr;
   tet_frame(x, rest, t, fr);
   LawOut o;
-  law_eval(law, fr.f, fr.J, mu_raw, lam_raw, true, o);
+  law_eval(law, dims, fr.f, fr.J, mu_raw, lam_raw, true, o);
   for (int c = 0; c < 3; ++c)
     for (int i = 0; i < 3; ++i) {
       st[3 * c + i] = fr.f[c][i];
@@ -522,13 +542,13 @@ __global__ void elastic_kernel(const double* x, const double* rest, const int* t
 
 // The same two phases for the other laws: the state is LAW_STATE doubles and a row comes from law_row.
 __global__ void elastic_law_kernel(const double* x, const double* rest, const int* tets, const double* mu_in,
-                                   const double* lam_in, const double* law, const double* freem, int nt, double* grad,
-                                   double* blocks, double* energy) {
+                                   const double* lam_in, const double* law, const LawDims dims, const double* freem,
+                                   int nt, double* grad, double* blocks, double* energy) {
   __shared__ double sst[PER_BLOCK][LAW_STATE];
   const int base = blockIdx.x * PER_BLOCK;
   if (threadIdx.x < PER_BLOCK && base + (int)threadIdx.x < nt) {
     const int e = base + threadIdx.x;
-    energy[e] = law_store(x, rest, tets + 4 * e, mu_in[e], lam_in[e], law, sst[threadIdx.x]);
+    energy[e] = law_store(x, rest, tets + 4 * e, mu_in[e], lam_in[e], law, dims, sst[threadIdx.x]);
   }
   __syncthreads();
   for (int r = threadIdx.x; r < ROWS; r += TPB) {
@@ -554,22 +574,30 @@ __global__ void elastic_law_kernel(const double* x, const double* rest, const in
   }
 }
 
-static ffi::Error ElasticImpl(cudaStream_t stream, int32_t law_kind, ffi::Buffer<ffi::F64> x,
+static ffi::Error ElasticImpl(cudaStream_t stream, int32_t law_kind, int32_t law_n0, int32_t law_n1, ffi::Buffer<ffi::F64> x,
                               ffi::Buffer<ffi::F64> rest, ffi::Buffer<ffi::S32> tets, ffi::Buffer<ffi::F64> mu,
                               ffi::Buffer<ffi::F64> lam, ffi::Buffer<ffi::F64> law, ffi::Buffer<ffi::F64> freem,
                               ffi::ResultBuffer<ffi::F64> grad,
                               ffi::ResultBuffer<ffi::F64> blocks, ffi::ResultBuffer<ffi::F64> energy) {
   int nt = (int)(tets.element_count() / 4);
+  if (x.element_count() % 3 || tets.element_count() % 4 || rest.element_count() != x.element_count() ||
+      freem.element_count() != x.element_count() || grad->element_count() != x.element_count() ||
+      (long long)mu.element_count() != nt || (long long)lam.element_count() != nt ||
+      (long long)blocks->element_count() != 144LL * nt || (long long)energy->element_count() != nt)
+    return ffi::Error::InvalidArgument("elastic: array sizes do not match");
+  const long long record = law_record_size(law_kind, law_n0, law_n1);
+  if (record < 0) return ffi::Error::InvalidArgument("elastic: unknown law or term counts");
+  if (law_kind != 0 && (long long)law.element_count() != record)
+    return ffi::Error::InvalidArgument("elastic: the law record's length does not match the law");
+  const LawDims dims = {law_kind, law_n0, law_n1};
   cudaMemsetAsync(grad->typed_data(), 0, sizeof(double) * grad->element_count(), stream);
   // Always 0 (a measurement switch of the research code: 1 no rows and no gradient, 2 no per-tet
   // state, 4 block rows computed but not written).
   static const int skip = 0;
   int grid = (nt + PER_BLOCK - 1) / PER_BLOCK;
-  if (law_kind < 0 || law_kind > LAW_SVK) return ffi::Error::InvalidArgument("elastic: unknown law");
-  if (law_kind != 0 && law.element_count() < LAW_HEAD) return ffi::Error::InvalidArgument("elastic: law record too short");
   if (grid > 0 && law_kind != 0)
     elastic_law_kernel<<<grid, TPB, 0, stream>>>(x.typed_data(), rest.typed_data(), tets.typed_data(),
-                                                 mu.typed_data(), lam.typed_data(), law.typed_data(),
+                                                 mu.typed_data(), lam.typed_data(), law.typed_data(), dims,
                                                  freem.typed_data(), nt, grad->typed_data(), blocks->typed_data(),
                                                  energy->typed_data());
   else if (grid > 0)
@@ -584,7 +612,9 @@ static ffi::Error ElasticImpl(cudaStream_t stream, int32_t law_kind, ffi::Buffer
 XLA_FFI_DEFINE_HANDLER_SYMBOL(Elastic, ElasticImpl,
                               ffi::Ffi::Bind()
                                   .Ctx<ffi::PlatformStream<cudaStream_t>>()
-                                  .Attr<int32_t>("law_kind")      // 0: stable Neo-Hookean; else a LAW_* of the record
+                                  .Attr<int32_t>("law_kind")      // 0: stable Neo-Hookean; else a LAW_*
+                                  .Attr<int32_t>("law_n0")        // the law's term counts (LawDims)
+                                  .Attr<int32_t>("law_n1")
                                   .Arg<ffi::Buffer<ffi::F64>>()   // x
                                   .Arg<ffi::Buffer<ffi::F64>>()   // rest
                                   .Arg<ffi::Buffer<ffi::S32>>()   // tets
@@ -608,6 +638,9 @@ static ffi::Error ElasticEnergyImpl(cudaStream_t stream, bool with_gradient, ffi
   if (batch < 1 || (long long)batch * nv3 != (long long)x.element_count() ||
       (nt > 0 && (long long)batch * nt != (long long)energy->element_count()))
     return ffi::Error::InvalidArgument("elastic energy: batch sizes do not match");
+  if (tets.element_count() % 4 || (long long)mu.element_count() != nt || (long long)lam.element_count() != nt ||
+      (with_gradient && grad->element_count() != x.element_count()))
+    return ffi::Error::InvalidArgument("elastic energy: array sizes do not match");
   if (with_gradient && batch != 1) return ffi::Error::InvalidArgument("elastic energy: no batched gradient");
   if (with_gradient) cudaMemsetAsync(grad->typed_data(), 0, sizeof(double) * grad->element_count(), stream);
   const int threads = 128;

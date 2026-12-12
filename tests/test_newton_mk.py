@@ -9,7 +9,9 @@ What is checked:
   both taken to a tight stop ratio, on a block landing on a plane with friction and on two blocks
   with mesh-mesh contact; and the kernel's own stop test re-evaluated in JAX at its answer;
 - derivative: ``jax.grad`` through ``differentiable_step`` against the implicit rule called directly;
-- finite differences of a loss through re-solved steps against that gradient, at the trust tolerance;
+- finite differences of a loss through re-solved steps against that gradient, at the trust tolerance,
+  with collider contact and with mesh-mesh pairs and the adaptive first iterate;
+- the gradient's refusal of a step above the trust ratio, and ``require_converged=False``;
 - constitutive laws: for every law of ``solver.constitutive``, the elastic kernel's energy, gradient
   and Hessian blocks against ``jax.grad`` and ``jax.hessian`` of ``materials.tet_energy`` (at rest,
   near rest, under large and inverting deformations, past the Gent limit and below the Ogden
@@ -150,6 +152,12 @@ class ForwardTests(unittest.TestCase):
         options = dataclasses.replace(TIGHT, stop_ratio=1.0e-7, round_off_ratio=1.0e-8)
         pairs = self._against_reference(two_blocks(), steps=10, tolerance=1.0e-4, options=options)
         self.assertGreater(pairs, 0, "the scene never produced a mesh pair, so it tests nothing new")
+
+    def test_the_adaptive_first_iterate_matches_the_jax_reference(self):
+        # The other tests start each step from the previous position; this one runs the kernel's
+        # truncation of the adaptive guess (stage A of the megakernel).
+        self._against_reference(landing_block(), steps=6, tolerance=1.0e-6,
+                                options=dataclasses.replace(TIGHT, initial_guess="adaptive"))
 
     def test_the_stop_test_holds_in_jax_at_the_kernels_answer(self):
         from diff_vbd.solver.newton_mk import NewtonMkSolver
@@ -305,6 +313,87 @@ class GradientTests(unittest.TestCase):
             relative = abs(float(jnp.vdot(grad, direction)) - fd) / abs(fd)
             print(f"newton_mk gradient: against finite differences, {name}: {relative:.1e}")
             self.assertLess(relative, 5.0e-6, name)
+
+    def test_a_step_above_the_trust_ratio_is_refused_unless_asked_for(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, differentiable_step
+
+        # One Newton pass: the step ends far above 1e-6 of its start residual. The solver's own
+        # policy is "raise"; differentiable_step decides for itself, on the residual.
+        starved = NewtonMkSolver(dataclasses.replace(self.options, max_newton_passes=1))
+        carry = dataclasses.replace(starved.init_carry(self.problem, self.state),
+                                    previous_velocity=self.carry.previous_velocity)
+        strict = differentiable_step(starved, self.problem, self.state, carry)
+        with self.assertRaisesRegex(RuntimeError, "trusted at 1e-06 of the start residual"):
+            strict(*self.theta)
+        report = strict.last.carry.report  # the refused step is still there to inspect
+        self.assertGreater(report.residual, 1.0e-6 * report.start_residual)
+        lenient = differentiable_step(starved, self.problem, self.state, carry, require_converged=False)
+        loss = lambda mu, lam, xp, vp: jnp.vdot(self.weights, lenient(mu, lam, xp, vp))
+        grads = jax.grad(loss, argnums=(0, 1, 2, 3))(*self.theta)  # neither the step nor the adjoint raises
+        self.assertFalse(lenient.last.carry.report.converged)
+        self.assertTrue(bool(jnp.all(jnp.isfinite(lenient.last.state.position))))
+        self.assertEqual([g.shape for g in grads], [jnp.shape(t) for t in self.theta])
+
+    def test_grad_with_mesh_pairs_and_the_adaptive_guess_matches_finite_differences(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, differentiable_step
+
+        # Two blocks in mesh-mesh contact (the other gradient tests have collider contact only),
+        # with the adaptive first iterate.
+        problem = two_blocks()
+        options = NewtonMkOptions(pair_capacity=2048, max_newton_passes=200, initial_guess="adaptive")
+        solver = NewtonMkSolver(options)
+        states, carries = advance(solver, problem, 4)
+        state, carry = states[4], carries[4]
+        material = problem.material
+        weights = jax.random.normal(jax.random.PRNGKey(1), state.position.shape)
+        step = differentiable_step(solver, problem, state, carry)
+        loss = lambda mu, lam, xp, vp: jnp.vdot(weights, step(mu, lam, xp, vp))
+        grads = jax.grad(loss, argnums=(0, 1, 2, 3))(material.mu, material.lam, state.position, state.velocity)
+        report = step.last.carry.report
+        self.assertGreater(report.pairs_found, 0)
+        print(f"newton_mk gradient: mesh pairs {report.pairs_found}, residual {report.residual:.1e} of start "
+              f"{report.start_residual:.1e}, adjoint {step.last_adjoint}")
+
+        # The reference solves. On this scene a tight solve often leaves through the stall exit at
+        # 1e-8 to 4e-7 of its start residual (and is reported converged); finite differences of such
+        # solves scatter by 1e-4 and more (measured), while the gradient above does not move. So each
+        # reference solve starts from the previous position (fewer stalls than the adaptive guess; the
+        # minimiser is the same), is repeated until its residual is below 1e-9 of the start (run-to-run
+        # rounding decides whether it stalls), and the steps are large enough to stand above what is left.
+        tight = NewtonMkSolver(dataclasses.replace(options, stop_ratio=1.0e-10, round_off_ratio=0.0,
+                                                   initial_guess="previous", on_not_converged="accept"))
+        tight_carry = dataclasses.replace(tight.init_carry(problem, state), previous_velocity=carry.previous_velocity)
+        worst_ratio = [0.0]
+
+        def loss_at(problem_, state_):
+            best = None
+            for _ in range(5):
+                result = tight.step(problem_, state_, tight_carry)
+                found = result.carry.report
+                ratio = found.residual / found.start_residual
+                if best is None or ratio < best[0]:
+                    best = (ratio, float(jnp.vdot(weights, result.state.position)))
+                if ratio <= 1.0e-9:
+                    break
+            worst_ratio[0] = max(worst_ratio[0], best[0])
+            return best[1]
+
+        key = jax.random.PRNGKey(6)
+        s_mu = jax.random.normal(key, jnp.shape(material.mu)) * material.mu
+        s_v = jax.random.normal(jax.random.fold_in(key, 3), state.position.shape)
+        with_material = lambda **c: dataclasses.replace(problem, material=dataclasses.replace(material, **c))
+        cases = {
+            "mu": (lambda e: (with_material(mu=material.mu + e * s_mu), state), 1e-2, s_mu, grads[0]),
+            "previous velocity": (lambda e: (problem, dataclasses.replace(state, velocity=state.velocity + e * s_v)),
+                                  1e-4, s_v, grads[3]),
+        }
+        for name, (perturb, eps, direction, grad) in cases.items():
+            fd = (loss_at(*perturb(eps)) - loss_at(*perturb(-eps))) / (2 * eps)
+            relative = abs(float(jnp.vdot(grad, direction)) - fd) / abs(fd)
+            print(f"newton_mk gradient: mesh pairs, against finite differences, {name}: {relative:.1e} "
+                  f"(reference solves at {worst_ratio[0]:.1e} of their start residual or below)")
+            # Measured over six runs on two machines: 4e-8 to 2e-6 for mu, 4e-9 to 2e-7 for the velocity.
+            self.assertLess(relative, 5.0e-5, name)
 
     def test_a_loose_stop_ratio_is_refused(self):
         from diff_vbd.solver.newton_mk import NewtonMkSolver, differentiable_step

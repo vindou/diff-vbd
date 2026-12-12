@@ -235,6 +235,13 @@ def _missing_message(name: str, path: Path) -> str:
         surface = case_root(name) / "surface.stl"
         if surface.is_file():
             lines.append(f"  surface : {surface} (mesh this with fTetWild)")
+    if not asset_root().is_dir():
+        # An installed wheel: the meshes are repository files, not package data.
+        lines.append(
+            f"  the asset directory {asset_root()} does not exist. The validation meshes ship "
+            f"with the repository, not with the installed package: run from a checkout, or set "
+            f"${ASSET_ROOT_ENV} to its assets/validation directory"
+        )
     lines.append(f"  levels  : {refinement_levels(name) or 'none meshed'}")
     lines.append(f"  cases   : {available_assets() or 'no meshed cases in the asset root'}")
     return "\n".join(lines)

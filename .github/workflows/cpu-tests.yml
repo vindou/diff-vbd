@@ -8,9 +8,11 @@ on:
   push:
     branches: [main]
 
+# A new push to a pull request replaces its run. Runs on main are never cancelled: each merge
+# keeps its own result (a cancelled run would report the required check as failed).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -22,7 +24,10 @@ jobs:
     outputs:
       files: ${{ steps.list.outputs.files }}
     steps:
-      - uses: actions/checkout@v4
+      # Actions are pinned to commits; the comment names the release.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       - id: list
         # A new tests/test_*.py file gets its own job without touching this workflow.
         run: echo "files=$(ls tests/test_*.py | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
@@ -39,14 +44,20 @@ jobs:
     env:
       JAX_PLATFORMS: cpu
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      # Actions are pinned to commits; the comment names the release.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5.4.2
         with:
           enable-cache: true
       # Python comes from .python-version. The extras are the ones the tests import: pytest,
       # the NeDO network (equinox, optax) and the XDMF export (h5py, scipy).
       - run: uv sync --locked --extra dev --extra train --extra viz
-      - run: uv run --no-sync pytest "${{ matrix.file }}" -q --durations=10
+      # The file name reaches the shell through the environment, not by substitution into the script.
+      - run: uv run --no-sync pytest "$TEST_FILE" -q --durations=10
+        env:
+          TEST_FILE: ${{ matrix.file }}
 
   # One check to require in branch protection, whatever the number of test files.
   all:
@@ -55,4 +66,6 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.test.result }}" = "success"
+      - run: test "$RESULT" = "success"
+        env:
+          RESULT: ${{ needs.test.result }}

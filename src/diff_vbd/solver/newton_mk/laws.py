@@ -13,6 +13,13 @@ with ``s = mu k_s``, ``lam' = lam + mu k_l`` and ``alpha = 1 + mu k_a / lam'`` f
 its own ``mu`` and ``lam``. The three factors and ``c`` come from ``constitutive.model_constants``,
 so the kernels and the JAX energy use the same constants. The record's values may be traced; its
 kind and length are static.
+
+The kernels branch on the law's static shape (``law_dims``: kind and term counts, passed as
+attributes) and never on the record's own first entries, and the handlers reject a record whose
+length is not the one that shape has (``record_length``). A record made for another law therefore
+cannot select a different material or a read past its end; one made for the same kind of law with
+other coefficients is simply that law (the solver's carry holds the record of the problem it was
+made for).
 """
 
 import types
@@ -39,6 +46,39 @@ def law_kind(law) -> int:
             f"it implements stable Neo-Hookean and {', '.join(sorted(_KINDS))}"
         )
     return kind
+
+
+def law_dims(law) -> tuple[int, int, int]:
+    """``(kind, n0, n1)``: the law's static shape as the kernels take it (elastic.cu, ``LawDims``).
+
+    ``n0`` and ``n1`` are the polynomial's coefficient rows and columns, or the Ogden term count and 0.
+    """
+    kind = law_kind(law)
+    if kind == POLYNOMIAL:
+        n0, n1 = (int(n) for n in jnp.shape(law.coefficients))
+        return kind, n0, n1
+    if kind == OGDEN:
+        return kind, int(jnp.shape(law.moduli)[0]), 0
+    return kind, 0, 0
+
+
+def record_length(law) -> int:
+    """Doubles in ``law_record(law)`` (elastic.cu, ``law_record_size``)."""
+    kind, n0, n1 = law_dims(law)
+    return HEAD + {POLYNOMIAL: n0 * n1, GENT: 2, OGDEN: 2 * n0 + 1}.get(kind, 0)
+
+
+def checked_record(law, record):
+    """``record`` if it has the shape of ``law``'s record, else an error; ``law_record(law)`` for ``None``."""
+    if record is None:
+        return law_record(law)
+    expected = (record_length(law),)
+    if tuple(jnp.shape(record)) != expected:
+        raise ValueError(
+            f"newton_mk: the law record has shape {tuple(jnp.shape(record))}, but the material's law "
+            f"({'stable Neo-Hookean' if law is None else type(law).__name__}) has a record of shape {expected}; "
+            f"the carry was made for a problem with another constitutive law")
+    return record
 
 
 def state_stride(law) -> int:

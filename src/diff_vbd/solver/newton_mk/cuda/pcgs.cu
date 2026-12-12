@@ -381,6 +381,19 @@ static ffi::Error PcgSingleImpl(cudaStream_t stream, double forcing, int32_t max
   a.limit = limit.typed_data(); a.rnode = rnode.typed_data(); a.rvert = rvert.typed_data();
   a.entries = (long long)rnode.element_count();
   if (limit.element_count() != 1) return ffi::Error::InvalidArgument("pcg_single: limit must hold one int32");
+  {
+    const size_t n = (size_t)a.n, m = (size_t)a.m;
+    if (g.element_count() % 3 || tets.element_count() % 4 || pairs.element_count() % 4)
+      return ffi::Error::InvalidArgument("pcg_single: an array's length does not match its row width");
+    if (vblk.element_count() != 9 * n || proj.element_count() != 9 * n || jinv.element_count() != 9 * n ||
+        freem.element_count() != 3 * n || d->element_count() != 3 * n ||
+        tblk.element_count() != 144 * (size_t)a.nt || pblk.element_count() != 144 * (size_t)a.np)
+      return ffi::Error::InvalidArgument("pcg_single: block arrays do not match the mesh");
+    if ((n > 0 && (a.k < 1 || nodes.element_count() != (size_t)a.k * n)) || values.element_count() != nodes.element_count() ||
+        linv.element_count() != m * m)
+      return ffi::Error::InvalidArgument("pcg_single: coarse arrays do not match");
+    if (info->element_count() < 2) return ffi::Error::InvalidArgument("pcg_single: info must hold 2 values");
+  }
   if (rvert.element_count() != rnode.element_count() || rw.element_count() != rnode.element_count())
     return ffi::Error::InvalidArgument("pcg_single: restriction arrays differ in length");
   if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != 16LL * a.nt ||

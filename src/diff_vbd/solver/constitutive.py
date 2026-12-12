@@ -351,18 +351,40 @@ def arruda_boyce(chain_segments) -> Polynomial:
     return Polynomial(coefficients=(shift @ series)[:, None])
 
 
+def _concrete(value) -> np.ndarray | None:
+    """``value`` as NumPy, or ``None`` while it is being traced (its values are then unknown)."""
+    return None if isinstance(value, jax.core.Tracer) else np.asarray(value)
+
+
 def gent(limit, fraction=0.9) -> Gent:
-    return Gent(
-        limit=jnp.asarray(limit, dtype=float), fraction=jnp.asarray(fraction, dtype=float)
-    )
+    """Gent's law. ``limit`` must be positive and ``fraction`` in (0, 1): at ``fraction >= 1`` the
+    continuation never takes over and the energy is singular (checked on concrete values)."""
+    limit, fraction = jnp.asarray(limit, dtype=float), jnp.asarray(fraction, dtype=float)
+    values = _concrete(limit), _concrete(fraction)
+    if values[0] is not None and not np.all(values[0] > 0.0):
+        raise ValueError("gent: limit must be positive")
+    if values[1] is not None and not np.all((values[1] > 0.0) & (values[1] < 1.0)):
+        raise ValueError("gent: fraction must lie in (0, 1)")
+    return Gent(limit=limit, fraction=fraction)
 
 
 def ogden(moduli, exponents, stretch_floor=0.5) -> Ogden:
-    return Ogden(
-        moduli=jnp.asarray(moduli, dtype=float),
-        exponents=jnp.asarray(exponents, dtype=float),
-        stretch_floor=jnp.asarray(stretch_floor, dtype=float),
-    )
+    """Ogden's law. ``moduli`` and ``exponents`` are 1-D and of one length (always checked: arrays
+    of different lengths would otherwise broadcast or pair up silently); the exponents must be
+    nonzero and the floor in (0, 1) (checked on concrete values)."""
+    moduli, exponents = jnp.asarray(moduli, dtype=float), jnp.asarray(exponents, dtype=float)
+    stretch_floor = jnp.asarray(stretch_floor, dtype=float)
+    if moduli.ndim != 1 or exponents.ndim != 1 or moduli.shape != exponents.shape or moduli.shape[0] == 0:
+        raise ValueError(
+            f"ogden: moduli and exponents must be 1-D and match in length, got shapes "
+            f"{moduli.shape} and {exponents.shape}"
+        )
+    values = _concrete(exponents), _concrete(stretch_floor)
+    if values[0] is not None and np.any(values[0] == 0.0):
+        raise ValueError("ogden: exponents must be nonzero")
+    if values[1] is not None and not np.all((values[1] > 0.0) & (values[1] < 1.0)):
+        raise ValueError("ogden: stretch_floor must lie in (0, 1)")
+    return Ogden(moduli=moduli, exponents=exponents, stretch_floor=stretch_floor)
 
 
 def st_venant_kirchhoff() -> StVenantKirchhoff:
@@ -383,9 +405,21 @@ def _second(function: Callable, at: jnp.ndarray) -> jnp.ndarray:
     return jax.jacfwd(jax.jacfwd(function))(at)
 
 
-def model_constants(material, dtype) -> ModelConstants:
-    """``(s, lam', alpha, c)`` for ``material.law``; see the module docstring."""
-    law = material.law
+class RestExpansion(NamedTuple):
+    """The law's own second-order expansion at rest, before the origin term is taken off.
+
+    ``f`` along a uniaxial stretch ``1 + h`` is ``p h + (a + b) h^2`` and along a pure shear
+    ``a h^2``; ``a + p / 2`` is the law's small-strain shear stiffness per unit scale. ``origin``
+    is the constant ``c`` of the origin term, which takes ``c / 2`` of that stiffness.
+    """
+
+    p: jnp.ndarray
+    a: jnp.ndarray
+    b: jnp.ndarray
+    origin: jnp.ndarray
+
+
+def rest_expansion(law, dtype) -> RestExpansion:
     zero = jnp.zeros((), dtype=dtype)
     identity = jnp.eye(3, dtype=dtype)
     uniaxial = jnp.zeros((3, 3), dtype=dtype).at[0, 0].set(1.0)
@@ -399,6 +433,12 @@ def model_constants(material, dtype) -> ModelConstants:
     a = 0.25 * _second(along(identity, shear), zero)
     b = 0.5 * _second(stretch, zero) - a
     origin = jnp.maximum(0.5 * _second(along(jnp.zeros_like(identity), uniaxial), zero), 0.0)
+    return RestExpansion(p=p, a=a, b=b, origin=origin)
+
+
+def model_constants(material, dtype) -> ModelConstants:
+    """``(s, lam', alpha, c)`` for ``material.law``; see the module docstring."""
+    p, a, b, origin = rest_expansion(material.law, dtype)
 
     # The origin term's own contribution: log((I1 + 1) / 4) has p = 1/2, A = 1/4, B = -1/8.
     p = p - 0.5 * origin
@@ -548,26 +588,54 @@ def model_name(material) -> str:
 
 # ---- checks run once, when a problem is assembled ---------------------------------------
 
+#: The largest stretch of ``material_issues``' scan for an energy that falls below rest.
+_FAR_STRETCH = 30.0
+
 
 def material_issues(material) -> tuple[list[str], list[str]]:
     """``(errors, warnings)`` for a material with a law.
 
-    Errors are parameter sets for which the construction itself fails. Warnings are
-    stretches other than rest at which the energy has a minimum along uniaxial stretch or
-    uniform scaling: Smith et al. prove there are none for stable Neo-Hookean, and nothing
-    proves it for the other laws, so it is scanned. A minimum along a line is necessary for
-    a spurious rest state, not sufficient.
+    Errors are parameter sets for which the construction itself fails: a shear modulus
+    that is not positive, a law with no shear stiffness of its own at rest, or one whose
+    stiffness the origin term uses up (the law may be a sound one; the stable form cannot
+    represent it with these parameters, and the message says which case it is).
+
+    Warnings come from a scan along uniaxial stretch and uniform scaling, over stretches
+    -2 to 3 and on to ``_FAR_STRETCH``:
+
+    * a minimum other than rest. Smith et al. prove there are none for stable Neo-Hookean,
+      and nothing proves it for the other laws. A minimum along a line is necessary for a
+      spurious rest state, not sufficient.
+    * an energy below its rest value, or still falling at the far end of the scan: rest is
+      then not the lowest state and the energy may be unbounded below (a polynomial whose
+      leading coefficient is negative).
     """
     dtype = jnp.asarray(material.mu).dtype
+    name = material.law.name
+    mu = float(material.mu)
+    if not mu > 0.0:
+        return [f"{name}: material.mu must be positive, got {mu:.3g}"], []
     constants = model_constants(material, dtype)
     scale, lam = float(constants.scale), float(constants.lam)
     if not (math.isfinite(scale) and math.isfinite(lam)):
-        return [f"{material.law.name}: the model constants are not finite"], []
+        return [f"{name}: the model constants are not finite"], []
     errors = []
     if scale <= 0.0:
-        errors.append(
-            f"{material.law.name}: the law's small-strain shear stiffness is not positive"
-        )
+        raw = rest_expansion(material.law, dtype)
+        stiffness, origin = float(raw.a + 0.5 * raw.p), float(raw.origin)
+        if stiffness <= 0.0:
+            errors.append(f"{name}: the law's small-strain shear stiffness is not positive")
+        else:
+            hint = (
+                "; changing material.stretch_floor changes that term"
+                if name == "ogden"
+                else ""
+            )
+            errors.append(
+                f"{name}: the stable form cannot represent this law with these parameters: "
+                f"its origin term (c = {origin:.3g}) takes {0.5 * origin:.3g} of the law's "
+                f"small-strain shear stiffness {stiffness:.3g} and leaves none{hint}"
+            )
     if lam <= 0.0:
         errors.append(
             f"{material.law.name}: the volumetric modulus of the stable form is "
@@ -577,6 +645,7 @@ def material_issues(material) -> tuple[list[str], list[str]]:
         return errors, []
 
     stretches = jnp.linspace(-2.0, 3.0, 1001, dtype=dtype)
+    far = jnp.asarray(np.geomspace(3.0, _FAR_STRETCH, 33), dtype=dtype)
     identity = jnp.eye(3, dtype=dtype)
     uniaxial = jnp.zeros((3, 3), dtype=dtype).at[0, 0].set(1.0)
     modes = {
@@ -614,4 +683,26 @@ def material_issues(material) -> tuple[list[str], list[str]]:
                 )
         if not np.all(np.isfinite(slopes)):
             warnings.append(f"{material.law.name}: the stress is not finite along {label}")
+        # Rest has energy zero. Anything measurably below it (well clear of rounding, on the
+        # scale of mu) is a lower state than rest.
+        energy_at = jax.vmap(
+            jax.value_and_grad(lambda s: stable_energy_density(material, gradient_at(s)))
+        )
+        sampled = np.concatenate([grid, np.asarray(far)])
+        energies = np.concatenate(
+            [np.asarray(energy_at(stretches)[0]), np.asarray(energy_at(far)[0])]
+        )
+        below = np.flatnonzero(energies < -1.0e-4 * mu)
+        if below.size:
+            nearest = below[np.argmin(np.abs(sampled[below] - 1.0))]
+            warnings.append(
+                f"{name}: the energy falls below its rest value along {label} "
+                f"(from stretch {sampled[nearest]:.2f}); rest is not its lowest state and "
+                f"the energy may be unbounded below"
+            )
+        elif float(energy_at(far[-1:])[1][0]) < 0.0:
+            warnings.append(
+                f"{name}: the energy is still falling at stretch {_FAR_STRETCH:g} along "
+                f"{label}; it may be unbounded below"
+            )
     return errors, warnings

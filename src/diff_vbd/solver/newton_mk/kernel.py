@@ -67,7 +67,7 @@ class KernelResult(NamedTuple):
     stalled: jnp.ndarray  #: the loop left through the stall exit
     residual: jnp.ndarray  #: free residual at the latest stop test (before the last update if the budget ran out)
     scratch: jnp.ndarray  #: (32,) kernel statistics; per-phase clocks in a NEWTON_MK_PHASES build
-    info: jnp.ndarray  #: (8,) raw integer outputs
+    info: jnp.ndarray  #: (8,) raw integer outputs; ``info[7]`` is 1 when the loop left on a non-finite residual
     start_residual: jnp.ndarray = None  #: gradient RMS at the step's start (calls with a ``guess``)
     guess_residual: jnp.ndarray = None  #: free residual at the guess (calls with a ``guess``)
     threshold: jnp.ndarray = None  #: the stop threshold the loop used
@@ -122,8 +122,8 @@ def make_step(detector, settings: KernelSettings):
             raise NotImplementedError("newton_mk: a fixed pair set without the GPU detector is not implemented")
         material = problem.material
         material_law = getattr(material, "law", None)
-        kind = laws.law_kind(material_law)
-        record = laws.law_record(material_law) if law is None else law
+        kind, law_n0, law_n1 = laws.law_dims(material_law)
+        record = laws.checked_record(material_law, law)
         tets = problem.mesh.tets.astype(i32)
         nt = tets.shape[0]
         p = problem.contact.params
@@ -171,7 +171,7 @@ def make_step(detector, settings: KernelSettings):
             capacity=np.int32(capacity), has_pairs=np.int32(1 if has_pairs else 0), table=np.int64(table),
             single=np.int32(1 if single else 0),
             stall=np.int32(settings.stall_passes), own=np.int32(1 if own else 0),
-            law_kind=np.int32(kind),
+            law_kind=np.int32(kind), law_n0=np.int32(law_n0), law_n1=np.int32(law_n1),
         )
         base = doubles - 4 * prims - 32
         # The pair buffer of the last detection sits in the integer work after the vertex flags.

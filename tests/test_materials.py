@@ -11,6 +11,7 @@ Three kinds of evidence, in order of independence:
   against the same energy written as a polynomial in the invariants).
 """
 
+import dataclasses
 import unittest
 import warnings
 
@@ -415,6 +416,57 @@ class MaterialSetupTests(unittest.TestCase):
             _material(constitutive.mooney_rivlin(-0.3, 0.1))
         )
         self.assertTrue(any("shear" in error for error in errors))
+
+    def test_a_law_the_origin_term_uses_up_is_rejected_for_that_reason(self):
+        """The law has shear stiffness of its own; the stable form's origin term takes more."""
+        for law, hint in (
+            (constitutive.ogden([1.0], [1.0]), "stretch_floor"),
+            (constitutive.yeoh(1.0, 0.0, 0.12), "origin term"),
+        ):
+            errors, _ = constitutive.material_issues(_material(law))
+            self.assertEqual(len(errors), 1)
+            self.assertIn("the stable form cannot represent this law", errors[0])
+            self.assertIn(hint, errors[0])
+            self.assertNotIn("is not positive", errors[0])
+        # The same Ogden term with a higher floor has a smaller origin term and passes.
+        self.assertEqual(
+            constitutive.material_issues(_material(constitutive.ogden([1.0], [1.0], 0.9))),
+            ([], []),
+        )
+
+    def test_a_shear_modulus_that_is_not_positive_is_rejected(self):
+        for mu in (0.0, -1.0):
+            material = dataclasses.replace(
+                _material(constitutive.mooney_rivlin(0.3, 0.1)), mu=jnp.asarray(mu)
+            )
+            errors, _ = constitutive.material_issues(material)
+            self.assertTrue(any("material.mu must be positive" in error for error in errors))
+        # A negative modulus on a law with negative stiffness would otherwise cancel out.
+        material = dataclasses.replace(
+            _material(constitutive.mooney_rivlin(-0.3, 0.1)), mu=jnp.asarray(-1.0)
+        )
+        self.assertTrue(constitutive.material_issues(material)[0])
+
+    def test_an_energy_that_falls_below_rest_is_reported(self):
+        """Yeoh with a negative leading coefficient: no second minimum up to stretch 3, and
+        unbounded below beyond it."""
+        errors, issues = constitutive.material_issues(_material(constitutive.yeoh(1.0, -0.1, 0.0)))
+        self.assertEqual(errors, [])
+        self.assertTrue(any("falls below its rest value" in issue for issue in issues), issues)
+
+    def test_constructors_reject_parameters_that_cannot_work(self):
+        with self.assertRaisesRegex(ValueError, "match in length"):
+            constitutive.ogden([1.0, 0.5], [2.0])
+        with self.assertRaisesRegex(ValueError, "nonzero"):
+            constitutive.ogden([1.0], [0.0])
+        with self.assertRaisesRegex(ValueError, "stretch_floor"):
+            constitutive.ogden([1.0], [2.0], 1.5)
+        with self.assertRaisesRegex(ValueError, "fraction"):
+            constitutive.gent(30.0, 1.0)
+        with self.assertRaisesRegex(ValueError, "limit"):
+            constitutive.gent(0.0)
+        # Traced values are not inspected: the constructors stay usable under jax.grad.
+        jax.grad(lambda limit: constitutive.gent(limit).limit)(30.0)
 
     def test_config_parses_each_model(self):
         cases = {

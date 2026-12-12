@@ -70,6 +70,35 @@ class CheckpointTests(unittest.TestCase):
             np.testing.assert_array_equal(np.asarray(before), np.asarray(after))
         self.assertEqual(read_header(self.path)["metadata"]["step"], 7)
 
+    def test_a_checkpoint_records_no_absolute_path(self):
+        import argparse
+        import json
+
+        from diff_vbd.solver.nedo.train import recorded_arguments
+
+        arguments = argparse.Namespace(out="/home/someone/runs/adam_seed1", resume="/data/x/latest.eqx", steps=5)
+        self.assertEqual(recorded_arguments(arguments), {"out": "adam_seed1", "resume": "latest.eqx", "steps": 5})
+        self.assertEqual(recorded_arguments(argparse.Namespace(out="runs", resume=None))["resume"], None)
+        self.assertEqual(arguments.out, "/home/someone/runs/adam_seed1")  # the run itself keeps its path
+        # The shipped checkpoint: nothing in its header names a home directory.
+        shipped = pathlib.Path(__file__).resolve().parents[1] / "assets" / "nedo" / "nedo.eqx"
+        if shipped.exists():
+            header = json.dumps(read_header(shipped))
+            for marker in ("/home/", "/Users/"):
+                self.assertNotIn(marker, header)
+
+    def test_resuming_continues_from_the_recorded_step(self):
+        from diff_vbd.solver.nedo.train import resume_step
+
+        save_network(self.path, self.network, metadata={"step": 7})
+        self.assertEqual(resume_step(read_header(self.path), 10), 7)
+        with self.assertRaisesRegex(ValueError, "nothing left to train"):
+            resume_step(read_header(self.path), 7)
+        save_network(self.path, self.network)  # a checkpoint that records no step starts at 0
+        self.assertEqual(resume_step(read_header(self.path), 10), 0)
+        with self.assertRaisesRegex(ValueError, "not a step count"):
+            resume_step({"metadata": {"step": "7"}}, 10)
+
     def test_float32_weights_load_into_a_float64_process(self):
         """The normal deployment: trained in float32, simulated in float64."""
         jax.config.update("jax_enable_x64", True)
