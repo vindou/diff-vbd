@@ -10,7 +10,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from diff_vbd.solver.newton_mk.laws import law_kind, law_record
+from diff_vbd.solver.newton_mk.laws import checked_record, law_dims
 from diff_vbd.solver.newton_mk.library import register
 
 
@@ -75,7 +75,8 @@ def elastic_blocks(x, rest, tets, mu, lam, free, law=None, record=None):
     nt = tets.shape[0]
     mu = jnp.broadcast_to(jnp.asarray(mu, jnp.float64), (nt,))
     lam = jnp.broadcast_to(jnp.asarray(lam, jnp.float64), (nt,))
-    record = law_record(law) if record is None else record
+    record = checked_record(law, record)
+    kind, law_n0, law_n1 = law_dims(law)
     grad, blocks, energy = jax.ffi.ffi_call(
         "newton_mk_elastic",
         (
@@ -84,7 +85,7 @@ def elastic_blocks(x, rest, tets, mu, lam, free, law=None, record=None):
             jax.ShapeDtypeStruct((nt,), jnp.float64),
         ),
     )(x, rest, tets.astype(jnp.int32), mu, lam, jax.lax.stop_gradient(record), free.astype(jnp.float64),
-      law_kind=np.int32(law_kind(law)))
+      law_kind=np.int32(kind), law_n0=np.int32(law_n0), law_n1=np.int32(law_n1))
     return grad, blocks.reshape(nt, 4, 4, 3, 3), energy
 
 

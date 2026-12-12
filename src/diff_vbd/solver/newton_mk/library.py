@@ -2,8 +2,14 @@
 
 The libraries are built from ``cuda/*.cu`` by ``python -m diff_vbd.solver.newton_mk.build`` into a
 directory outside the repository, with a ``manifest.json`` that records what was built: a hash of
-the sources and flags, the compiler, and the jaxlib the FFI header came from. ``register`` refuses
-a directory whose manifest is missing or does not match the running process, and says how to build.
+the sources and flags, the compiler, the jaxlib the FFI header came from, and the SHA-256 of every
+library. ``register`` refuses a directory whose manifest is missing or does not match the running
+process, or whose library files are not the ones the manifest records, and says how to build.
+
+The libraries are native code loaded into the process, so the directory must be one only its owner
+(or root) can change: ``check`` refuses a directory, manifest or library that any user may write to
+or that belongs to another user. Group write permission is accepted (a private user group is the
+default on many systems); do not point the build variable at a directory a shared group can write.
 
 Directory: ``$DIFF_VBD_NEWTON_MK_BUILD`` if set, else ``~/.cache/diff_vbd/newton_mk/<source hash>``.
 """
@@ -14,6 +20,7 @@ import importlib.metadata
 import json
 import os
 import pathlib
+import stat
 import subprocess
 
 SOURCES = pathlib.Path(__file__).resolve().parent / "cuda"
@@ -96,6 +103,25 @@ def build_dir() -> pathlib.Path:
     return cache_dir()
 
 
+def file_hash(path: pathlib.Path) -> str:
+    """SHA-256 of a file's bytes."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _unsafe(path: pathlib.Path) -> str | None:
+    """Why ``path`` may have been changed by someone else, or ``None``."""
+    status = path.stat()
+    if status.st_mode & stat.S_IWOTH:
+        return f"{path} is writable by every user"
+    if hasattr(os, "getuid") and status.st_uid not in (0, os.getuid()):
+        return f"{path} belongs to another user"
+    return None
+
+
 def check(directory: pathlib.Path | None = None) -> dict:
     """The manifest of ``directory`` if it matches this process, else ``NewtonMkLibraryError``."""
     directory = build_dir() if directory is None else pathlib.Path(directory)
@@ -105,8 +131,19 @@ def check(directory: pathlib.Path | None = None) -> dict:
         raise NewtonMkLibraryError(f"solver 'newton_mk': no CUDA libraries in {directory}. {how}")
     try:
         manifest = json.loads(manifest_path.read_text())
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         raise NewtonMkLibraryError(f"solver 'newton_mk': {manifest_path} cannot be read ({error}). {how}") from None
+    if not isinstance(manifest, dict):
+        raise NewtonMkLibraryError(f"solver 'newton_mk': {manifest_path} is not a build manifest. {how}")
+    try:
+        unsafe = [reason for reason in map(_unsafe, [directory, manifest_path, *(
+            directory / f"lib{name}.so" for name in LIBRARIES if (directory / f"lib{name}.so").exists())]) if reason]
+    except OSError as error:
+        raise NewtonMkLibraryError(f"solver 'newton_mk': {directory} cannot be read ({error}). {how}") from None
+    if unsafe:
+        raise NewtonMkLibraryError(
+            f"solver 'newton_mk': refusing to load native libraries that another user could have replaced: "
+            f"{'; '.join(unsafe)}. Remove write permission for others, or build into a directory of your own.")
     version, major = jaxlib_cuda()
     if major is None:
         raise NewtonMkLibraryError(
@@ -127,6 +164,19 @@ def check(directory: pathlib.Path | None = None) -> dict:
     missing = [name for name in LIBRARIES if not (directory / f"lib{name}.so").exists()]
     if missing:
         problems.append(f"missing {', '.join(f'lib{name}.so' for name in missing)}")
+    recorded = manifest.get("libraries")
+    if not isinstance(recorded, dict):
+        problems.append("the manifest records no library hashes (an older or interrupted build)")
+    else:
+        try:
+            changed = [name for name in LIBRARIES if name not in missing
+                       and recorded.get(name) != file_hash(directory / f"lib{name}.so")]
+        except OSError as error:
+            raise NewtonMkLibraryError(f"solver 'newton_mk': {directory} cannot be read ({error}). {how}") from None
+        if changed:
+            problems.append(
+                f"{', '.join(f'lib{name}.so' for name in changed)} "
+                f"{'is' if len(changed) == 1 else 'are'} not the file{'' if len(changed) == 1 else 's'} the manifest records")
     if problems:
         raise NewtonMkLibraryError(
             f"solver 'newton_mk': the CUDA libraries in {directory} do not match this process: "

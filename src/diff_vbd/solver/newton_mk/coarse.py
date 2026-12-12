@@ -10,6 +10,8 @@ blocks; CUDA element and Gauss-Newton pair blocks), the Galerkin product W^T H W
 inverse and reuses it until the next rebuild. Not differentiated: it only builds a preconditioner.
 """
 
+import functools
+
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -27,6 +29,9 @@ def coarse_weights(rest, component, bodies: int, cells: int):
     The grid has ``cells`` cells along the body's longest side and cells of the same size
     (at least one) along the others. Returns ``(M, V)``: one row per grid node that
     touches a vertex, a partition of unity on every body.
+
+    Dense: ``M x V`` doubles. This is the definition, kept for tests and small meshes; the solver
+    builds the same lists without the dense array (``vertex_nodes``).
     """
     rest, component = np.asarray(rest, dtype=np.float64), np.asarray(component)
     rows = []
@@ -45,6 +50,69 @@ def coarse_weights(rest, component, bodies: int, cells: int):
         weights = np.einsum("iv,jv,kv->ijkv", *axes).reshape(-1, rest.shape[0]) * inside[None, :]
         rows.append(weights[weights.sum(axis=1) > 0.0])
     return np.concatenate(rows)
+
+
+def vertex_nodes(rest, component, bodies: int, cells: int):
+    """``coarse_weights`` as each vertex's own list: ``(nodes (V, K) int32, values (V, K), M)``.
+
+    A vertex touches at most the eight corners of its grid cell, so the lists are built from those
+    corners directly: memory and time are linear in the vertex count, where the dense array is
+    ``M x V``. Node numbers, ``M`` and the weights are those of ``coarse_weights``. Each list is
+    sorted by descending weight (equal weights by node number) and padded to ``K``, the largest
+    count of nonzero weights any vertex has, with zero weights on nodes the vertex does not touch,
+    so that a vertex's ``K`` nodes are distinct.
+    """
+    rest, component = np.asarray(rest, dtype=np.float64), np.asarray(component)
+    n = rest.shape[0]
+    nodes, values = np.zeros((n, 8), dtype=np.int64), np.zeros((n, 8))
+    total = 0
+    for body in range(bodies):
+        inside = np.flatnonzero(component == body)
+        if inside.size == 0:
+            continue
+        points = rest[inside]
+        low, high = points.min(axis=0), points.max(axis=0)
+        extent = np.maximum(high - low, 1e-300)
+        counts = np.maximum(1, np.round(extent / (extent.max() / cells))).astype(np.int64)
+        coordinate = (points - low) / extent * counts  # in cells
+        base = np.clip(np.floor(coordinate).astype(np.int64), 0, counts - 1)
+        flat, weight = np.empty((inside.size, 8), dtype=np.int64), np.empty((inside.size, 8))
+        for corner in range(8):
+            index = base + np.array([(corner >> 2) & 1, (corner >> 1) & 1, corner & 1])
+            hat = np.maximum(0.0, 1.0 - np.abs(coordinate - index))
+            weight[:, corner] = hat[:, 0] * hat[:, 1] * hat[:, 2]
+            flat[:, corner] = (index[:, 0] * (counts[1] + 1) + index[:, 1]) * (counts[2] + 1) + index[:, 2]
+        used = np.unique(flat[weight > 0.0])  # the grid nodes that touch a vertex, in grid order
+        nodes[inside] = total + np.minimum(np.searchsorted(used, flat), used.size - 1)
+        values[inside] = weight
+        total += used.size
+    # Descending weight, equal weights by node number.
+    by_node = np.argsort(nodes, axis=1, kind="stable")
+    nodes, values = np.take_along_axis(nodes, by_node, axis=1), np.take_along_axis(values, by_node, axis=1)
+    by_weight = np.argsort(-values, axis=1, kind="stable")
+    nodes, values = np.take_along_axis(nodes, by_weight, axis=1), np.take_along_axis(values, by_weight, axis=1)
+    count = (values > 0.0).sum(axis=1)
+    k = int(max(1, count.max())) if n else 1
+    nodes, values = nodes[:, :k].copy(), values[:, :k].copy()
+    short = np.flatnonzero(count < k)
+    if short.size:
+        # Padding: the lowest-numbered nodes the vertex does not touch (2 K candidates always hold
+        # enough of them, and there are at least K nodes in all).
+        pool = np.arange(min(total, 2 * k))
+        touched = ((nodes[short][:, None, :] == pool[None, :, None]) & (values[short][:, None, :] > 0.0)).any(axis=2)
+        spare = pool[np.argsort(touched, axis=1, kind="stable")]
+        slot = np.arange(k)[None, :] - count[short][:, None]
+        padded = nodes[short]
+        padded[slot >= 0] = np.take_along_axis(spare, np.maximum(slot, 0), axis=1)[slot >= 0]
+        nodes[short] = padded
+    return nodes.astype(np.int32), values, total
+
+
+def body_vertex_nodes(problem, cells: int):
+    """``vertex_nodes`` for every body of ``problem``."""
+    rest = np.asarray(problem.mesh.rest_positions)
+    component = connected_components(problem.mesh.tets, rest.shape[0])
+    return vertex_nodes(rest, component, int(component.max()) + 1 if component.size else 0, cells)
 
 
 def body_grid_weights(problem, cells: int):
@@ -142,12 +210,11 @@ def coarse_space(problem, cells: int, dtype=jnp.float64) -> dict:
     The coarse system has ``C.shape[0]`` unknowns, three per grid node.
     """
     n = int(problem.mesh.rest_positions.shape[0])
-    weights = body_grid_weights(problem, cells)
-    nodes, values = top_nodes(weights)
+    nodes, values, count = body_vertex_nodes(problem, cells)
     order = np.argsort(nodes, axis=1, kind="stable")
     rowptr, cols, slots, diag = bsr_pattern(problem.mesh.tets, n)
     rnode, rvert, rw = restriction_entries(nodes, values)
-    m = 3 * weights.shape[0]
+    m = 3 * count
     return dict(
         Wn=jnp.asarray(nodes), Wv=jnp.asarray(values, dtype=dtype),
         Gn=jnp.asarray(np.take_along_axis(nodes, order, axis=1)),
@@ -232,11 +299,13 @@ def galerkin_matrix(space, vertex, tets, tet, pairs, pair, valid):
     return out[0].astype(vertex.dtype)
 
 
+@functools.lru_cache(maxsize=1)
 def make_coarse_inverse():
     """The jitted rebuild ``(problem, space, x, step_start, law=None) -> (C, E)``.
 
     ``problem`` carries the pair set to build with. Gauss-Newton pair blocks: the megakernel's
     hybrid switch is on at a step's first Newton pass, which is when the inverse is used first.
+    One compiled function serves every carry.
     """
 
     @jax.jit

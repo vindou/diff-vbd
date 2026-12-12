@@ -188,6 +188,15 @@ def _require_int(data: Any, context: str) -> int:
     return value
 
 
+def _require_bool(data: Any, context: str) -> bool:
+    """A YAML boolean (or 0/1). ``bool()`` of a string is true for "false" and "no" alike."""
+    if isinstance(data, bool):
+        return data
+    if isinstance(data, int) and data in (0, 1):
+        return bool(data)
+    raise ValueError(f"{context} must be true or false, got {data!r}")
+
+
 def _require_string_triplet(data: Any, context: str) -> tuple[str, str, str]:
     if not isinstance(data, (list, tuple)) or len(data) != 3:
         raise ValueError(f"{context} must have exactly 3 entries")
@@ -483,17 +492,21 @@ def _parse_contact_config(data: Any) -> ContactConfig:
 
     kappa = section.get("kappa")
     return ContactConfig(
-        enabled=bool(section.get("enabled", True)),
+        enabled=_require_bool(section.get("enabled", True), "contact.enabled"),
         d_hat=_require_float(section.get("d_hat", 1.0e-3), "contact.d_hat"),
         kappa=None if kappa is None else _require_float(kappa, "contact.kappa"),
         friction_mu=_require_float(
             section.get("friction_mu", 0.0), "contact.friction_mu"
         ),
         eps_v=_require_float(section.get("eps_v", 1.0e-3), "contact.eps_v"),
-        use_barrier=bool(section.get("use_barrier", True)),
+        use_barrier=_require_bool(section.get("use_barrier", True), "contact.use_barrier"),
         model=_parse_contact_model(section.get("model")),
-        self_collision=bool(section.get("self_collision", False)),
-        self_collision_ccd=bool(section.get("self_collision_ccd", True)),
+        self_collision=_require_bool(
+            section.get("self_collision", False), "contact.self_collision"
+        ),
+        self_collision_ccd=_require_bool(
+            section.get("self_collision_ccd", True), "contact.self_collision_ccd"
+        ),
         ccd_slack=_require_float(
             section.get("ccd_slack", 0.9), "contact.ccd_slack"
         ),

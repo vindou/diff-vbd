@@ -434,6 +434,11 @@ static ffi::Error PairImpl(cudaStream_t stream, ffi::Buffer<ffi::F64> x, ffi::Bu
                            ffi::ResultBuffer<ffi::F64> grad, ffi::ResultBuffer<ffi::F64> blocks,
                            ffi::ResultBuffer<ffi::F64> energy) {
   int np = (int)types.element_count();
+  if (x.element_count() % 3 || prev.element_count() != x.element_count() || rest.element_count() != x.element_count() ||
+      freem.element_count() != x.element_count() || grad->element_count() != x.element_count() ||
+      pairs.element_count() != 4 * (size_t)np || valid.element_count() != (size_t)np || params.element_count() < 8 ||
+      blocks->element_count() != 144 * (size_t)np || energy->element_count() != (size_t)np)
+    return ffi::Error::InvalidArgument("pair: array sizes do not match");
   cudaMemsetAsync(grad->typed_data(), 0, sizeof(double) * x.element_count(), stream);
   if (np > 0) {
     const int T = 128;
@@ -469,6 +474,11 @@ static ffi::Error PairGnImpl(cudaStream_t stream, ffi::Buffer<ffi::F64> x, ffi::
                              ffi::Buffer<ffi::F64> gn, ffi::ResultBuffer<ffi::F64> grad,
                              ffi::ResultBuffer<ffi::F64> blocks, ffi::ResultBuffer<ffi::F64> energy) {
   int np = (int)types.element_count();
+  if (x.element_count() % 3 || prev.element_count() != x.element_count() || rest.element_count() != x.element_count() ||
+      freem.element_count() != x.element_count() || grad->element_count() != x.element_count() ||
+      pairs.element_count() != 4 * (size_t)np || valid.element_count() != (size_t)np || params.element_count() < 8 ||
+      blocks->element_count() != 144 * (size_t)np || energy->element_count() != (size_t)np || gn.element_count() != 1)
+    return ffi::Error::InvalidArgument("pair: array sizes do not match");
   cudaMemsetAsync(grad->typed_data(), 0, sizeof(double) * x.element_count(), stream);
   if (np > 0) {
     const int T = 128;
@@ -565,6 +575,10 @@ static ffi::Error PairDatImpl(cudaStream_t stream, ffi::Buffer<ffi::F64> anchor,
                               ffi::Buffer<ffi::F64> base, ffi::Buffer<ffi::F64> params,
                               ffi::ResultBuffer<ffi::F64> ratios) {
   int np = (int)types.element_count();
+  if (anchor.element_count() != 3 * base.element_count() || disp.element_count() != anchor.element_count() ||
+      ratios->element_count() != base.element_count() || pairs.element_count() != 4 * (size_t)np ||
+      valid.element_count() != (size_t)np)
+    return ffi::Error::InvalidArgument("pair dat: array sizes do not match");
   cudaMemcpyAsync(ratios->typed_data(), base.typed_data(), sizeof(double) * base.element_count(),
                   cudaMemcpyDeviceToDevice, stream);
   if (np > 0) {
@@ -653,6 +667,8 @@ static ffi::Error PairEnergyImpl(cudaStream_t stream, ffi::Buffer<ffi::F64> x, f
   if (batch < 1 || (long long)batch * nv3 != (long long)x.element_count() ||
       (long long)prev.element_count() != nv3 || (long long)batch * np != (long long)energy->element_count())
     return ffi::Error::InvalidArgument("pair energy: batch sizes do not match");
+  if (pairs.element_count() != 4 * (size_t)np || valid.element_count() != (size_t)np)
+    return ffi::Error::InvalidArgument("pair energy: pair arrays do not match");
   if (np > 0) {
     const int T = 128;
     pair_energy_kernel<<<(int)(((long long)batch * np + T - 1) / T), T, 0, stream>>>(

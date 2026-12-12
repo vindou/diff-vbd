@@ -345,6 +345,19 @@ static ffi::Error PcgBsrImpl(cudaStream_t stream, double forcing, int32_t max_cg
   a.rowptr = rowptr.typed_data(); a.cols = cols.typed_data(); a.slots = slots.typed_data(); a.diag = diag.typed_data();
   a.limit = limit.typed_data();
   if (limit.element_count() != 1) return ffi::Error::InvalidArgument("pcg_bsr: limit must hold one int32");
+  {
+    const size_t n = (size_t)a.n, m = (size_t)a.m;
+    if (g.element_count() % 3 || tets.element_count() % 4 || pairs.element_count() % 4)
+      return ffi::Error::InvalidArgument("pcg_bsr: an array's length does not match its row width");
+    if (vblk.element_count() != 9 * n || proj.element_count() != 9 * n || jinv.element_count() != 9 * n ||
+        freem.element_count() != 3 * n || d->element_count() != 3 * n ||
+        tblk.element_count() != 144 * (size_t)a.nt || pblk.element_count() != 144 * (size_t)a.np)
+      return ffi::Error::InvalidArgument("pcg_bsr: block arrays do not match the mesh");
+    if ((n > 0 && (a.k < 1 || nodes.element_count() != (size_t)a.k * n)) || values.element_count() != nodes.element_count() ||
+        linv.element_count() != m * m)
+      return ffi::Error::InvalidArgument("pcg_bsr: coarse arrays do not match");
+    if (info->element_count() < 2) return ffi::Error::InvalidArgument("pcg_bsr: info must hold 2 values");
+  }
   a.rnode = rnode.typed_data(); a.rvert = rvert.typed_data(); a.rw = rw.typed_data();
   a.entries = (long long)rnode.element_count();
   if (rvert.element_count() != rnode.element_count() || rw.element_count() != rnode.element_count())
@@ -357,6 +370,8 @@ static ffi::Error PcgBsrImpl(cudaStream_t stream, double forcing, int32_t max_cg
   size_t n3 = 3 * (size_t)a.n;
   // work: r | z | p | hp | y (n3 each) | rc (2 m) | S (16) | vals (9 nnz)
   size_t m2 = 2 * (size_t)(a.m > 0 ? a.m : 1);
+  if (work->element_count() < 5 * n3 + m2 + 16 + 9 * (size_t)a.nnz)
+    return ffi::Error::InvalidArgument("pcg_bsr: work buffer too small");
   a.r = w; a.z = w + n3; a.p = w + 2 * n3; a.hp = w + 3 * n3; a.y = w + 4 * n3;
   a.rc = w + 5 * n3;
   a.S = w + 5 * n3 + m2;
