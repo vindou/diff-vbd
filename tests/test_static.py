@@ -103,6 +103,58 @@ class SolveStaticTests(unittest.TestCase):
         self.assertLess(direct.gradient_ratio, 1.0e-9)
         np.testing.assert_allclose(direct.position, warmed.position, atol=1.0e-8)
 
+    def test_the_result_says_whether_and_why_it_stopped(self):
+        problem = _problem()
+        rest = np.asarray(problem.mesh.rest_positions)
+        done = solve_static(problem, warm_start_steps=5)
+        self.assertTrue(done.converged)
+        self.assertEqual(done.reason, "converged")
+        self.assertEqual(done.force_scale, done.load_scale)
+        short = polish_to_equilibrium(
+            rest, problem.mesh.tets, material=problem.material, max_newton_iterations=1,
+            **_polish_arguments(problem, rest))
+        self.assertFalse(short.converged)
+        self.assertEqual(short.reason, "iteration limit")
+        self.assertEqual(short.newton_iterations, 1)
+        self.assertGreater(short.gradient_ratio, 1.0e-10)
+
+    def test_a_start_with_no_finite_gradient_is_reported_not_returned_as_converged(self):
+        problem = _problem()
+        start = np.array(problem.mesh.rest_positions)
+        start[-1, 0] = np.nan  # a free vertex
+        result = polish_to_equilibrium(
+            problem.mesh.rest_positions, problem.mesh.tets, material=problem.material,
+            **_polish_arguments(problem, start))
+        self.assertFalse(result.converged)
+        self.assertEqual(result.reason, "non-finite gradient")
+        self.assertEqual(result.newton_iterations, 0)
+
+    def test_without_a_load_the_ratio_is_against_the_elastic_forces(self):
+        """A beam held stretched by its ends, no gravity: the load scale is zero, and the
+        certificate is normalised by the elastic forces instead of being an absolute number."""
+        problem = _problem()
+        rest = np.asarray(problem.mesh.rest_positions)
+        far = rest[:, 0] >= rest[:, 0].max() - 1.0e-12
+        free = ~(np.asarray(problem.boundary_conditions.dirichlet_component_mask) | far[:, None])
+        start = rest.copy()
+        start[far, 0] += 0.1
+        arguments = dict(mass=problem.topology.mass, external_acceleration=(0.0, 0.0, 0.0), free=free)
+        result = polish_to_equilibrium(
+            rest, problem.mesh.tets, material=problem.material, initial_position=start, **arguments)
+        self.assertEqual(result.load_scale, 0.0)
+        self.assertGreater(result.force_scale, 1.0)  # stiffness 5e3 times a strain of 5%
+        self.assertTrue(result.converged, result.reason)
+        self.assertLess(result.gradient_ratio, 1.0e-9)
+        self.assertGreater(result.moved, 1.0e-3)  # the interior followed the ends
+        # Nothing loaded and nothing displaced: the forces at the start are rounding, the scale is
+        # the force per unit strain, and the body is an equilibrium where it stands.
+        idle = polish_to_equilibrium(
+            rest, problem.mesh.tets, material=problem.material, initial_position=rest, **arguments)
+        self.assertTrue(idle.converged, idle.reason)
+        self.assertEqual(idle.newton_iterations, 0)
+        self.assertGreater(idle.force_scale, 1.0)
+        self.assertLess(idle.gradient_infinity, 1.0e-9 * idle.force_scale)
+
     def test_validation_still_exports_the_same_functions(self):
         self.assertIs(equilibrium.polish_to_equilibrium, static_module.polish_to_equilibrium)
         self.assertIs(equilibrium.polish_problem, static_module.polish_problem)

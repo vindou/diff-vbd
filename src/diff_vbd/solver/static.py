@@ -85,7 +85,7 @@ class PolishedEquilibrium:
     #: Per-mesh only: it shrinks like h^3 under refinement, so ratios of it are not
     #: comparable across levels.
     load_scale: float
-    #: ``gradient_infinity / load_scale``: the equilibrium certificate. Solver-floor
+    #: ``gradient_infinity / force_scale``: the equilibrium certificate. Solver-floor
     #: values are ~3e-3; a successful polish sits at 1e-10 to 1e-13.
     gradient_ratio: float
     #: E at ``position`` (elastic minus external work), for cross-pipeline comparison.
@@ -95,6 +95,19 @@ class PolishedEquilibrium:
     #: max |polished - initial| over all DOFs: how far the starting point was from the
     #: true equilibrium, i.e. the very contamination the polish removes.
     moved: float
+    #: The normaliser of ``gradient_ratio``: ``load_scale`` when there is a load. With no
+    #: load (a body held deformed by its Dirichlet data alone) it is the largest elastic
+    #: nodal force at the starting configuration, reactions at pinned vertices included,
+    #: so that the ratio stays a ratio. If the start carries no force either (to rounding:
+    #: nothing is loaded at all), it is the nodal force a unit strain would produce.
+    force_scale: float = 1.0
+    #: Whether ``gradient_ratio`` reached the target.
+    converged: bool = False
+    #: Why the loop ended: ``"converged"``; ``"round-off floor"`` (no step lowers the
+    #: gradient and it is within rounding of the forces it is a difference of);
+    #: ``"line search failed"`` (no step lowers it and it is well above that);
+    #: ``"iteration limit"``; or ``"non-finite gradient"`` (at the starting point).
+    reason: str = ""
 
 
 def polish_to_equilibrium(
@@ -126,9 +139,11 @@ def polish_to_equilibrium(
     ``external_acceleration`` is ``(3,)`` or per-vertex ``(V, 3)``; the load enters as
     the nodal force ``m_i a_i``, matching the solver's step path exactly.
 
-    Termination: at ``gradient_ratio_target`` (of the load scale), on stall, or at
-    ``max_newton_iterations``. The result always carries the achieved ratio -- assert on
-    ``gradient_ratio`` rather than trusting the call to have converged.
+    Termination: at ``gradient_ratio_target`` (of the force scale: the load scale, or
+    without a load an elastic force scale of the start, see ``force_scale``), when no step
+    lowers the gradient, or at ``max_newton_iterations``. The call does not raise when it
+    stops short: the result says so (``converged``, ``reason``) and always carries the
+    achieved ratio -- assert on ``converged`` or ``gradient_ratio``.
     """
     if not jax.config.jax_enable_x64:
         raise RuntimeError(
@@ -187,12 +202,35 @@ def polish_to_equilibrium(
     # Newton-CG Wolfe search, trust-region rho tests, VBD's own line search) therefore
     # stalls around 1e-7 of the load scale; measured here, this loop continues to
     # 1e-11 and below on the same problem.
-    target = gradient_ratio_target * (load_scale if load_scale > 0.0 else 1.0)
+    # The elastic nodal forces at the start, over every DOF (at pinned ones, the reactions),
+    # and the forces per unit strain there (from a dilation of 0.1% about the centroid).
+    elastic_forces = jax.grad(
+        lambda x: elastic_potential(material, tets, rest, x.reshape(num_vertices, 3))
+    )
+    start = base_flat.reshape(num_vertices, 3)
+    dilated = (start + 1.0e-3 * (start - jnp.mean(start, axis=0))).ravel()
+    internal = np.asarray(elastic_forces(base_flat))
+    per_strain = (np.asarray(elastic_forces(dilated)) - internal) / 1.0e-3
+    finite = bool(np.all(np.isfinite(internal)) and np.all(np.isfinite(per_strain)))
+    internal_scale = float(np.abs(internal).max()) if finite else 0.0
+    unit_scale = float(np.abs(per_strain).max()) if finite else 0.0
+    # What a force must exceed to be more than the rounding of the forces it is a difference of.
+    resolution = 1.0e3 * np.finfo(np.float64).eps * max(internal_scale, load_scale, unit_scale)
+    if load_scale > 0.0:
+        force_scale = load_scale
+    elif internal_scale > resolution:
+        force_scale = internal_scale
+    else:
+        force_scale = unit_scale if unit_scale > 0.0 else 1.0
+    target = gradient_ratio_target * force_scale
     params = base_flat[slots_device]
     grad = gradient(params)
     grad_infinity = float(jnp.abs(grad).max())
     iterations = 0
-    while grad_infinity > target and iterations < max_newton_iterations:
+    reason = "converged" if grad_infinity <= target else "iteration limit"
+    if not np.isfinite(grad_infinity):
+        reason = "non-finite gradient"  # nothing to iterate on; NaN would also skip the loop
+    while np.isfinite(grad_infinity) and grad_infinity > target and iterations < max_newton_iterations:
         # Inexact Newton: the CG tolerance tightens with progress (Dembo-Eisenstat-
         # Steihaug forcing), which keeps early iterations cheap without capping the
         # final accuracy.
@@ -216,7 +254,13 @@ def polish_to_equilibrium(
                 break
             scale *= 0.5
         if not accepted:
-            break  # gradient round-off floor: report what was achieved
+            # No step lowers the gradient. At the round-off floor that is the expected end:
+            # the gradient is a difference of nodal forces and cannot be resolved below
+            # their rounding. Well above it, the Newton direction or the search failed.
+            reason = "round-off floor" if grad_infinity <= resolution else "line search failed"
+            break
+        if grad_infinity <= target:
+            reason = "converged"
 
     final_value = float(objective(params))
     position = np.asarray(
@@ -226,10 +270,13 @@ def polish_to_equilibrium(
         position=position,
         gradient_infinity=grad_infinity,
         load_scale=load_scale,
-        gradient_ratio=grad_infinity / (load_scale if load_scale > 0.0 else 1.0),
+        gradient_ratio=grad_infinity / force_scale,
         energy=final_value,
         newton_iterations=iterations,
         moved=float(np.abs(position - np.asarray(initial_position)).max()),
+        force_scale=force_scale,
+        converged=reason == "converged",
+        reason=reason,
     )
 
 
@@ -285,8 +332,9 @@ def solve_static(
     quasi-static solve. That is the globally robust half. Then ``polish_problem`` takes the
     result to the exact discrete minimiser, which VBD approaches but does not reach.
 
-    The return value carries the certificate: assert on ``gradient_ratio``, do not assume
-    convergence. ``polish_options`` go to ``polish_to_equilibrium``.
+    The return value carries the certificate: assert on ``converged`` (or on
+    ``gradient_ratio``), do not assume convergence; ``reason`` says why the polish stopped.
+    ``polish_options`` go to ``polish_to_equilibrium``.
 
     Dirichlet values are those of the state the warm start ends in. A time-dependent
     Dirichlet expression is therefore evaluated at multiples of ``static_dt``; give a

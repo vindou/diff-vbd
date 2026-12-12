@@ -1,32 +1,55 @@
 # diff-vbd
 
-A differentiable **Vertex Block Descent (VBD)** solver for soft-body simulation, built on
-[JAX](https://github.com/jax-ml/jax). It loads tetrahedral meshes, assembles boundary
-conditions from selector geometry, and time-integrates a stable Neo-Hookean elastic model
-(Smith et al. 2018) with optional Chebyshev acceleration and line search. A second,
-learned solver -- [NeDO](#nedo-a-learned-iterative-solver) -- minimises the same
-objective and can be swapped in per run.
+Differentiable soft-body simulation on tetrahedral meshes, built on
+[JAX](https://github.com/jax-ml/jax). It loads a mesh, assembles boundary conditions from
+selector geometry, and steps an implicit time integrator with frictional contact. The
+default solver is **Vertex Block Descent (VBD)**, with optional Chebyshev acceleration
+and line search.
+
+What is in the package:
+
+| | | |
+|---|---|---|
+| **Solvers** | VBD (default), a learned solver (NeDO), and an experimental CUDA Newton-Krylov solver (`newton_mk`). All minimise the same incremental potential and are swapped per run. | [Solvers](#solvers) |
+| **Materials** | Stable Neo-Hookean (default) and seven more laws in inversion-stable form: Mooney-Rivlin, Yeoh, polynomial, Arruda-Boyce, Gent, Ogden, St. Venant-Kirchhoff. | [Material models](#material-models) |
+| **Contact** | Barrier or cubic contact against colliders and between meshes, with friction. | [Contact](#contact) |
+| **Static solves** | The equilibrium of a loaded body, with a certificate that it is one. | [Static equilibrium](#static-equilibrium) |
+| **Gradients** | The energies are JAX functions; `newton_mk` provides an implicit gradient of a whole time step in the material parameters and the previous state. | [Newton-Krylov megakernel](#newton-krylov-megakernel-experimental) |
+| **Output** | NPZ archives and streaming XDMF/HDF5 for ParaView. | [Visualization](#visualization) |
 
 ## Installation
 
 The repository is a [uv](https://docs.astral.sh/uv/) project with a committed lockfile:
 
 ```bash
-uv sync --extra dev --extra train --extra viz            # laptop / CPU
-uv sync --extra dev --extra train --extra viz --extra cuda   # Linux + CUDA 12
+uv sync --extra dev --extra train --extra viz                # laptop / CPU
+uv sync --extra dev --extra train --extra viz --extra cuda   # Linux + NVIDIA GPU
 uv run pytest
 ```
 
-`train` brings in Equinox and optax, which only the NeDO solver needs. `cuda` is marked
-Linux-only, so the one lockfile serves both a Mac and a GPU host. Plain pip still works:
+| Extra | Brings in | Needed for |
+|---|---|---|
+| `dev` | pytest | the tests |
+| `train` | Equinox, optax | the NeDO solver |
+| `viz` | h5py, scipy | XDMF/HDF5 export (and its tests) |
+| `cuda` | JAX GPU wheels: CUDA 13 on Python 3.12+, CUDA 12 below | running on a GPU |
+
+`cuda` is marked Linux-only, so the one lockfile serves both a Mac and a GPU host. Plain
+pip still works:
 
 ```bash
 pip install -e .          # CPU
-pip install -e ".[cuda]"  # CUDA 12 GPU wheels
-pip install -e ".[dev]"   # + test dependencies
+pip install -e ".[cuda]"  # GPU wheels
+pip install -e ".[dev,train,viz]"   # + what the tests import (pytest, Equinox/optax, h5py)
 ```
 
-Requires Python 3.10+.
+An installed wheel contains the package only. The example configs, the validation meshes
+(`assets/validation`) and the NeDO checkpoint (`assets/nedo`) are files of the repository:
+work from a checkout to use them (`$DIFF_VBD_VALIDATION_ASSETS` points the validation
+suite at a copy of `assets/validation`).
+
+Requires Python 3.10+. The experimental `newton_mk` solver also needs its CUDA libraries
+compiled once on the GPU machine; see [its section](#newton-krylov-megakernel-experimental).
 
 ## Quickstart (library API)
 
@@ -55,8 +78,10 @@ diff-vbd --config examples/cantilever_beam.yaml --platform cpu --out out.npz
 ```
 
 Key flags: `--platform {cpu,gpu}` (default `gpu`), `--steps N` (override the config),
-`--out PATH` (NPZ trajectory output), and GPU memory controls
-(`--gpu-preallocate`, `--gpu-mem-fraction`).
+`--out PATH` (NPZ trajectory output), `--solver {vbd,newton_mk}` (override the
+config's `solver.type`; NeDO is chosen in the config, where its checkpoint is named),
+`--precision float64` (needed for contact), and GPU memory
+controls (`--gpu-preallocate`, `--gpu-mem-fraction`).
 
 ## Visualization
 
@@ -180,8 +205,15 @@ derivatives are finite for every deformation, including inverted and collapsed e
 They match the textbook laws in the incompressible limit and differ under large volume
 change. Two laws need one more device: Gent follows a quadratic continuation beyond
 `fraction * Jm`, where the textbook energy is singular, and Ogden does the same below
-`stretch_floor`. Assembly rejects parameters with no positive shear or volumetric stiffness
-and warns if the energy has a second rest state under uniaxial stretch or uniform scaling.
+`stretch_floor`. Assembly rejects a shear modulus that is not positive, a law with no
+shear stiffness of its own, a law whose stiffness the construction's origin term uses up
+(the message says which; for Ogden a different `stretch_floor` changes that term), and a
+volumetric modulus that is not positive. It warns if, under uniaxial stretch or uniform
+scaling up to a stretch of 30, the energy has a second rest state or falls below its rest
+value (a polynomial with a negative leading coefficient is unbounded below). The Ogden
+energy and its first two derivatives are finite everywhere, but differentiating its
+Hessian once more with JAX returns NaN wherever two principal stretches coincide, the rest
+state included.
 The experimental `newton_mk` solver has CUDA kernels for every model listed here (see its section).
 
 Dirichlet `components` are sandboxed expressions evaluated per step. Besides time `t` they
@@ -372,6 +404,34 @@ problem_seen, state, carry, min_toi = solver.step(problem, state, carry)
 Everything a timestep needs *around* the solve -- the inertial target, Dirichlet targets,
 host-side contact detection, velocity update, sinks -- lives in `stepping` and is shared.
 
+| Solver | Select with | Runs on | Use it when | Limits |
+|---|---|---|---|---|
+| VBD | default (`solver.type: vbd`) | CPU or GPU | always works; the reference path | approaches the minimiser, does not reach it |
+| [NeDO](#nedo-a-learned-iterative-solver) | `solver.type: nedo` + a checkpoint | CPU or GPU | trying the learned optimizer | no convergence guarantee; needs the `train` extra |
+| [`newton_mk`](#newton-krylov-megakernel-experimental) | `solver.type: newton_mk` or `--solver newton_mk` | NVIDIA GPU only | steps converged to a tolerance, fast, with a step gradient | experimental; float64, cubic contact, a one-time CUDA build |
+
+### Static equilibrium
+
+`solve_static` returns the equilibrium of a problem under its load and Dirichlet data,
+for any material model: a VBD warm start at a very large time step, then a Newton-CG
+polish to the exact discrete minimiser.
+
+```python
+import diff_vbd as dv
+
+result = dv.solve_static(problem)
+result.position          # (V, 3) equilibrium positions
+result.converged         # whether the certificate reached its target
+result.gradient_ratio    # the certificate: about 1e-10 or below after a successful polish
+result.reason            # "converged", "round-off floor", "line search failed", ...
+```
+
+The call does not raise when it stops short: check `converged` (or `gradient_ratio`)
+instead of assuming convergence. The ratio is the largest free-vertex gradient over the
+load scale, or, for a body held deformed by its Dirichlet data with no load, over the
+elastic force scale (`force_scale`). It needs float64 and does not handle active contact
+or rigid regions (`solver/static.py`).
+
 ### NeDO: a learned iterative solver
 
 `solver/nedo/` implements the Neural Deformable Optimizer (Zhou, Zhou, Cao, Macklin, Chen).
@@ -468,6 +528,13 @@ uv run python -m diff_vbd.solver.nedo.train --out runs/nedo --steps 500000
 uv run python -m diff_vbd.solver.nedo.evaluate --checkpoint runs/nedo/latest.eqx
 ```
 
+The command above uses the trainer's defaults (Muon, learning rate 1e-4, two templates per
+scene kind, seed 0). The shipped checkpoint was trained with `--optimizer adam
+--learning-rate 3e-4 --templates-per-kind 3 --seed 1`; a checkpoint's header records the
+arguments of its run. `--resume CHECKPOINT` continues from the checkpoint's weights and
+step count (learning-rate schedule and horizon curriculum included; `--steps` stays the
+total); the optimizer's moments are not saved and start fresh.
+
 Training is unsupervised, as in the paper: a pool of simulation instances each advance one
 optimisation iteration per training step, and the loss is G after that one learned update.
 No reference solver and no simulation data are involved. The scenes are procedural
@@ -506,13 +573,18 @@ solver.last_report      # converged, passes, cg_iterations, residual, threshold,
 
 **Build.** The libraries are compiled from `src/diff_vbd/solver/newton_mk/cuda/` into
 `$DIFF_VBD_NEWTON_MK_BUILD` (default `~/.cache/diff_vbd/newton_mk/<source hash>`) together
-with a `manifest.json` recording the source hash, compiler, flags and jaxlib version. The
+with a `manifest.json` recording the source hash, compiler, flags, jaxlib version and the
+SHA-256 of each library. The
 build looks for an nvcc whose CUDA major version is the JAX plugin's (`$NVCC`, `PATH`,
 `/usr/local/cuda*/bin`; `--nvcc` names one, which matters when several toolkits of that
 major version are installed) and targets the least capable GPU `nvidia-smi` lists; on a
 machine without the GPU, pass `--arch`. At load time a missing directory, a manifest
-that does not match the sources or the running jaxlib, or a build for a newer GPU than
-this machine's raises `NewtonMkLibraryError` with the build command in the message.
+that does not match the sources or the running jaxlib, a library file that is not the one
+the manifest records (an interrupted rebuild leaves no manifest at all), or a build for a
+newer GPU than this machine's raises `NewtonMkLibraryError` with the build command in the
+message. The libraries are native code loaded into the process: keep the build directory
+writable by you alone. A directory or library that every user can write to, or that
+belongs to another user, is refused.
 `tools/newton_mk_gpu_check.sh` builds and runs the GPU tests in one command.
 
 **Options** (`solver.newton_mk` in the YAML, or `NewtonMkOptions`). The defaults are the
@@ -551,7 +623,11 @@ grad_mu = jax.grad(lambda mu: loss(step(mu, lam, state.position, state.velocity)
 - *Trust tolerance:* the rule is exact only at a converged state. It is checked against
   finite differences at `stop_ratio` 1e-6 (relative error 2.4e-7 or better on the
   checked scenes; at 1e-4 it rises to as much as 7.8e-6), so `differentiable_step` refuses a solver
-  with a looser stop ratio, and by default refuses a step that did not converge.
+  with a looser stop ratio, and by default refuses any step whose final residual is above
+  1e-6 of its start residual, whatever the solver reported: a step accepted through the
+  stall exit, the round-off floor or `stop_absolute` can end above it. With
+  `require_converged=False` it takes the step and the adjoint as they are, whatever
+  `on_not_converged` says; `step.last.carry.report` holds the residual.
 - *Eager only:* the forward pass runs on concrete values. Use it under `jax.grad` or
   `jax.vjp`, not inside `jit`, `vmap` or `scan`.
 
@@ -653,15 +729,28 @@ step against 7.6 recorded, stack of ten 21.1 against 22.9, 280K bar 184.7 agains
 ## Testing
 
 ```bash
-uv run pytest
+uv sync --extra dev --extra train --extra viz
+uv run pytest                          # the CPU suite
+uv run pytest tests/test_materials.py  # one file
 ```
 
-The test suite is self-contained: it synthesizes small meshes in temp directories, so no
-external data files are required.
+Most tests synthesize small meshes in temp directories. The validation suite
+(`tests/test_validation.py`) reads the meshes under `assets/validation`, and the trained-NeDO
+tests read `assets/nedo/nedo.eqx`; both ship with the repository, and those tests skip when
+the files are absent. The whole suite takes over an hour on one machine;
+`tests/test_validation.py` and `tests/test_contact.py` are most of that.
 
-Every pull request runs this suite on CPU (`.github/workflows/cpu-tests.yml`, one job per
-test file). Locally it needs the `dev`, `train` and `viz` extras:
-`uv sync --extra dev --extra train --extra viz`.
+**CI.** Every pull request and every push to `main` runs the suite on CPU
+(`.github/workflows/cpu-tests.yml`), one job per test file, in about 50 minutes. The
+final job, `CPU tests`, is the check that `main` requires before a merge.
+
+**GPU tests are not in CI.** The tests of the `newton_mk` solver (`tests/test_newton_mk.py`,
+marker `cuda`) skip themselves without a CUDA device. After any change under
+`src/diff_vbd/solver/newton_mk/`, run them on a GPU machine:
+
+```bash
+tools/newton_mk_gpu_check.sh           # builds the CUDA libraries, then runs the GPU tests
+```
 
 ## Validation
 
@@ -723,7 +812,9 @@ src/diff_vbd/        # the installable package
   config/            #   YAML config loading
   setup/             #   mesh & selector I/O, topology, boundary conditions
   problems/          #   ready-made problem builders (e.g. cantilever)
-  solver/            #   stable Neo-Hookean materials, energies, contact, time stepping
+  solver/            #   materials, energies, contact, time stepping
+    constitutive.py  #     the material models beyond stable Neo-Hookean
+    static.py        #     static equilibrium: VBD warm start and Newton-CG polish
     stepping.py      #     solver-agnostic timestep scaffolding and the Solver interface
     vbd.py           #     Vertex Block Descent
     nedo/            #     Neural Deformable Optimizer: network, solver, training, evaluation
@@ -739,4 +830,5 @@ assets/nedo/         # trained NeDO checkpoint
 tests/               # unit tests
 benchmarks/          # speed table of the experimental newton_mk solver
 tools/               # newton_mk_gpu_check.sh: build the CUDA libraries and run the GPU tests
+.github/workflows/   # CI: the CPU test suite on every pull request
 ```

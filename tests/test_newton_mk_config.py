@@ -209,6 +209,150 @@ class LawRecordTests(unittest.TestCase):
         self.assertIsNotNone(build_solver(dataclasses.replace(config, material=material)))
 
 
+class LawShapeTests(unittest.TestCase):
+    """The static shape the kernels branch on, and the check of a record against it."""
+
+    def test_the_shape_and_record_length_of_each_law(self):
+        from diff_vbd.solver import constitutive
+        from diff_vbd.solver.newton_mk import laws
+
+        cases = [
+            (None, (laws.STABLE_NEO_HOOKEAN, 0, 0)),
+            (constitutive.mooney_rivlin(0.3, 0.1), (laws.POLYNOMIAL, 2, 2)),
+            (constitutive.yeoh(1.0, -0.05, 0.01), (laws.POLYNOMIAL, 4, 1)),
+            (constitutive.gent(30.0), (laws.GENT, 0, 0)),
+            (constitutive.ogden([1.3, 0.012, -0.02], [1.3, 5.0, -2.0]), (laws.OGDEN, 3, 0)),
+            (constitutive.st_venant_kirchhoff(), (laws.ST_VENANT_KIRCHHOFF, 0, 0)),
+        ]
+        for law, dims in cases:
+            with self.subTest(law=type(law).__name__, dims=dims):
+                self.assertEqual(laws.law_dims(law), dims)
+                self.assertEqual(laws.law_record(law).shape, (laws.record_length(law),))
+
+    def test_a_record_of_another_law_is_refused(self):
+        from diff_vbd.solver import constitutive
+        from diff_vbd.solver.newton_mk import laws
+
+        gent, ogden = constitutive.gent(30.0), constitutive.ogden([1.3, 0.012], [1.3, 5.0])
+        self.assertEqual(laws.checked_record(gent, None).shape, (laws.HEAD + 2,))
+        self.assertIs(laws.checked_record(gent, record := laws.law_record(gent)), record)
+        for law, stale in ((gent, laws.law_record(ogden)), (ogden, laws.law_record(gent)),
+                           (None, laws.law_record(gent)), (ogden, laws.law_record(None))):
+            with self.assertRaisesRegex(ValueError, "another constitutive law"):
+                laws.checked_record(law, stale)
+
+
+class CoarseSpaceTests(unittest.TestCase):
+    """The coarse node lists, built without the dense node-by-vertex array (NumPy only)."""
+
+    def test_the_sparse_lists_are_the_dense_weights(self):
+        import numpy as np
+
+        from diff_vbd.solver.newton_mk import coarse
+
+        rng = np.random.default_rng(3)
+        # Two bodies: a box of random points with its corners, and a flat sheet (one degenerate axis)
+        # holding vertices exactly on grid nodes, edges and faces.
+        box = np.concatenate([rng.uniform(0.0, 1.0, (200, 3)) * [2.0, 1.0, 0.5],
+                              np.array(np.meshgrid([0.0, 2.0], [0.0, 1.0], [0.0, 0.5])).reshape(3, -1).T])
+        sheet = np.array(np.meshgrid(np.linspace(0.0, 1.0, 5), np.linspace(0.0, 1.0, 5), [3.0])).reshape(3, -1).T
+        rest = np.concatenate([box, sheet])
+        component = np.concatenate([np.zeros(len(box), int), np.ones(len(sheet), int)])
+        for cells in (1, 2, 4):
+            with self.subTest(cells=cells):
+                dense = coarse.coarse_weights(rest, component, 2, cells)
+                nodes, values, count = coarse.vertex_nodes(rest, component, 2, cells)
+                self.assertEqual(count, dense.shape[0])
+                self.assertEqual(nodes.shape[1], int((dense > 0.0).sum(axis=0).max()))
+                rebuilt = np.zeros_like(dense)
+                np.add.at(rebuilt, (nodes, np.arange(rest.shape[0])[:, None]), values)
+                np.testing.assert_allclose(rebuilt, dense, rtol=0.0, atol=1.0e-15)
+                np.testing.assert_allclose(values.sum(axis=1), 1.0, rtol=0.0, atol=1.0e-14)  # partition of unity
+                self.assertTrue(np.all(np.diff(values, axis=1) <= 0.0))  # largest weight first
+                self.assertTrue(np.all(np.diff(np.sort(nodes, axis=1), axis=1) > 0))  # distinct nodes
+                self.assertTrue(np.all((nodes >= 0) & (nodes < count)))
+                # The same lists as the dense route gives, up to the order of equal weights.
+                old_nodes, old_values = coarse.top_nodes(dense)
+                np.testing.assert_allclose(old_values, values, rtol=0.0, atol=1.0e-15)
+                self.assertTrue(np.all((old_nodes == nodes) | (np.abs(values) < 1.0e-15)
+                                       | np.isclose(values, np.roll(values, 1, axis=1))
+                                       | np.isclose(values, np.roll(values, -1, axis=1))))
+
+    def test_one_vertex_and_one_cell(self):
+        import numpy as np
+
+        from diff_vbd.solver.newton_mk import coarse
+
+        nodes, values, count = coarse.vertex_nodes(np.zeros((1, 3)), np.zeros(1, int), 1, 1)
+        self.assertEqual((nodes.tolist(), values.tolist(), count), ([[0]], [[1.0]], 1))
+
+
+class HostLogicTests(unittest.TestCase):
+    """What the solver and the gradient decide on the host from a step's numbers (no GPU)."""
+
+    @staticmethod
+    def _report(**changes):
+        from diff_vbd.solver.newton_mk.solver import StepReport
+
+        values = dict(converged=True, passes=3, cg_iterations=9, residual=1.0e-9, threshold=1.0e-8,
+                      start_residual=1.0e-2, guess_residual=1.0e-2, pairs_found=0, rebuilt=False)
+        return StepReport(**{**values, **changes})
+
+    def test_the_gradient_is_trusted_on_the_residual_not_on_the_solvers_verdict(self):
+        from diff_vbd.solver.newton_mk.gradient import step_is_trusted
+
+        self.assertTrue(step_is_trusted(self._report()))
+        # At the ratio: trusted. A stall the solver accepts on the rounding floor, above it: not.
+        self.assertTrue(step_is_trusted(self._report(residual=GRADIENT_TRUST_STOP_RATIO * 1.0e-2)))
+        self.assertFalse(step_is_trusted(self._report(residual=1.0e-7, stalled=True)))
+        # Accepted by stop_absolute or the round-off floor of the stop test, above the ratio: not.
+        self.assertFalse(step_is_trusted(self._report(residual=1.0e-3, threshold=1.0e-2)))
+        self.assertFalse(step_is_trusted(self._report(converged=False)))
+        self.assertFalse(step_is_trusted(self._report(residual=float("nan"))))
+        self.assertTrue(step_is_trusted(self._report(residual=0.0, start_residual=0.0, passes=0)))
+
+    def test_a_stall_counts_as_converged_only_with_sound_directions(self):
+        import numpy as np
+
+        from diff_vbd.solver.newton_mk.solver import _at_rounding_floor
+
+        rows = np.zeros((8, 10))
+        self.assertTrue(_at_rounding_floor(rows, 6))
+        self.assertFalse(_at_rounding_floor(rows, 0))  # the exit is off
+        self.assertFalse(_at_rounding_floor(rows[:5], 6))  # fewer passes than the exit needs
+        rows[-1, 9] = 1.0  # one of the last passes had a bad direction
+        self.assertFalse(_at_rounding_floor(rows, 6))
+        rows[-1, 9], rows[0, 9] = 0.0, 1.0  # an early one does not count
+        self.assertTrue(_at_rounding_floor(rows, 6))
+
+    def test_a_step_takes_the_not_converged_policy_per_call(self):
+        from diff_vbd.solver.newton_mk.solver import NewtonMkSolver
+
+        with self.assertRaisesRegex(ValueError, "on_not_converged"):
+            NewtonMkSolver().step(None, None, None, on_not_converged="ignore")
+
+    def test_yaml_flags_must_be_booleans(self):
+        from diff_vbd.config.loader import _parse_contact_config
+
+        self.assertFalse(_parse_contact_config({"enabled": False}).enabled)
+        self.assertTrue(_parse_contact_config({"self_collision": 1}).self_collision)
+        for key in ("enabled", "use_barrier", "self_collision", "self_collision_ccd"):
+            with self.assertRaisesRegex(ValueError, f"contact.{key} must be true or false"):
+                _parse_contact_config({key: "false"})  # bool("false") is True
+
+    def test_the_cli_needs_a_config_and_does_not_offer_nedo(self):
+        from unittest import mock
+
+        from diff_vbd import cli
+
+        for arguments in (["diff-vbd"], ["diff-vbd", "--config", "scene.yaml", "--solver", "nedo"]):
+            with mock.patch.object(sys, "argv", arguments), mock.patch.object(sys, "stderr"):
+                with self.assertRaises(SystemExit):
+                    cli.parse_args()
+        with mock.patch.object(sys, "argv", ["diff-vbd", "--config", "scene.yaml", "--solver", "newton_mk"]):
+            self.assertEqual(cli.parse_args().solver, "newton_mk")
+
+
 class LibraryTests(unittest.TestCase):
     """The loader's error, which needs neither a GPU nor a compiler."""
 
@@ -253,11 +397,12 @@ class LibraryTests(unittest.TestCase):
         from diff_vbd.solver.newton_mk import library
 
         with tempfile.TemporaryDirectory() as directory:
-            manifest = dict(source_hash=library.source_hash("sm_89", ()), arch="sm_89", defines=[], jaxlib="9.9.9",
-                            cuda_major=13)
-            (pathlib.Path(directory) / "manifest.json").write_text(json.dumps(manifest))
             for name in library.LIBRARIES:
                 (pathlib.Path(directory) / f"lib{name}.so").write_bytes(b"")
+            manifest = dict(source_hash=library.source_hash("sm_89", ()), arch="sm_89", defines=[], jaxlib="9.9.9",
+                            cuda_major=13, libraries={name: library.file_hash(pathlib.Path(directory) / f"lib{name}.so")
+                                                      for name in library.LIBRARIES})
+            (pathlib.Path(directory) / "manifest.json").write_text(json.dumps(manifest))
             with mock.patch.dict(os.environ, {library.BUILD_VARIABLE: directory}), \
                     mock.patch.object(library, "jaxlib_cuda", return_value=("9.9.9", 13)):
                 with mock.patch.object(library, "device_arch", return_value="sm_75"):
@@ -266,6 +411,95 @@ class LibraryTests(unittest.TestCase):
                 for device in ("sm_89", "sm_90", None):  # same, newer, or unknown: accepted
                     with mock.patch.object(library, "device_arch", return_value=device):
                         self.assertEqual(library.check()["arch"], "sm_89")
+
+    def _valid_build(self, directory):
+        import json
+        import pathlib
+
+        from diff_vbd.solver.newton_mk import library
+
+        directory = pathlib.Path(directory)
+        for name in library.LIBRARIES:
+            (directory / f"lib{name}.so").write_bytes(name.encode())
+        manifest = dict(source_hash=library.source_hash("sm_89", ()), arch="sm_89", defines=[], jaxlib="9.9.9",
+                        cuda_major=13, libraries={name: library.file_hash(directory / f"lib{name}.so")
+                                                  for name in library.LIBRARIES})
+        (directory / "manifest.json").write_text(json.dumps(manifest))
+        return manifest
+
+    def test_a_library_that_is_not_the_one_built_is_refused(self):
+        import json
+        import pathlib
+        import tempfile
+        from unittest import mock
+
+        from diff_vbd.solver.newton_mk import library
+
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(library, "jaxlib_cuda", return_value=("9.9.9", 13)), \
+                mock.patch.object(library, "device_arch", return_value="sm_89"):
+            path = pathlib.Path(directory)
+            manifest = self._valid_build(path)
+            self.assertEqual(library.check(path)["arch"], "sm_89")
+            # A library replaced after the build (a failed rebuild, a copy from another build).
+            (path / "libstep.so").write_bytes(b"other")
+            with self.assertRaisesRegex(library.NewtonMkLibraryError, "libstep.so is not the file the manifest records"):
+                library.check(path)
+            # A manifest from before the hashes were recorded.
+            self._valid_build(path)
+            del manifest["libraries"]
+            (path / "manifest.json").write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(library.NewtonMkLibraryError, "records no library hashes"):
+                library.check(path)
+            # A manifest that is JSON but not a manifest.
+            (path / "manifest.json").write_text("[]")
+            with self.assertRaisesRegex(library.NewtonMkLibraryError, "not a build manifest"):
+                library.check(path)
+
+    @unittest.skipUnless(hasattr(os, "getuid"), "POSIX permissions")
+    def test_a_build_others_can_write_to_is_refused(self):
+        import pathlib
+        import tempfile
+        from unittest import mock
+
+        from diff_vbd.solver.newton_mk import library
+
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(library, "jaxlib_cuda", return_value=("9.9.9", 13)), \
+                mock.patch.object(library, "device_arch", return_value="sm_89"):
+            path = pathlib.Path(directory)
+            self._valid_build(path)
+            (path / "libpair.so").chmod(0o666)
+            with self.assertRaisesRegex(library.NewtonMkLibraryError, "libpair.so is writable by every user"):
+                library.check(path)
+            (path / "libpair.so").chmod(0o644)
+            path.chmod(0o777)
+            with self.assertRaisesRegex(library.NewtonMkLibraryError, "writable by every user"):
+                library.check(path)
+            path.chmod(0o700)
+            self.assertEqual(library.check(path)["arch"], "sm_89")
+
+    def test_a_failed_build_leaves_no_valid_manifest(self):
+        import pathlib
+        import subprocess
+        import tempfile
+        from unittest import mock
+
+        from diff_vbd.solver.newton_mk import build, library
+
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(library, "jaxlib_cuda", return_value=("9.9.9", 13)), \
+                mock.patch.object(library, "device_arch", return_value="sm_89"), \
+                mock.patch.object(build, "find_nvcc", return_value="/nowhere/nvcc"), \
+                mock.patch.object(build, "nvcc_version", return_value=("13.0.0", 13)):
+            path = pathlib.Path(directory)
+            self._valid_build(path)
+            with mock.patch.object(build.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "nvcc")):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    build.build(out=directory, arch="sm_89")
+            self.assertFalse((path / "manifest.json").exists())
+            with self.assertRaisesRegex(library.NewtonMkLibraryError, "no CUDA libraries"):
+                library.check(path)
 
     def test_the_build_asks_for_an_architecture_it_cannot_detect(self):
         from unittest import mock

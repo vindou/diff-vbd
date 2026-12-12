@@ -61,8 +61,43 @@ def _parse_arguments(argv=None):
     parser.add_argument("--precision", choices=("float32", "float64"), default="float32")
     parser.add_argument("--log-every", type=int, default=500)
     parser.add_argument("--checkpoint-every", type=int, default=10_000)
-    parser.add_argument("--resume", default=None, help="Checkpoint to start from.")
+    parser.add_argument(
+        "--resume",
+        default=None,
+        help=(
+            "Checkpoint to continue from: its weights, and its step count, from which the "
+            "learning-rate schedule, the horizon curriculum and the step numbering go on. "
+            "The optimizer's moments are not in a checkpoint and start fresh, and the "
+            "instance pool is drawn anew."
+        ),
+    )
     return parser.parse_args(argv)
+
+
+def recorded_arguments(arguments) -> dict:
+    """The arguments as a checkpoint records them: directories by name, not by absolute path.
+
+    A checkpoint is a file that gets shared; where it was trained (a home directory, a
+    user name) is not part of what it is.
+    """
+    recorded = dict(vars(arguments))
+    for key in ("out", "resume"):
+        if recorded.get(key) is not None:
+            recorded[key] = pathlib.PurePath(str(recorded[key])).name
+    return recorded
+
+
+def resume_step(header: dict, steps: int) -> int:
+    """The training step a checkpoint with this header was saved at (0 if it records none)."""
+    step = header.get("metadata", {}).get("step", 0)
+    if not isinstance(step, int) or isinstance(step, bool) or step < 0:
+        raise ValueError(f"the checkpoint records step {step!r}, not a step count")
+    if step >= steps:
+        raise ValueError(
+            f"the checkpoint is at step {step}, and --steps is {steps}: nothing left to train "
+            f"(--steps is the total, not the number of further steps)"
+        )
+    return step
 
 
 ITERATION_BUDGETS = (10, 20, 30)
@@ -96,7 +131,7 @@ def main(argv=None):
     from diff_vbd.model import SimulationState
     from diff_vbd.setup.boundary_conditions import evaluate_dirichlet_targets
     from diff_vbd.solver.nedo import scenes
-    from diff_vbd.solver.nedo.checkpoint import load_network, save_network
+    from diff_vbd.solver.nedo.checkpoint import load_network, read_header, save_network
     from diff_vbd.solver.nedo.network import NedoNetwork, parameter_count
     from diff_vbd.solver.nedo.solver import (
         INITIAL_SCALE_FRACTION,
@@ -129,7 +164,10 @@ def main(argv=None):
             flush=True,
         )
 
+    first_step = 0
     if arguments.resume:
+        first_step = resume_step(read_header(arguments.resume), arguments.steps)
+        print(f"resuming from {arguments.resume} at step {first_step}", flush=True)
         network = load_network(
             arguments.resume,
             history_length=arguments.history_length,
@@ -151,10 +189,12 @@ def main(argv=None):
         arguments.steps,
         alpha=arguments.final_learning_rate / arguments.learning_rate,
     )
+    # The optimizer counts its own updates from zero; a resumed run is ``first_step`` in.
+    resumed_schedule = lambda count: schedule(count + first_step)  # noqa: E731
     if arguments.optimizer == "muon":
-        optimizer = optax.contrib.muon(schedule)
+        optimizer = optax.contrib.muon(resumed_schedule)
     else:
-        optimizer = optax.adam(schedule)
+        optimizer = optax.adam(resumed_schedule)
     # The loop carries the network as its arrays alone. ``static`` -- the structure and
     # everything that is not a trained array -- is fixed, and is closed over by the two
     # jitted functions below. That lets them be plain ``jax.jit``: Equinox's
@@ -400,7 +440,7 @@ def main(argv=None):
     new_instance = timed("new_instance", new_instance)
     commit_timestep = timed("commit", commit_timestep)
 
-    pool = [new_instance(0) for _ in range(arguments.pool_size)]
+    pool = [new_instance(first_step) for _ in range(arguments.pool_size)]
     phase_seconds.update(dict.fromkeys(phase_seconds, 0.0))
 
     # ---- the loop --------------------------------------------------------------------
@@ -414,10 +454,10 @@ def main(argv=None):
         save_network(
             out / name,
             eqx.combine(parameters, static),
-            metadata={"step": step, "arguments": vars(arguments)},
+            metadata={"step": step, "arguments": recorded_arguments(arguments)},
         )
 
-    for step in range(1, arguments.steps + 1):
+    for step in range(first_step + 1, arguments.steps + 1):
         chosen = rng.choice(len(pool), size=min(arguments.batch_size, len(pool)), replace=False)
         # Issue every instance's iteration and the parameter update without waiting on
         # any of them, then read all the reports back at once.

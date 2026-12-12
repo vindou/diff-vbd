@@ -1,7 +1,9 @@
 """Build the solver's CUDA libraries: ``python -m diff_vbd.solver.newton_mk.build``.
 
 Compiles ``cuda/*.cu`` with nvcc against the FFI header of the installed jaxlib and writes
-``manifest.json`` beside the libraries (source hash, flags, nvcc and CUDA version, jaxlib version).
+``manifest.json`` beside the libraries (source hash, flags, nvcc and CUDA version, jaxlib version,
+and the SHA-256 of every library). The old manifest is removed before the first compile and the new
+one appears only after the last, so an interrupted or failed build leaves a directory the loader refuses.
 Refuses to build when nvcc's CUDA major differs from the one jaxlib's CUDA plugin was built for.
 
   --nvcc PATH      compiler (default: $NVCC, nvcc on PATH, /usr/local/cuda*/bin/nvcc; the first one whose
@@ -89,6 +91,8 @@ def build(nvcc: str | None = None, out: str | None = None, arch: str | None = No
     else:
         directory = library.cache_dir()
     directory.mkdir(parents=True, exist_ok=True)
+    manifest_path = directory / "manifest.json"
+    manifest_path.unlink(missing_ok=True)  # until this build finishes, the directory holds no valid build
     commands = {}
     for name, (source, fmad) in library.LIBRARIES.items():
         command = [nvcc, *library.COMMON_FLAGS, f"-fmad={'true' if fmad else 'false'}", f"-arch={arch}",
@@ -98,8 +102,11 @@ def build(nvcc: str | None = None, out: str | None = None, arch: str | None = No
         subprocess.run(command, check=True)
         commands[name] = " ".join(command)
     manifest = dict(source_hash=digest, arch=arch, defines=list(defines), nvcc=version, cuda_major=cuda_major,
-                    jaxlib=jaxlib, built=datetime.datetime.now().isoformat(timespec="seconds"), commands=commands)
-    (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+                    jaxlib=jaxlib, built=datetime.datetime.now().isoformat(timespec="seconds"), commands=commands,
+                    libraries={name: library.file_hash(directory / f"lib{name}.so") for name in library.LIBRARIES})
+    partial = directory / "manifest.json.partial"
+    partial.write_text(json.dumps(manifest, indent=2) + "\n")
+    os.replace(partial, manifest_path)
     print(f"built {len(commands)} libraries in {directory} (sources {digest}, {arch}, nvcc {version}, jaxlib {jaxlib})")
     return directory
 
@@ -115,6 +122,9 @@ def main(argv=None) -> int:
         build(arguments.nvcc, arguments.out, arguments.arch, tuple(arguments.define))
     except library.NewtonMkLibraryError as error:
         print(f"error: {error}", file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as error:
+        print(f"error: the compiler failed ({error}); no manifest was written", file=sys.stderr)
         return 1
     return 0
 

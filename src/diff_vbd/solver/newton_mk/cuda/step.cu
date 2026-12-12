@@ -106,6 +106,7 @@ struct SA {
   // single-precision PCG: float CG vectors and float copies of the operator, as in pcgs.cu
   int single;
   int law_kind;  // 0: stable Neo-Hookean; else elastic.cu's LAW_* of the record ``law``
+  elc::LawDims dims;  // the law's validated shape
   int tstride;   // doubles of per-tet state in ``ts``
   int own;      // 1: measure the stop threshold and truncate the first iterate here (stages A and B)
   int stall;    // passes without a tenth's improvement (and no truncation) after which the loop exits; 0: never
@@ -437,7 +438,7 @@ __device__ void dat_item(const SA& a, const double* anchor, const double* disp, 
 __device__ __forceinline__ void tet_store(const SA& a, int e) {
   double* st = a.ts + (size_t)a.tstride * (size_t)e;
   if (a.law_kind) {
-    elc::law_store(a.x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], a.law, st);
+    elc::law_store(a.x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], a.law, a.dims, st);
     return;
   }
   elc::TetState o;
@@ -633,7 +634,7 @@ __device__ __forceinline__ void energy_phase(const SA& a, const prc::Params& P, 
   for (long long v = sid; v < a.n; v += stride) en += vertex_terms(a, P, (int)v, x + 3 * v, nullptr, nullptr);
   for (long long e = sid; e < a.nt; e += stride) {
     if (a.law_kind) {
-      en += elc::law_energy(x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], a.law);
+      en += elc::law_energy(x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], a.law, a.dims);
     } else {
       elc::TetState o;
       elc::tet_state(x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], o);
@@ -731,7 +732,7 @@ __global__ void step_kernel(SA a) {
   unsigned long long phase_ns = step_ns();
 #endif
 
-  int k = 0, np = 0, found_max = 0, detections = 0, converged = 0;
+  int k = 0, np = 0, found_max = 0, detections = 0, converged = 0, nonfinite = 0;
   double last_free = 0.0;  // the free residual of the latest stop test (stats[3])
   int stalled = 0, flat = 0;  // stall exit (a.stall > 0): thread 0 counts, everyone reads info[5] after a barrier
   double best = 1.0e300;
@@ -971,6 +972,12 @@ __global__ void step_kernel(SA a) {
       continue;
     }
     last_free = free_rms;
+    // A residual that is not finite cannot recover: leave now (every thread reads the same sum) and
+    // let the host raise, instead of running the pass budget out on NaNs.
+    if (!isfinite(free_rms)) {
+      nonfinite = 1;
+      break;
+    }
     if (free_rms <= threshold) {
       converged = 1;
       MARK(13);
@@ -1235,7 +1242,7 @@ __global__ void step_kernel(SA a) {
   }
   if (tid == 0) {
     a.info[0] = k; a.info[1] = found_max; a.info[2] = detections; a.info[3] = converged ? 1 : (stalled ? 2 : 0);
-    a.info[4] = 0; a.info[6] = np;
+    a.info[4] = 0; a.info[5] = stalled; a.info[6] = np; a.info[7] = nonfinite;
     a.stats[0] = min_sq; a.stats[1] = g0; a.stats[2] = gn_norm; a.stats[3] = last_free;
     a.stats[4] = rms_start; a.stats[5] = free_guess; a.stats[6] = threshold; a.stats[7] = 0.0;
   }
@@ -1243,7 +1250,7 @@ __global__ void step_kernel(SA a) {
 
 static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, int32_t max_bt, int32_t capacity,
                            int32_t has_pairs, int64_t table, int32_t single,
-                           int32_t stall, int32_t own, int32_t law_kind,
+                           int32_t stall, int32_t own, int32_t law_kind, int32_t law_n0, int32_t law_n1,
                            ffi::Buffer<ffi::F64> x0, ffi::Buffer<ffi::F64> guess, ffi::Buffer<ffi::F64> target,
                            ffi::Buffer<ffi::F64> prev, ffi::Buffer<ffi::F64> presc, ffi::Buffer<ffi::F64> rest,
                            ffi::Buffer<ffi::F64> mass, ffi::Buffer<ffi::F64> freem, ffi::Buffer<ffi::S32> tets,
@@ -1271,8 +1278,31 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
   a.budget = budget; a.max_cg = max_cg; a.max_bt = max_bt; a.has_pairs = has_pairs; a.stall = stall; a.own = own ? 1 : 0;
   a.nnz = (long long)cols.element_count();
   a.entries = (long long)rnode.element_count();
-  if (law_kind < 0 || law_kind > LAW_SVK) return ffi::Error::InvalidArgument("step: unknown law");
-  if (law_kind != 0 && law.element_count() < LAW_HEAD) return ffi::Error::InvalidArgument("step: law record too short");
+  const long long record = elc::law_record_size(law_kind, law_n0, law_n1);
+  if (record < 0) return ffi::Error::InvalidArgument("step: unknown law or term counts");
+  if (law_kind != 0 && (long long)law.element_count() != record)
+    return ffi::Error::InvalidArgument("step: the law record's length does not match the law");
+  a.dims.kind = law_kind; a.dims.n0 = law_n0; a.dims.n1 = law_n1;
+  if (budget < 0 || max_cg < 0 || max_bt < 0 || capacity < 0 || stall < 0)
+    return ffi::Error::InvalidArgument("step: counts must not be negative");
+  {
+    const size_t n3 = 3 * (size_t)a.n;
+    if (x0.element_count() % 3 || tets.element_count() % 4 || col.element_count() % 11 || tris.element_count() % 3 ||
+        edges.element_count() % 2)
+      return ffi::Error::InvalidArgument("step: an array's length does not match its row width");
+    if (target.element_count() != n3 || prev.element_count() != n3 || presc.element_count() != n3 ||
+        rest.element_count() != n3 || freem.element_count() != n3 || x->element_count() != n3 ||
+        mass.element_count() != (size_t)a.n)
+      return ffi::Error::InvalidArgument("step: vertex arrays do not match x0");
+    if (mu.element_count() != (size_t)a.nt || lam.element_count() != (size_t)a.nt)
+      return ffi::Error::InvalidArgument("step: mu and lam must hold one value per tet");
+    if (a.n > 0 && (a.k < 1 || nodes.element_count() != (size_t)a.k * (size_t)a.n))
+      return ffi::Error::InvalidArgument("step: coarse node lists do not match the mesh");
+    if (values.element_count() != nodes.element_count() || linv.element_count() != (size_t)a.m * (size_t)a.m ||
+        rvert.element_count() != rnode.element_count() || rw.element_count() != rnode.element_count())
+      return ffi::Error::InvalidArgument("step: coarse arrays do not match");
+    if (info->element_count() != 8) return ffi::Error::InvalidArgument("step: info must hold 8 values");
+  }
   a.law_kind = law_kind; a.tstride = law_kind ? LAW_STATE : SNH_STATE; a.law = law.typed_data();
   if (prm.element_count() != 24) return ffi::Error::InvalidArgument("step: 24 parameters expected");
   if (guess.element_count() != x0.element_count()) return ffi::Error::InvalidArgument("step: guess must have x0's shape");
@@ -1368,7 +1398,9 @@ XLA_FFI_DEFINE_HANDLER_SYMBOL(Step, StepImpl,
                                   .Attr<int32_t>("single")      // 1: single-precision PCG (float tail in the double work)
                                   .Attr<int32_t>("stall")       // exit after this many passes without progress; 0: never
                                   .Attr<int32_t>("own")         // 1: the kernel measures its threshold and truncates x0
-                                  .Attr<int32_t>("law_kind")    // 0: stable Neo-Hookean; else a LAW_* of the law record
+                                  .Attr<int32_t>("law_kind")    // 0: stable Neo-Hookean; else a LAW_* (elastic.cu)
+                                  .Attr<int32_t>("law_n0")      // the law's term counts (elastic.cu, LawDims)
+                                  .Attr<int32_t>("law_n1")
                                   .Arg<ffi::Buffer<ffi::F64>>()   // x0 (V, 3): the first iterate (own: before truncation)
                                   .Arg<ffi::Buffer<ffi::F64>>()   // guess (V, 3): where stage B measures (own only)
                                   .Arg<ffi::Buffer<ffi::F64>>()   // inertial target (V, 3)
@@ -1399,7 +1431,7 @@ XLA_FFI_DEFINE_HANDLER_SYMBOL(Step, StepImpl,
                                   .Arg<ffi::Buffer<ffi::F64>>()   // restriction weight (R,)
                                   .Ret<ffi::Buffer<ffi::F64>>()   // x (V, 3)
                                   .Ret<ffi::Buffer<ffi::F64>>()   // rows (budget, 10)
-                                  .Ret<ffi::Buffer<ffi::S32>>()   // info: passes, worst found, detections, 1 converged / 2 stalled, -, stall flag, pairs of the last detection
+                                  .Ret<ffi::Buffer<ffi::S32>>()   // info: passes, worst found, detections, 1 converged / 2 stalled, -, stalled, pairs of the last detection, residual not finite
                                   .Ret<ffi::Buffer<ffi::F64>>()   // stats: min squared distance, g0, last norm, last free residual, start RMS, guess residual, threshold
                                   .Ret<ffi::Buffer<ffi::F64>>()   // double work
                                   .Ret<ffi::Buffer<ffi::S32>>()   // int work

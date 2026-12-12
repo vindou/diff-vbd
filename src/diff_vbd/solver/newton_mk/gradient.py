@@ -16,14 +16,17 @@ respect to the previous position (``differentiable_lag``).
 **When to trust it.** The rule is exact only at a converged state. Measured against finite
 differences on the test scenes, the error is 2e-7 or less when the forward
 step reached a free-residual ratio of ``GRADIENT_TRUST_STOP_RATIO`` (1e-6), and rises to 1e-6..1e-5
-at 1e-4. ``differentiable_step`` refuses a forward step that did not converge, and an adjoint solve
-that met bad curvature or ran out of iterations.
+at 1e-4. ``differentiable_step`` refuses a forward step whose final free residual is above that
+fraction of the step's start residual (``step_is_trusted``), however the solver classified the step:
+a step the solver accepts through its stall exit, its round-off floor or ``stop_absolute`` may end
+above it. It also refuses an adjoint solve that met bad curvature or ran out of iterations.
 
 **Eager only.** The forward step calls the solver on concrete values (it reads device flags on the
 host), so ``differentiable_step`` works under ``jax.grad`` / ``jax.vjp`` but not inside ``jax.jit``.
 """
 
 import dataclasses
+import functools
 
 import jax
 import jax.numpy as jnp
@@ -61,13 +64,27 @@ def _projector(contact, n):
     return jnp.stack([contact.project(jnp.broadcast_to(eye[k], (n, 3))) for k in range(3)], axis=-1)
 
 
+def step_is_trusted(report) -> bool:
+    """Whether the implicit gradient may be taken at the state of a step with this ``StepReport``.
+
+    The step must have converged and its final free residual must be within
+    ``GRADIENT_TRUST_STOP_RATIO`` of the gradient RMS at the step's start. The solver's own
+    ``converged`` is not enough: it also accepts a stall on the line search's rounding floor, the
+    round-off floor of the stop test and ``stop_absolute``, none of which bounds the residual by
+    that ratio. A step that starts and ends at rest (both residuals zero) is trusted.
+    """
+    return bool(report.converged) and bool(report.residual <= GRADIENT_TRUST_STOP_RATIO * report.start_residual)
+
+
+@functools.lru_cache(maxsize=8)
 def make_implicit_gradient(options, adjoint_forcing: float = ADJOINT_FORCING, adjoint_cap: int = ADJOINT_CAP):
     """The jitted rule ``(detected, space, x, mu, lam, previous_position, previous_velocity, cotangent)
     -> ((d_mu, d_lam), (d_previous_position, d_previous_velocity), [adjoint CG iterations, bad curvature])``.
 
     ``detected`` is the problem with the pair set of the converged position ``x``; ``space`` the
     solver's coarse arrays (its stored inverse is not used: the preconditioner is rebuilt from the
-    raw Hessian at ``x``).
+    raw Hessian at ``x``). Cached by its arguments: every ``differentiable_step`` of one solver
+    shares the compiled rule.
     """
     near, probe = options.near_separations, options.probe_separations
 
@@ -127,8 +144,12 @@ def differentiable_step(solver, problem, state, carry=None, *, require_converged
     ``mu`` and ``lam`` are per-tet arrays shaped like ``problem.material.mu``; the previous state
     defaults are ``state.position`` and ``state.velocity``. Returns the ``jax.custom_vjp`` function;
     its ``.last`` attribute holds the most recent ``StepResult`` and ``.last_adjoint`` the adjoint
-    solve's ``(CG iterations, bad curvature)``. With ``require_converged=False`` neither a forward step
-    above its threshold nor a failed adjoint solve raises.
+    solve's ``(CG iterations, bad curvature)``.
+
+    With ``require_converged`` (the default) the forward step must pass ``step_is_trusted`` and the
+    adjoint solve must converge; either failure raises ``RuntimeError``. With
+    ``require_converged=False`` neither raises, whatever the solver's ``on_not_converged`` option
+    says: the step is kept and ``.last.carry.report`` holds its residual.
 
     Forward: ``solver.step`` to its stop ratio. Backward: the implicit rule of this module at the
     converged state. See the module docstring for what is not differentiated, the trust tolerance
@@ -151,12 +172,21 @@ def differentiable_step(solver, problem, state, carry=None, *, require_converged
     def forward(mu, lam, previous_position, previous_velocity):
         nonlocal carry
         problem_, state_ = setting(mu, lam, previous_position, previous_velocity)
-        result = solver.step(problem_, state_, carry)
-        if result.carry.detector is not carry.detector:  # the pair buffer grew: keep the larger one
-            carry = solver.with_detector(carry, result.carry.detector)
-        if require_converged and not result.carry.report.converged:
-            raise RuntimeError("differentiable_step: the forward step did not converge; its implicit gradient is not valid")
+        # The solver's own refusal is switched off: this function decides, on the residual.
+        result = solver.step(problem_, state_, carry, on_not_converged="accept")
+        if result.carry.detector is not carry.detector:  # the pair buffer grew: keep its compiled calls
+            carry = dataclasses.replace(
+                carry, detector=result.carry.detector, step_function=result.carry.step_function,
+                detect_rebuild_function=result.carry.detect_rebuild_function,
+                finish_function=result.carry.finish_function)
         step.last = result
+        report = result.carry.report
+        if require_converged and not step_is_trusted(report):
+            raise RuntimeError(
+                f"differentiable_step: the forward step ended with free residual {report.residual:.3e}, "
+                f"{'converged' if report.converged else 'not converged'}{' through the stall exit' if report.stalled else ''}; "
+                f"the implicit gradient is trusted at {GRADIENT_TRUST_STOP_RATIO:g} of the start residual "
+                f"({report.start_residual:.3e}) or below. Pass require_converged=False to take it anyway.")
         return result.state.position
 
     @jax.custom_vjp

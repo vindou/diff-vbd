@@ -259,6 +259,15 @@ static ffi::Error DetectImpl(cudaStream_t stream, int64_t table, ffi::Buffer<ffi
   int nt = (int)(triangles.element_count() / 3);
   int ne = (int)(edges.element_count() / 2);
   int capacity = (int)pair_type->element_count();
+  if (positions.element_count() % 3 || triangles.element_count() % 3 || edges.element_count() % 2)
+    return ffi::Error::InvalidArgument("detect: an array's length does not match its row width");
+  if (params.element_count() != 3 || pair_vertices->element_count() != 4 * (size_t)capacity ||
+      pair_valid->element_count() != (size_t)capacity || count->element_count() != 1 || min_sq_out->element_count() != 1)
+    return ffi::Error::InvalidArgument("detect: parameter or result sizes do not match");
+  if (work_int->element_count() < 4 + 2 * (size_t)table + (size_t)nt + (size_t)ne ||
+      work_cells->element_count() < 3 * ((size_t)nt + (size_t)ne) ||
+      work_spheres->element_count() < 4 * ((size_t)nt + (size_t)ne))
+    return ffi::Error::InvalidArgument("detect: work buffer too small");
   int mask = (int)table - 1;
   // Work layout (ints): min_sq (u64, first so it is 8-byte aligned) | counter | pad | tri head [table] |
   // edge head [table] | tri next [nt] | edge next [ne]. kernels.py sizes it as 4 + 2 table + nt + ne.

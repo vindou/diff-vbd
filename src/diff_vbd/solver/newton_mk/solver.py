@@ -12,6 +12,7 @@ Experimental and opt-in (``solver.type: newton_mk``); VBD is the package default
 """
 
 import dataclasses
+import functools
 from typing import Any, NamedTuple
 
 import jax
@@ -23,7 +24,7 @@ from diff_vbd.setup.boundary_conditions import evaluate_dirichlet_targets
 from diff_vbd.solver.newton_mk import coarse, kernel, laws
 from diff_vbd.solver.newton_mk.detector import GpuDetector, PairOverflow
 from diff_vbd.solver.newton_mk.kernels import next_power_of_two
-from diff_vbd.solver.newton_mk.options import NewtonMkOptions
+from diff_vbd.solver.newton_mk.options import ON_NOT_CONVERGED, NewtonMkOptions
 from diff_vbd.solver.newton_mk.stepping import (
     adaptive_initial_guess,
     tracks_pairs,
@@ -72,8 +73,10 @@ class StepReport(NamedTuple):
     guess_residual: float
     pairs_found: int
     rebuilt: bool
-    #: The loop left through the stall exit. ``converged`` is then true only if the residual is within
-    #: ``stop_ratio`` of the start residual (the line search's rounding floor, not a failure).
+    #: The loop left through the stall exit. ``converged`` is then true if the residual is within
+    #: ``stop_ratio`` of the start residual, or if the stall sits on the line search's rounding floor
+    #: (``_at_rounding_floor``). The second case puts no bound on ``residual``: read it before relying
+    #: on the state (``gradient.step_is_trusted`` does, for the implicit gradient).
     stalled: bool = False
 
 
@@ -110,8 +113,12 @@ class NewtonMkCarry:
     law: Any = None
 
 
+@functools.lru_cache(maxsize=8)
 def _make_start(options: NewtonMkOptions):
-    """``(problem, state, previous velocity, prescribed) -> (target, guess, first iterate)``, compiled."""
+    """``(problem, state, previous velocity, prescribed) -> (target, guess, first iterate)``, compiled.
+
+    Cached by options, so that every carry of a solver shares one compiled function.
+    """
     adaptive = options.initial_guess == "adaptive"
 
     @jax.jit
@@ -148,7 +155,7 @@ def _make_finish(detector):
 
     ``numbers`` packs what the host reads into one array (every separate scalar read costs about
     0.3 ms): passes, converged, stalled, residual, pairs found, smallest squared distance, positions
-    finite, threshold, start residual, guess residual. ``contact`` is the problem's contact data with
+    finite, threshold, start residual, guess residual, residual not finite. ``contact`` is the problem's contact data with
     the pair set of the kernel's last detection (``None`` without a detector).
     """
 
@@ -159,7 +166,8 @@ def _make_finish(detector):
         numbers = jnp.stack([
             result.passes.astype(f), result.converged.astype(f), result.stalled.astype(f), result.residual.astype(f),
             result.found.astype(f), result.min_sq.astype(f), jnp.all(jnp.isfinite(result.position)).astype(f),
-            jnp.asarray(result.threshold, f), result.start_residual.astype(f), result.guess_residual.astype(f)])
+            jnp.asarray(result.threshold, f), result.start_residual.astype(f), result.guess_residual.astype(f),
+            result.info[7].astype(f)])
         contact = None
         if detector is not None:
             old = problem.contact.state
@@ -251,11 +259,19 @@ class NewtonMkSolver:
             detect_rebuild_function=_make_rebuild(detector, carry.rebuild_function),
             finish_function=_make_finish(detector))
 
-    def step(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry) -> StepResult:
-        """One time step. A step that overflows the pair buffer is run again with a larger one."""
+    def step(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry, *,
+             on_not_converged: str | None = None) -> StepResult:
+        """One time step. A step that overflows the pair buffer is run again with a larger one.
+
+        ``on_not_converged`` overrides the option of the same name for this call (``"raise"`` or
+        ``"accept"``).
+        """
+        policy = self.options.on_not_converged if on_not_converged is None else on_not_converged
+        if policy not in ON_NOT_CONVERGED:
+            raise ValueError(f"on_not_converged must be one of {ON_NOT_CONVERGED}, got {policy!r}")
         while True:
             try:
-                return self._step_once(problem, state, carry)
+                return self._step_once(problem, state, carry, policy)
             except PairOverflow as overflow:
                 wanted = next_power_of_two(2 * overflow.found)
                 if wanted > self.options.pair_capacity_max:
@@ -287,8 +303,10 @@ class NewtonMkSolver:
             space = {**space, "C": inverse, "E": empty}
         return StepSetup(problem, target, prescribed_position, prescribed_velocity, first, guess, space, rebuilt, device)
 
-    def _step_once(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry) -> StepResult:
+    def _step_once(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry,
+                   on_not_converged: str | None = None) -> StepResult:
         options = self.options
+        on_not_converged = options.on_not_converged if on_not_converged is None else on_not_converged
         setup = self.prepare(problem, state, carry)
         result = carry.step_function(
             setup.problem, setup.space, setup.first, setup.target, state.position, setup.prescribed_position, 0.0,
@@ -298,7 +316,7 @@ class NewtonMkSolver:
         velocity, time, numbers, rows, contact = carry.finish_function(
             setup.problem, state, setup.prescribed_velocity, setup.device["query_radius"], result)
         numbers, rows = jax.device_get((numbers, rows))
-        passes, converged, stalled, residual, found, min_sq, finite, threshold, rms_start, free_guess = (
+        passes, converged, stalled, residual, found, min_sq, finite, threshold, rms_start, free_guess, lost = (
             float(value) for value in numbers)
         passes, found = int(passes), int(found)
         # The overflow and intersection checks come first: a step that overflowed is run again.
@@ -306,8 +324,11 @@ class NewtonMkSolver:
             carry.detector.check(found, min_sq, where=f" in the step at time {float(state.time):g}")
         converged = bool(converged) or (bool(stalled) and (
             residual <= options.stop_ratio * rms_start or _at_rounding_floor(rows[:passes], options.stall_passes)))
-        if not bool(finite):
-            raise FloatingPointError(f"newton_mk: non-finite positions in the step at time {float(state.time):g}")
+        if bool(lost) or not bool(finite):
+            # The kernel leaves its loop at the first residual that is not finite.
+            raise FloatingPointError(
+                f"newton_mk: non-finite {'residual' if bool(lost) else 'positions'} in the step at time "
+                f"{float(state.time):g} (after {passes} Newton passes)")
         detected = setup.problem if contact is None else dataclasses.replace(setup.problem, contact=contact)
         report = StepReport(
             converged=bool(converged), passes=passes,
@@ -317,7 +338,7 @@ class NewtonMkSolver:
             pairs_found=int(found), rebuilt=bool(rebuilt), stalled=bool(stalled),
         )
         self.last_report = report
-        if not report.converged and options.on_not_converged == "raise":
+        if not report.converged and on_not_converged == "raise":
             raise NewtonMkNotConverged(
                 f"newton_mk: the step at time {float(state.time):g} ended after {passes} Newton passes with free "
                 f"residual {report.residual:.3e} above its threshold {report.threshold:.3e} "

@@ -81,15 +81,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--config",
         type=Path,
+        required=True,
         help="Path to the YAML simulation config.",
     )
     parser.add_argument(
         "--solver",
-        choices=("vbd", "nedo", "newton_mk"),
+        choices=("vbd", "newton_mk"),
         default=None,
         help=(
             "Override solver.type from the YAML config. Default: the config's value, which "
-            "is vbd when unset. newton_mk is experimental (CUDA only, float64, cubic contact)."
+            "is vbd when unset. newton_mk is experimental (CUDA only, float64, cubic contact). "
+            "The nedo solver is chosen in the config only: it needs solver.nedo.checkpoint."
         ),
     )
     parser.add_argument(

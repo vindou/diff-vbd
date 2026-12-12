@@ -43,11 +43,30 @@ viz = ["h5py>=3.0", "scipy>=1.10"]
 diff-vbd = "diff_vbd.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/gchang/diff-vbd"
-Repository = "https://github.com/gchang/diff-vbd"
+Homepage = "https://github.com/vindou/diff-vbd"
+Repository = "https://github.com/vindou/diff-vbd"
 
+# The wheel carries the package only. The validation meshes (assets/validation), the NeDO
+# checkpoint (assets/nedo) and the example configs live in the repository: work from a checkout
+# (or the sdist, which lists them below) to use them.
 [tool.hatch.build.targets.wheel]
 packages = ["src/diff_vbd"]
+
+# An explicit list: without one, hatchling packs every file git does not ignore, including
+# untracked working notes.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/examples",
+    "/assets",
+    "/benchmarks",
+    "/tools",
+    "/README.md",
+    "/pyproject.toml",
+    "/uv.lock",
+    "/.python-version",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
