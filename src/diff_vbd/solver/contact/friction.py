@@ -20,7 +20,7 @@ import jax
 import jax.numpy as jnp
 
 from diff_vbd.model import ColliderData, ContactParams
-from diff_vbd.solver.contact.barrier import barrier_energy, penalty_energy
+from diff_vbd.solver.contact.barrier import gap_energy
 from diff_vbd.solver.contact.colliders import collider_normal, collider_signed_distance
 from diff_vbd.solver.contact.distances import pair_gap_and_mollifier
 
@@ -42,10 +42,8 @@ def contact_normal_force(
     Both energies return an exactly-zero gradient when ``active`` is false, so an inactive or
     padded slot yields a zero force with no NaN.
     """
-    force = jax.lax.cond(
-        params.use_barrier,
-        lambda: jax.grad(barrier_energy)(gap, params.d_hat, active),
-        lambda: jax.grad(penalty_energy)(gap, params.d_hat, active),
+    force = jax.grad(gap_energy, argnums=2)(
+        params.use_barrier, params.use_cubic, gap, params.d_hat, active
     )
     return params.kappa * jnp.abs(force)
 

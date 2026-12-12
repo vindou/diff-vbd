@@ -181,6 +181,7 @@ def detect_contact_pairs(
     capacity: int,
     band: float | None = None,
     inflation: float = 2.0,
+    reject_intersections: bool = True,
 ):
     """Return padded vertex-triangle and edge-edge pair buffers within ``band``.
 
@@ -197,6 +198,11 @@ def detect_contact_pairs(
     that ``ccd.derive_detection_band`` computes and the sweep's displacement clamp enforces.
     Pass the derived band; the ``inflation * d_hat`` fallback is for callers that have no
     motion (detection at rest, and the tests).
+
+    ``reject_intersections=False`` skips the already-intersecting check (E1). Only a caller
+    that makes no intersection-free claim may pass it: NeDO *training* runs without
+    truncation and deliberately tolerates intersecting states, which the cubic contact
+    energy keeps finite.
     """
     positions = np.asarray(positions, dtype=np.float64)
     triangles = np.asarray(surface_triangles, dtype=np.int64).reshape(-1, 3)
@@ -297,7 +303,8 @@ def detect_contact_pairs(
         pair_vertices, pair_types, squared = _narrow_phase(
             positions, pair_vertices, pair_types, band
         )
-        _reject_existing_intersections(pair_vertices, squared, d_hat)
+        if reject_intersections:
+            _reject_existing_intersections(pair_vertices, squared, d_hat)
 
     found = int(pair_types.shape[0])
     if found > capacity:

@@ -15,6 +15,9 @@ Keeping the line clean is what makes the whole thing jit-able (static shapes), g
 from diff_vbd.solver.contact.barrier import (
     barrier_energy,
     barrier_stiffness,
+    cubic_energy,
+    cubic_stiffness,
+    gap_energy,
     penalty_energy,
 )
 from diff_vbd.solver.contact.ccd import (
@@ -84,6 +87,8 @@ __all__ = [
     "colliding_vertex_mask",
     "contact_normal_force",
     "contact_potential",
+    "cubic_energy",
+    "cubic_stiffness",
     "derive_detection_band",
     "detect_contact_pairs",
     "displacement_clamp_time_of_impact",
@@ -92,6 +97,7 @@ __all__ = [
     "edge_edge_mollifier",
     "edge_edge_mollifier_threshold",
     "filter_sweep",
+    "gap_energy",
     "incident_pair_energy",
     "incident_pair_min_gap",
     "pair_contact_energy",

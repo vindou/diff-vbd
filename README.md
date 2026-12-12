@@ -3,9 +3,22 @@
 A differentiable **Vertex Block Descent (VBD)** solver for soft-body simulation, built on
 [JAX](https://github.com/jax-ml/jax). It loads tetrahedral meshes, assembles boundary
 conditions from selector geometry, and time-integrates a stable Neo-Hookean elastic model
-(Smith et al. 2018) with optional Chebyshev acceleration and line search.
+(Smith et al. 2018) with optional Chebyshev acceleration and line search. A second,
+learned solver -- [NeDO](#nedo-a-learned-iterative-solver) -- minimises the same
+objective and can be swapped in per run.
 
 ## Installation
+
+The repository is a [uv](https://docs.astral.sh/uv/) project with a committed lockfile:
+
+```bash
+uv sync --extra dev --extra train --extra viz            # laptop / CPU
+uv sync --extra dev --extra train --extra viz --extra cuda   # Linux + CUDA 12
+uv run pytest
+```
+
+`train` brings in Equinox and optax, which only the NeDO solver needs. `cuda` is marked
+Linux-only, so the one lockfile serves both a Mac and a GPU host. Plain pip still works:
 
 ```bash
 pip install -e .          # CPU
@@ -305,14 +318,138 @@ contact *detection* (the active set and classifications are frozen inputs, refre
 paper's argument covers — line search on, Chebyshev acceleration off, no contact filter
 rescaling the sweep.
 
+## Solvers
+
+`simulate` takes a `solver=` argument. Leave it out and you get VBD, exactly as before.
+A solver is any object with two methods (`solver/stepping.py`):
+
+```python
+carry = solver.init_carry(problem, state)                 # whatever it remembers between steps
+problem_seen, state, carry, min_toi = solver.step(problem, state, carry)
+```
+
+Everything a timestep needs *around* the solve -- the inertial target, Dirichlet targets,
+host-side contact detection, velocity update, sinks -- lives in `stepping` and is shared.
+
+### NeDO: a learned iterative solver
+
+`solver/nedo/` implements the Neural Deformable Optimizer (Zhou, Zhou, Cao, Macklin, Chen).
+It minimises the same incremental potential G(x) as VBD -- `variational_energy` -- but each
+iteration is one global gradient and one small graph-network pass instead of a 3x3 Newton
+solve per vertex:
+
+```
+g      = grad G(x)                                   # the only physics the network sees
+d, l   = network(g, last 3 gradients, last 3 updates)    # direction per vertex, log-scale per body
+s      = s * exp(l)
+x      = DAT(x + s * d)                              # penetration-free truncation
+```
+
+```python
+from diff_vbd.solver.nedo import NedoSolver
+from diff_vbd.solver.nedo.checkpoint import load_network
+
+solver = NedoSolver(load_network("assets/nedo/nedo.eqx"))
+final_state, history = dv.simulate(problem, state, num_steps=100, solver=solver)
+```
+
+or `solver.type: nedo` in YAML -- see
+[`examples/block_on_plane_nedo.yaml`](examples/block_on_plane_nedo.yaml).
+
+**Contact is different under NeDO, deliberately.** The paper's choices are followed:
+
+* the contact energy is the cubic penalty `kappa * max(d_hat - gap, 0)^3`
+  (`contact.model: cubic`), which is finite under penetration -- the network is trained on
+  it, and `NedoSolver` refuses a log-barrier problem. Its default stiffness is 100x the
+  inertia stiffness at touching (`cubic_stiffness`): matched 1:1 it cannot hold up a
+  resting body's weight;
+* penetration-freedom comes from **Divide and Truncate** (`solver/contact/dat.py`): every
+  nearby primitive pair gets a dividing plane, and each vertex's displacement is scaled back
+  along its own ray so it stays on its side. The scale factor is *per vertex*, so one vertex
+  pressed against an obstacle does not slow the rest of the mesh -- unlike VBD's sweep filter,
+  which scales the whole mesh by one number;
+* pairs are detected within a query radius `r_q` (default `3.5 * d_hat`) and re-detected
+  mid-step whenever a vertex has moved `0.85 * r_q / 2` since the last detection.
+
+Three things this implementation does that the paper does not specify or does not have:
+analytic colliders (given a tangent half-space; the inside of a sphere is cut against the
+ball), Dirichlet vertices (moved to their targets *through* the truncation, so a prescribed
+vertex that would be pushed into contact lags its target), and the correction of the step
+scale after truncation (multiplied by applied/proposed displacement). The learned step scale
+is also bounded -- per iteration and overall -- and the update-history inputs are clipped,
+because over a long rollout an unbounded scale does run away (a body in free fall has
+nothing to solve, and its scale is walked down to rounding level). Rigid regions are not
+supported.
+
+**What to expect.** NeDO has no convergence guarantee: it is a network trained to reduce G,
+and the only hard guarantees are the truncation and a check for non-finite output. A body
+whose gradient is already at rounding level is left alone, so an equilibrium is a fixed
+point. The carry (step scale and history) persists across timesteps, so a step is not a
+function of position and velocity alone.
+
+#### Measured results
+
+`assets/nedo/nedo.eqx` is the shipped checkpoint: 105,028 parameters, 500,000 training
+steps (about four hours on one RTX 4090), Adam at 3e-4 with cosine decay. Against VBD on
+twelve held-out procedural scenes (150-1085 vertices, 20 timesteps each, float64, RTX
+4090), as the factor by which one timestep's solve reduces the RMS gradient of G:
+
+| iterations | NeDO residual | VBD residual | NeDO ms/step | VBD ms/step |
+|-----------:|--------------:|-------------:|-------------:|------------:|
+|          5 |        0.030  |       0.041  |          5.1 |        15.6 |
+|         10 |        0.0025 |       0.0099 |          7.4 |        29.8 |
+|         20 |        9.8e-5 |       2.5e-3 |         12.5 |        58.3 |
+|         30 |        4.0e-6 |       6.8e-4 |         17.3 |        87.3 |
+
+(geometric mean over scenes; no scene failed under either solver). Reproduce with
+`python -m diff_vbd.solver.nedo.evaluate --checkpoint assets/nedo/nedo.eqx`.
+
+What the average hides:
+
+* **Soft, small problems belong to VBD.** Where VBD converges to rounding in a few
+  sweeps, NeDO is orders of magnitude behind it at the same count (a 150-vertex block
+  dropped on a plane, 5 iterations: 4.8e-4 against 3.8e-9), though still converging.
+* **Stiff problems belong to NeDO, given enough iterations.** On a 25x3x3-node
+  cantilever at 1 MPa and 60 Hz: 0.30 against 0.96 at 10 iterations, 0.029 against 0.90
+  at 30.
+* **At 5 iterations on the stiffest scenes NeDO can make a step worse.** Two cantilever
+  scenes average a residual ratio just above 1 at that budget, with single steps as bad
+  as 100x. Ten iterations is the practical minimum.
+* A Muon-trained network (the paper's optimiser, same budget) was consistently a
+  little worse here than Adam: 0.0062 at 10 iterations and 2.2e-5 at 30.
+* The parameter count is 105,028 against the paper's 113,574; the architecture
+  follows the paper's description, and the difference is unexplained.
+
+#### Training
+
+```bash
+uv run python -m diff_vbd.solver.nedo.train --out runs/nedo --steps 500000
+uv run python -m diff_vbd.solver.nedo.evaluate --checkpoint runs/nedo/latest.eqx
+```
+
+Training is unsupervised, as in the paper: a pool of simulation instances each advance one
+optimisation iteration per training step, and the loss is G after that one learned update.
+No reference solver and no simulation data are involved. The scenes are procedural
+tetrahedral bodies (`solver/nedo/scenes.py`): cantilevers, pulled and twisted bars, bodies
+dropped on a plane or a sphere, and stacked bodies in mesh-mesh contact, with material,
+density, timestep, gravity, friction and initial state re-drawn per instance. The paper
+trains on garments; this package has no cloth. The log records, per training step, the
+milliseconds spent issuing device calls, waiting for them, and building instances --
+the loop is arranged to read from the device once per step, which is what its speed
+depends on when the host is slow.
+
 ## Testing
 
 ```bash
-pytest
+uv run pytest
 ```
 
 The test suite is self-contained: it synthesizes small meshes in temp directories, so no
 external data files are required.
+
+Every pull request runs this suite on CPU (`.github/workflows/cpu-tests.yml`, one job per
+test file). Locally it needs the `dev`, `train` and `viz` extras:
+`uv sync --extra dev --extra train --extra viz`.
 
 ## Validation
 
@@ -374,12 +511,17 @@ src/diff_vbd/        # the installable package
   config/            #   YAML config loading
   setup/             #   mesh & selector I/O, topology, boundary conditions
   problems/          #   ready-made problem builders (e.g. cantilever)
-  solver/            #   VBD kinematics, stable Neo-Hookean materials, time integration
+  solver/            #   stable Neo-Hookean materials, energies, contact, time stepping
+    stepping.py      #     solver-agnostic timestep scaffolding and the Solver interface
+    vbd.py           #     Vertex Block Descent
+    nedo/            #     Neural Deformable Optimizer: network, solver, training, evaluation
+    contact/         #     barrier / cubic energies, friction, detection, CCD, DAT truncation
   export/            #   NPZ archives, and streaming XDMF/HDF5 for ParaView
   validation/        #   closed-form references, mesh QA, asset loading
   cli.py             #   `diff-vbd` command-line runner
   runtime_config.py  #   JAX/XLA backend configuration
 examples/            # example YAML configs
 assets/validation/   # author-supplied validation meshes (Gmsh 2.2 binary)
+assets/nedo/         # trained NeDO checkpoint
 tests/               # unit tests
 ```

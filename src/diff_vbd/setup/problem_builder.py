@@ -29,8 +29,12 @@ from diff_vbd.setup.topology import (
     build_surface_topology,
     build_vertex_coloring,
 )
-from diff_vbd.solver.contact.barrier import barrier_stiffness
+from diff_vbd.solver.contact.barrier import barrier_stiffness, cubic_stiffness
 from diff_vbd.solver.contact.colliders import COLLIDER_KINDS
+
+
+#: The contact energies ``assemble_problem`` accepts as ``contact_model``.
+CONTACT_MODELS = ("barrier", "penalty", "cubic")
 
 
 def _as_vector3(value, dtype):
@@ -303,6 +307,7 @@ def _build_contact_data(
     use_barrier: bool,
     contact_enabled: bool,
     dtype,
+    use_cubic: bool = False,
     tets=None,
     num_vertices: int = 0,
     self_collision: bool = False,
@@ -373,6 +378,7 @@ def _build_contact_data(
         enabled=jnp.asarray(
             contact_enabled and (bool(specs) or self_collision), dtype=jnp.bool_
         ),
+        use_cubic=jnp.asarray(use_cubic, dtype=jnp.bool_),
     )
 
     if self_collision:
@@ -470,6 +476,7 @@ def assemble_problem(
     contact_friction_mu: float = 0.0,
     contact_eps_v: float = 1.0e-3,
     contact_use_barrier: bool = True,
+    contact_model: str | None = None,
     contact_enabled: bool = True,
     self_collision: bool = False,
     self_collision_ccd: bool = True,
@@ -570,11 +577,26 @@ def assemble_problem(
             stacklevel=2,
         )
 
+    # ``contact_model`` names the energy; ``contact_use_barrier`` is the older boolean
+    # spelling of the first two and still works when no model is named.
+    if contact_model is None:
+        contact_model = "barrier" if contact_use_barrier else "penalty"
+    if contact_model not in CONTACT_MODELS:
+        raise ValueError(
+            f"contact_model must be one of {sorted(CONTACT_MODELS)}, got {contact_model!r}"
+        )
+    contact_use_barrier = contact_model == "barrier"
+    contact_use_cubic = contact_model == "cubic"
+
     if contact_kappa is None:
-        # Match the barrier's stiffness to the inertia term's, so it resists without
-        # swamping the local solve. See contact.barrier.barrier_stiffness.
+        # Match the contact stiffness to the inertia term's, so it resists without
+        # swamping the solve. The two energies have different units (the cubic is one
+        # power of length higher), so each has its own matching rule.
         average_mass = float(jnp.mean(mass))
-        contact_kappa = barrier_stiffness(average_mass, float(dt), contact_d_hat)
+        if contact_use_cubic:
+            contact_kappa = cubic_stiffness(average_mass, float(dt), contact_d_hat)
+        else:
+            contact_kappa = barrier_stiffness(average_mass, float(dt), contact_d_hat)
 
     contact = _build_contact_data(
         colliders,
@@ -583,6 +605,7 @@ def assemble_problem(
         friction_mu=contact_friction_mu,
         eps_v=contact_eps_v,
         use_barrier=contact_use_barrier,
+        use_cubic=contact_use_cubic,
         contact_enabled=contact_enabled,
         dtype=dtype,
         tets=tets,
