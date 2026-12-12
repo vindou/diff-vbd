@@ -4,6 +4,7 @@ import warnings
 from typing import Iterable, Mapping, Sequence
 
 import numpy as np
+import jax
 import jax.numpy as jnp
 
 from diff_vbd.model import (
@@ -29,6 +30,7 @@ from diff_vbd.setup.topology import (
     build_surface_topology,
     build_vertex_coloring,
 )
+from diff_vbd.solver.constitutive import material_issues
 from diff_vbd.solver.contact.barrier import barrier_stiffness, cubic_stiffness
 from diff_vbd.solver.contact.colliders import COLLIDER_KINDS
 
@@ -463,6 +465,7 @@ def assemble_problem(
     mu=4.638e5,
     lam=4.174e6,
     density=1.0,
+    material_law=None,
     eps=1.0e-6,
     num_iterations: int = 10,
     acceleration_enabled: bool = False,
@@ -539,7 +542,16 @@ def assemble_problem(
         mu=jnp.asarray(mu, dtype=dtype),
         lam=jnp.asarray(lam, dtype=dtype),
         density=jnp.asarray(density, dtype=dtype),
+        law=jax.tree_util.tree_map(
+            lambda leaf: jnp.asarray(leaf, dtype=dtype), material_law
+        ),
     )
+    if material_law is not None:
+        errors, issues = material_issues(material)
+        if errors:
+            raise ValueError("; ".join(errors))
+        for issue in issues:
+            warnings.warn(issue, stacklevel=2)
     solver = SolverOptions(
         dt=jnp.asarray(dt, dtype=dtype),
         external_acceleration=_expand_external_acceleration(

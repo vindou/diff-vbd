@@ -28,6 +28,8 @@ block, and a global scalar is an object it never forms. The dependency is strict
 ``predict_inertial_target`` from ``vbd``.
 """
 
+from functools import partial
+
 import jax
 import jax.numpy as jnp
 
@@ -77,11 +79,13 @@ def inertia_potential(
     return jnp.sum(mass * jnp.sum(residual * residual, axis=-1)) / (2.0 * dt**2)
 
 
-@jax.jit
+@partial(jax.jit, static_argnames=("differentiable_lag",))
 def potential_energy(
     problem: SimulationProblem,
     positions: jnp.ndarray,
     previous_positions: jnp.ndarray,
+    *,
+    differentiable_lag: bool = False,
 ) -> jnp.ndarray:
     """Return E(x): the mesh's elastic plus contact energy at ``positions``.
 
@@ -107,16 +111,19 @@ def potential_energy(
         positions,
         previous_positions,
         problem.solver.dt,
+        differentiable_lag=differentiable_lag,
     )
     return elastic + contact
 
 
-@jax.jit
+@partial(jax.jit, static_argnames=("differentiable_lag",))
 def variational_energy(
     problem: SimulationProblem,
     positions: jnp.ndarray,
     inertial_target: jnp.ndarray,
     previous_positions: jnp.ndarray,
+    *,
+    differentiable_lag: bool = False,
 ) -> jnp.ndarray:
     """Return G(x): the objective one implicit-Euler step minimises (paper Eq. 2).
 
@@ -131,8 +138,14 @@ def variational_energy(
     boundary rather than an inconvenience: ``vbd.predict_inertial_target`` lives in the
     solver, the solver must never need this module, and a caller doing sensitivity
     analysis may well want a target that is itself being differentiated.
+
+    ``differentiable_lag`` (static, off by default) makes the friction lag differentiable
+    with respect to ``previous_positions`` (see ``collider_friction_energy``). The solve
+    never sets it; the implicit step gradient with respect to the previous state does.
     """
     inertia = inertia_potential(
         problem.topology.mass, problem.solver.dt, positions, inertial_target
     )
-    return inertia + potential_energy(problem, positions, previous_positions)
+    return inertia + potential_energy(
+        problem, positions, previous_positions, differentiable_lag=differentiable_lag
+    )

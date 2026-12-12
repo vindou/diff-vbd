@@ -143,6 +143,46 @@ The cantilever example ships with its mesh assets (`examples/beam.msh`,
 meshes and selector geometry and point the config `path` fields at them (relative paths
 resolve against the config file's directory).
 
+### Material models
+
+`material.model` selects the constitutive law. The default, `stable_neo_hookean`, needs
+nothing beyond `mu`, `lam` and `density`. The others take their own parameters next to `lam` and
+`density`:
+
+| `model` | parameters | `mu` |
+|---|---|---|
+| `mooney_rivlin` | `c10`, `c01` | optional, defaults to `2 (c10 + c01)` |
+| `yeoh` | `c10`, `c20`, `c30` | optional, defaults to `2 c10` |
+| `polynomial` (generalised Rivlin) | `coefficients` as nested lists, `C[p][q]` | optional, defaults to `2 (C10 + C01)` |
+| `ogden` | `moduli`, `exponents`, optional `stretch_floor` (0.5) | optional, defaults to `sum(mu_p a_p) / 2` |
+| `arruda_boyce` | `chain_segments` | required |
+| `gent` | `limit` (Jm), optional `fraction` (0.9) | required |
+| `st_venant_kirchhoff` | none | required |
+
+```yaml
+material:
+  model: mooney_rivlin
+  c10: 3.0e4
+  c01: 1.0e4
+  lam: 4.0e5
+  density: 1.04
+```
+
+`mu` and `lam` are always the small-strain Lamé parameters; a law's own coefficients set the
+shape of its response and are rescaled to that `mu`. In Python, pass
+`material_law=constitutive.mooney_rivlin(c10, c01)` (from `diff_vbd.solver.constitutive`) to
+`assemble_problem`.
+
+These are the inversion-stable forms, not the textbook ones. Each law's distortion energy is
+written in unnormalised invariants and paired with the stable Neo-Hookean volume term
+`lam'/2 (J - alpha)^2`, following Smith, de Goes and Kim (2018), so the energy and its
+derivatives are finite for every deformation, including inverted and collapsed elements.
+They match the textbook laws in the incompressible limit and differ under large volume
+change. Two laws need one more device: Gent follows a quadratic continuation beyond
+`fraction * Jm`, where the textbook energy is singular, and Ogden does the same below
+`stretch_floor`. Assembly rejects parameters with no positive shear or volumetric stiffness
+and warns if the energy has a second rest state under uniaxial stretch or uniform scaling.
+
 Dirichlet `components` are sandboxed expressions evaluated per step. Besides time `t` they
 may reference the constrained vertices' *reference* coordinates `x`, `y`, `z` and the
 cylindrical radius `r = hypot(x, y)`, so a single expression can prescribe a field that

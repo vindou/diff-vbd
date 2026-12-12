@@ -16,6 +16,8 @@ over a sliding speed of ``eps_v``: below it friction behaves like a stiff tangen
 that holds the contact stuck, above it saturates at ``mu * lambda`` and the contact slides.
 """
 
+from functools import partial
+
 import jax
 import jax.numpy as jnp
 
@@ -94,34 +96,49 @@ def smooth_friction_f1(slip: jnp.ndarray, eps_v_h: jnp.ndarray) -> jnp.ndarray:
     return jnp.where(slip < eps_v_h, scaled * (2.0 - scaled), jnp.ones_like(scaled))
 
 
-@jax.jit
+@partial(jax.jit, static_argnames=("differentiable_lag",))
 def collider_friction_energy(
     params: ContactParams,
     colliders: ColliderData,
     position: jnp.ndarray,
     previous_position: jnp.ndarray,
     dt: jnp.ndarray,
+    *,
+    differentiable_lag: bool = False,
 ) -> jnp.ndarray:
     """Return one vertex's friction potential against every analytic collider.
 
     ``previous_position`` is the vertex at the start of the step: it is the reference the
     tangential slip is measured from, and everything derived from it -- the gap, the normal
     force, the tangent basis -- is lagged and frozen.
+
+    ``differentiable_lag`` (static, off by default) keeps the lagged quantities' dependence on
+    ``previous_position`` on the tape. They are functions of the step-start position alone, so
+    the value and every derivative with respect to ``position`` are unchanged; only the
+    derivative with respect to ``previous_position`` gains the terms the freeze drops. It is
+    for the implicit step gradient with respect to the previous state, never for the solve.
     """
 
     def one_collider(kind, normal, offset, center, radius, outside, enabled):
         # --- lagged, frozen: evaluated at the step-start position, never differentiated ---
+        lagged_position = previous_position
+        if differentiable_lag:
+            # A disabled collider's geometry may be degenerate; keep it off the tape.
+            lagged_position = jnp.where(
+                enabled, previous_position, jax.lax.stop_gradient(previous_position)
+            )
         previous_gap = collider_signed_distance(
-            previous_position, kind, normal, offset, center, radius, outside
+            lagged_position, kind, normal, offset, center, radius, outside
         )
         active = enabled & params.enabled & (previous_gap < params.d_hat)
         # The normal force magnitude is the contact potential's own force at the lagged gap.
         normal_force = contact_normal_force(params, previous_gap, active)
         contact_normal = collider_normal(
-            previous_position, kind, normal, center, outside
+            lagged_position, kind, normal, center, outside
         )
         basis = tangent_basis(contact_normal)
-        normal_force, basis = jax.lax.stop_gradient((normal_force, basis))
+        if not differentiable_lag:
+            normal_force, basis = jax.lax.stop_gradient((normal_force, basis))
 
         # --- smooth: a function of the live position, and the only part differentiated ---
         slip_vector = basis.T @ (position - previous_position)
@@ -172,7 +189,7 @@ def _pair_gap(pair_positions, rest_pair_positions, pair_type):
 _pair_gap_gradient = jax.grad(_pair_gap, argnums=0)
 
 
-@jax.jit
+@partial(jax.jit, static_argnames=("differentiable_lag",))
 def pair_friction_energy(
     params: ContactParams,
     pair_positions: jnp.ndarray,
@@ -181,6 +198,8 @@ def pair_friction_energy(
     pair_type: jnp.ndarray,
     valid: jnp.ndarray,
     dt: jnp.ndarray,
+    *,
+    differentiable_lag: bool = False,
 ) -> jnp.ndarray:
     """Return the friction potential of one mesh-mesh primitive pair.
 
@@ -203,13 +222,21 @@ def pair_friction_energy(
     which is zero -- never ``0 * inf``.
     """
     # --- lagged, frozen: evaluated at the step-start positions, never differentiated ------
+    # ``differentiable_lag`` (static, off by default) keeps this block on the tape, as in
+    # ``collider_friction_energy``: it changes only derivatives with respect to the previous
+    # positions. A padded or invalid pair is degenerate, so it stays frozen either way.
+    lagged_positions = previous_pair_positions
+    if differentiable_lag:
+        lagged_positions = jnp.where(
+            valid, previous_pair_positions, jax.lax.stop_gradient(previous_pair_positions)
+        )
     previous_gap, mollifier = pair_gap_and_mollifier(
-        previous_pair_positions, rest_pair_positions, pair_type
+        lagged_positions, rest_pair_positions, pair_type
     )
     active = valid & params.enabled & (previous_gap < params.d_hat)
 
     gradient = _pair_gap_gradient(
-        previous_pair_positions, rest_pair_positions, pair_type
+        lagged_positions, rest_pair_positions, pair_type
     )  # (4, 3); every row is parallel to the contact normal
 
     # |g_k| == |w_k|, and each side's weights sum to +-1, so the largest row always has
@@ -228,9 +255,10 @@ def pair_friction_energy(
     # mollified to zero carries no normal force, and so must carry no friction either --
     # otherwise it feels a phantom tangential drag from a contact that is not pushing on it.
     normal_force = mollifier * contact_normal_force(params, previous_gap, active)
-    normal_force, basis, weights = jax.lax.stop_gradient(
-        (normal_force, basis, weights)
-    )
+    if not differentiable_lag:
+        normal_force, basis, weights = jax.lax.stop_gradient(
+            (normal_force, basis, weights)
+        )
 
     # --- smooth: a function of the live positions, and the only part differentiated --------
     displacement = pair_positions - previous_pair_positions  # (4, 3)
