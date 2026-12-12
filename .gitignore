@@ -240,3 +240,10 @@ runtime_report.json
 runs/
 
 docs/
+# macOS
+.DS_Store
+
+# Research outputs, papers and rendered videos: large, and not part of the package
+research/results/
+render_videos/
+/*.pdf
