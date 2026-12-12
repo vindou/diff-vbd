@@ -1,0 +1,58 @@
+# The CPU test suite, one job per test file so the slow files run side by side.
+#
+# GPU tests are not run here: tests that need a CUDA device skip themselves on these runners.
+name: CPU tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    name: List test files
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        # A new tests/test_*.py file gets its own job without touching this workflow.
+        run: echo "files=$(ls tests/test_*.py | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: ${{ matrix.file }}
+    needs: files
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJson(needs.files.outputs.files) }}
+    env:
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # Python comes from .python-version. The extras are the ones the tests import: pytest,
+      # the NeDO network (equinox, optax) and the XDMF export (h5py, scipy).
+      - run: uv sync --locked --extra dev --extra train --extra viz
+      - run: uv run --no-sync pytest "${{ matrix.file }}" -q --durations=10
+
+  # One check to require in branch protection, whatever the number of test files.
+  all:
+    name: CPU tests
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = "success"

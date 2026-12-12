@@ -93,6 +93,83 @@ def penalty_energy(
     return jnp.where(in_range, energy, jnp.zeros_like(energy))
 
 
+@jax.jit
+def cubic_energy(
+    gap: jnp.ndarray,
+    d_hat: jnp.ndarray,
+    active: jnp.ndarray,
+) -> jnp.ndarray:
+    """Return the cubic penalty of the NeDO paper (its Eq. 10): ``max(d_hat - g, 0)**3``.
+
+    C2 across the activation distance -- value, slope and curvature all vanish there --
+    and, unlike the log barrier, finite and differentiable at and below zero gap. That is
+    the property the paper trains on: an intersecting state has an ordinary gradient, not
+    a singular one. It is also why this energy carries **no** intersection-free guarantee
+    of its own; with it, that guarantee comes entirely from the DAT truncation.
+
+    For an analytic collider the gap is signed, so a vertex that is through the surface
+    is pushed back with a force growing like depth squared. For a mesh pair the gap is an
+    unsigned distance and the force is bounded by ``3 * d_hat**2`` -- and points the
+    wrong way once two surfaces have actually crossed, exactly as the paper says.
+    """
+    in_range = active & (gap < d_hat)
+    excess = jnp.where(in_range, d_hat - gap, jnp.zeros_like(gap))
+    return excess * excess * excess
+
+
+@jax.jit
+def gap_energy(
+    use_barrier: jnp.ndarray,
+    use_cubic: jnp.ndarray,
+    gap: jnp.ndarray,
+    d_hat: jnp.ndarray,
+    active: jnp.ndarray,
+) -> jnp.ndarray:
+    """Dispatch a gap to the configured contact energy, before ``kappa``.
+
+    One dispatcher, used by the pair energy, the collider energy and the friction normal
+    force alike -- the three must agree on which energy is in force, or friction would be
+    driven by a normal force the solve is not applying.
+    """
+    index = jnp.where(use_cubic, 2, jnp.where(use_barrier, 0, 1))
+    return jax.lax.switch(
+        index,
+        (
+            lambda: barrier_energy(gap, d_hat, active),
+            lambda: penalty_energy(gap, d_hat, active),
+            lambda: cubic_energy(gap, d_hat, active),
+        ),
+    )
+
+
+#: How much stiffer than inertia the cubic contact is at touching, by default.
+CUBIC_STIFFNESS_RATIO = 100.0
+
+
+def cubic_stiffness(
+    average_mass: float, dt: float, d_hat: float, *, ratio: float = CUBIC_STIFFNESS_RATIO
+) -> float:
+    """Return a default ``kappa`` for the cubic penalty, scaled from inertia.
+
+    The cubic's curvature is ``6 * kappa * (d_hat - g)``: zero at activation, and
+    ``6 * kappa * d_hat`` at touching. That curvature is set to ``ratio`` times the
+    inertia stiffness ``m / dt**2``.
+
+    ``ratio = 1`` -- contact exactly as stiff as inertia -- is the best conditioned choice
+    and is useless: the largest force the band can then exert is ``m * d_hat / (2 dt**2)``
+    per vertex, which for ``d_hat ~ g * dt**2`` is about one vertex's own weight, so a
+    resting body is pressed flat against the obstacle and held up only by the
+    truncation. With the default a contact vertex can carry
+    ``ratio * d_hat / (2 g dt**2)`` vertices' weight and stop an approach of up to
+    ``sqrt(ratio / 3) * d_hat`` per step inside the band.
+    """
+    if d_hat <= 0.0:
+        raise ValueError(f"d_hat must be positive, got {d_hat}")
+    if dt <= 0.0:
+        raise ValueError(f"dt must be positive, got {dt}")
+    return float(ratio * average_mass / (6.0 * dt * dt * d_hat))
+
+
 def barrier_stiffness(
     average_mass: float,
     dt: float,

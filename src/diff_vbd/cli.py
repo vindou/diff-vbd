@@ -321,6 +321,7 @@ def main() -> int:
         contact_friction_mu=config.contact.friction_mu,
         contact_eps_v=config.contact.eps_v,
         contact_use_barrier=config.contact.use_barrier,
+        contact_model=config.contact.model,
         contact_enabled=config.contact.enabled,
         self_collision=config.contact.self_collision,
         contact_capacity=config.contact.capacity,
@@ -354,13 +355,20 @@ def main() -> int:
         args.paraview_out.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(args.config, args.paraview_out / "config.yaml")
 
-    _log_stage(5, total_stages, f"Running simulation for {num_steps} steps")
+    from diff_vbd.config.loader import build_solver
+
+    _log_stage(
+        5,
+        total_stages,
+        f"Running simulation for {num_steps} steps ({config.solver.type} solver)",
+    )
     final_state, history = simulate(
         problem,
         state,
         num_steps=num_steps,
         show_progress=True,
         sink=sink,
+        solver=build_solver(config),
         # The NPZ needs the whole trajectory at once, so it is the thing that forces history
         # to be retained. Without it the streaming sink can forget each frame as it lands.
         keep_history=not args.no_npz,
