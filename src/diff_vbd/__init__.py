@@ -33,6 +33,7 @@ from diff_vbd.solver import (
     potential_energy,
     reaction_forces,
     simulate,
+    solve_static,
     step,
     variational_energy,
 )
@@ -55,6 +56,7 @@ __all__ = [
     "build_export_metadata",
     "build_cantilever_problem",
     "elastic_potential",
+    "solve_static",
     "evaluate_dirichlet_targets",
     "export_simulation_npz",
     "extract_surface_mesh",

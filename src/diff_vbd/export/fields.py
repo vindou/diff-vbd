@@ -23,7 +23,7 @@ import numpy as np
 
 from diff_vbd.model import SimulationProblem, SimulationState
 from diff_vbd.solver.kinematics import deformation_gradient, tet_volume
-from diff_vbd.solver.materials import stable_neo_hookean_energy_density
+from diff_vbd.solver.materials import energy_density
 
 POINT_FIELDS = ("displacement", "velocity", "speed")
 CELL_FIELDS = ("jacobian", "energy_density", "energy", "volume_ratio")
@@ -56,9 +56,7 @@ def rest_volumes(rest_positions: jnp.ndarray, tets: jnp.ndarray) -> jnp.ndarray:
 
 @jax.jit
 def energy_densities(material, gradients: jnp.ndarray) -> jnp.ndarray:
-    return jax.vmap(stable_neo_hookean_energy_density, in_axes=(None, 0))(
-        material, gradients
-    )
+    return jax.vmap(energy_density, in_axes=(None, 0))(material, gradients)
 
 
 def compute_point_fields(
