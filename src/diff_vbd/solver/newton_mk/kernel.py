@@ -1,7 +1,7 @@
 """The megakernel binding: one time step's Newton loop as one persistent CUDA kernel (cuda/step.cu).
 
 Inside the kernel, per Newton pass: mesh-pair detection, gradient, contact frame, element and pair
-Hessian blocks (Gauss-Newton barrier blocks while the hybrid switch is on), block-Jacobi plus the
+Hessian blocks (Gauss-Newton barrier blocks on the first pass, raw after it by default), block-Jacobi plus the
 coarse correction, projected PCG (single precision with ``single``), the line search on the
 DAT-realised step, truncation and the stop test. No host round trip inside a step.
 
@@ -43,7 +43,12 @@ class KernelSettings:
     near_separations: float = 0.1
     probe_separations: float = 0.1
     forcing: float = 1.0e-3
-    hybrid_fraction: float = 1.0e-2  #: residual fraction below which pair blocks switch from Gauss-Newton to raw
+    #: Pair blocks are Gauss-Newton barrier blocks on a step's first Newton pass, and after that while
+    #: the residual is above this fraction of that pass's; raw blocks otherwise. The default uses
+    #: them on the first pass only: over 100-step rollouts at the final settings the raw block
+    #: was 3-30% faster on seven of eight contact scenes (stack20 0.70x) and level on the bowl, with
+    #: 11 unconverged steps in all against 12 at the former 1e-2. 0 keeps Gauss-Newton blocks throughout.
+    hybrid_fraction: float = 1.0e30
     max_cg: int = 300
     max_backtracks: int = 60
     #: Exit after this many passes in a row without a tenth's improvement of the best residual (passes

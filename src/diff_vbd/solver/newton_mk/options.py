@@ -4,9 +4,10 @@ Pure Python: importing this module imports neither JAX nor the CUDA libraries, s
 parsed and validated anywhere.
 
 The defaults are the settings the solver's speed table was measured at (``benchmarks/newton_mk``).
-Three of them were chosen per scene there and have no single best value:
+Three of them were chosen per scene there:
 
 - ``coarse_cells``: 1 on the contact scenes (stacks, pile, bowl), 4 on the drops, 16 on the bars.
+  The default, 0, picks a count per body from its vertex count and shape (``coarse.auto_cells``).
 - ``coarse_rebuild_interval``: 4 on seven of ten scenes; the stack of ten needed 1, the pile 2.
 - ``initial_guess``: ``"previous"`` on contact scenes and drops, ``"adaptive"`` on the bars.
 """
@@ -34,8 +35,9 @@ class NewtonMkOptions:
     gap_fraction: float = 0.99
     #: First iterate of a step: the previous position, or the adaptive extrapolation.
     initial_guess: str = "previous"
-    #: Cells per axis of the coarse grid behind the two-level preconditioner.
-    coarse_cells: int = 1
+    #: Cells along each body's longest side in the coarse grid behind the two-level preconditioner
+    #: (cubic cells, at least one per axis). 0: chosen per body from its vertex count and shape.
+    coarse_cells: int = 0
     #: The coarse inverse is rebuilt on every Nth step and reused in between.
     coarse_rebuild_interval: int = 4
     #: Single-precision PCG inside the kernel ;  the Newton loop stays in double.
@@ -83,11 +85,11 @@ class NewtonMkOptions:
             if not getattr(self, name) > 0:
                 raise ValueError(f"solver.newton_mk.{name} must be positive, got {getattr(self, name)!r}")
 
-        for name in ("query_radius_factor", "near_separations", "probe_separations", "coarse_cells",
+        for name in ("query_radius_factor", "near_separations", "probe_separations",
                      "coarse_rebuild_interval", "stop_ratio", "max_newton_passes", "max_cg", "forcing",
                      "max_backtracks", "pair_capacity", "pair_capacity_max"):
             positive(name)
-        for name in ("stop_absolute", "round_off_ratio", "stall_passes"):
+        for name in ("stop_absolute", "round_off_ratio", "stall_passes", "coarse_cells"):
             if getattr(self, name) < 0.0:
                 raise ValueError(f"solver.newton_mk.{name} must not be negative")
         if self.pair_capacity > self.pair_capacity_max:
