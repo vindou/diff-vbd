@@ -22,18 +22,74 @@ from diff_vbd.solver.newton_mk.kernels import elastic_blocks, pair_blocks, pair_
 from diff_vbd.solver.newton_mk.library import register
 from diff_vbd.solver.newton_mk.stepping import connected_components
 
+#: ``coarse_cells = 0`` (automatic): each body aims at ``AUTO_NODES_PER_ROOT * sqrt(vertices)`` grid
+#: nodes, and all bodies together at no more than ``AUTO_TOTAL_PER_ROOT * sqrt(total vertices)``
+#: (shared in proportion, at least one cell per body). Fitted on a sweep of 1 to 32 cells over drops
+#: of 1K-64K vertices, bars of 5K-280K at aspect ratios 2-16, and stacks and piles of 3-20 bodies
+#: (research/loop-log.md, iteration 150): past about 1,000 coarse unknowns the dense coarse inverse
+#: costs more than the CG it saves, and on many small bodies one cell each is best. On those 16 scenes
+#: the rule's grid is within about 7% of the best measured count (interpolated; 1.2% on average).
+AUTO_NODES_PER_ROOT = 1.2
+AUTO_TOTAL_PER_ROOT = 5.0 / 3.0
 
-def coarse_weights(rest, component, bodies: int, cells: int):
+
+def _grid_counts(extent, cells):
+    """Cells per axis: ``cells`` along the longest side and cubic cells, at least one per axis."""
+    return np.maximum(1, np.round(extent / (extent.max() / cells))).astype(np.int64)
+
+
+def auto_cells(rest, component, bodies: int):
+    """Per-body cell counts for ``coarse_cells = 0``: ``(bodies,)`` int, from vertex counts and shapes."""
+    rest, component = np.asarray(rest, dtype=np.float64), np.asarray(component)
+    sizes = np.bincount(component, minlength=bodies)[:bodies].astype(np.float64)
+    target = AUTO_NODES_PER_ROOT * np.sqrt(sizes)
+    cap = AUTO_TOTAL_PER_ROOT * np.sqrt(sizes.sum())
+    if target.sum() > cap:
+        target = target * (cap / target.sum())
+    cells = np.ones(bodies, dtype=np.int64)
+    for body in range(bodies):
+        inside = component == body
+        if not inside.any():
+            continue
+        points = rest[inside]
+        extent = np.maximum(points.max(axis=0) - points.min(axis=0), 1e-300)
+        goal = np.log(max(target[body], 8.0))
+        best, error = 1, np.inf
+        for c in range(1, 257):
+            nodes = float(np.prod(_grid_counts(extent, c) + 1))
+            if abs(np.log(nodes) - goal) < error:
+                best, error = c, abs(np.log(nodes) - goal)
+            if nodes > 8.0 * np.exp(goal):
+                break
+        cells[body] = best
+    return cells
+
+
+def _per_body(cells, rest, component, bodies: int):
+    """``cells`` as one count per body: an int for all, a sequence per body, or 0 for ``auto_cells``."""
+    if np.ndim(cells) == 0:
+        if int(cells) == 0:
+            return auto_cells(rest, component, bodies)
+        return np.full(bodies, int(cells), dtype=np.int64)
+    cells = np.asarray(cells, dtype=np.int64)
+    if cells.shape != (bodies,) or np.any(cells < 1):
+        raise ValueError(f"per-body coarse cells must be {bodies} positive counts, got {cells.tolist()}")
+    return cells
+
+
+def coarse_weights(rest, component, bodies: int, cells):
     """Trilinear hat functions of a regular grid over each body's rest bounding box.
 
     The grid has ``cells`` cells along the body's longest side and cells of the same size
-    (at least one) along the others. Returns ``(M, V)``: one row per grid node that
+    (at least one) along the others. ``cells`` is one count for every body, one per body, or 0 for
+    ``auto_cells``. Returns ``(M, V)``: one row per grid node that
     touches a vertex, a partition of unity on every body.
 
     Dense: ``M x V`` doubles. This is the definition, kept for tests and small meshes; the solver
     builds the same lists without the dense array (``vertex_nodes``).
     """
     rest, component = np.asarray(rest, dtype=np.float64), np.asarray(component)
+    cells = _per_body(cells, rest, component, bodies)
     rows = []
     for body in range(bodies):
         inside = component == body
@@ -41,7 +97,7 @@ def coarse_weights(rest, component, bodies: int, cells: int):
             continue
         low, high = rest[inside].min(axis=0), rest[inside].max(axis=0)
         extent = np.maximum(high - low, 1e-300)
-        counts = np.maximum(1, np.round(extent / (extent.max() / cells))).astype(int)
+        counts = _grid_counts(extent, cells[body])
         coordinate = (rest - low) / extent * counts  # in cells
         axes = [
             np.maximum(0.0, 1.0 - np.abs(coordinate[:, axis][None, :] - np.arange(counts[axis] + 1)[:, None]))
@@ -52,7 +108,7 @@ def coarse_weights(rest, component, bodies: int, cells: int):
     return np.concatenate(rows)
 
 
-def vertex_nodes(rest, component, bodies: int, cells: int):
+def vertex_nodes(rest, component, bodies: int, cells):
     """``coarse_weights`` as each vertex's own list: ``(nodes (V, K) int32, values (V, K), M)``.
 
     A vertex touches at most the eight corners of its grid cell, so the lists are built from those
@@ -64,6 +120,7 @@ def vertex_nodes(rest, component, bodies: int, cells: int):
     """
     rest, component = np.asarray(rest, dtype=np.float64), np.asarray(component)
     n = rest.shape[0]
+    cells = _per_body(cells, rest, component, bodies)
     nodes, values = np.zeros((n, 8), dtype=np.int64), np.zeros((n, 8))
     total = 0
     for body in range(bodies):
@@ -73,7 +130,7 @@ def vertex_nodes(rest, component, bodies: int, cells: int):
         points = rest[inside]
         low, high = points.min(axis=0), points.max(axis=0)
         extent = np.maximum(high - low, 1e-300)
-        counts = np.maximum(1, np.round(extent / (extent.max() / cells))).astype(np.int64)
+        counts = _grid_counts(extent, cells[body])
         coordinate = (points - low) / extent * counts  # in cells
         base = np.clip(np.floor(coordinate).astype(np.int64), 0, counts - 1)
         flat, weight = np.empty((inside.size, 8), dtype=np.int64), np.empty((inside.size, 8))
@@ -108,14 +165,14 @@ def vertex_nodes(rest, component, bodies: int, cells: int):
     return nodes.astype(np.int32), values, total
 
 
-def body_vertex_nodes(problem, cells: int):
+def body_vertex_nodes(problem, cells):
     """``vertex_nodes`` for every body of ``problem``."""
     rest = np.asarray(problem.mesh.rest_positions)
     component = connected_components(problem.mesh.tets, rest.shape[0])
     return vertex_nodes(rest, component, int(component.max()) + 1 if component.size else 0, cells)
 
 
-def body_grid_weights(problem, cells: int):
+def body_grid_weights(problem, cells):
     """``coarse_weights`` for every body of ``problem``: ``(M, V)`` as NumPy."""
     rest = np.asarray(problem.mesh.rest_positions)
     component = connected_components(problem.mesh.tets, rest.shape[0])
@@ -200,14 +257,14 @@ def factor(reduced):
     return inverse_lower, empty
 
 
-def coarse_space(problem, cells: int, dtype=jnp.float64) -> dict:
+def coarse_space(problem, cells, dtype=jnp.float64) -> dict:
     """The solver's fixed arrays for ``problem``, keyed as the kernels name them.
 
     ``Wn``/``Wv``: each vertex's coarse nodes and weights (largest weight first), the prolongation.
     ``Gn``/``Gv``: the same lists in ascending node order, which galerkin.cu's reduction needs.
     ``Br Bc Bs Bd``: block-sparse-row pattern. ``Rn Rv Rw``: restriction entries sorted by node.
     ``C``/``E``: the coarse inverse and its empty-node mask, zero until the first rebuild.
-    The coarse system has ``C.shape[0]`` unknowns, three per grid node.
+    The coarse system has ``C.shape[0]`` unknowns, three per grid node. ``cells``: as in ``coarse_weights``.
     """
     n = int(problem.mesh.rest_positions.shape[0])
     nodes, values, count = body_vertex_nodes(problem, cells)

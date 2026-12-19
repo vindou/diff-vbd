@@ -63,6 +63,7 @@ class SelectionTests(unittest.TestCase):
             ({"on_not_converged": "ignore"}, "on_not_converged"),
             ({"coarse_rebuild_interval": 0}, "coarse_rebuild_interval"),
             ({"coarse_cells": 1.5}, "integer"),
+            ({"coarse_cells": -1}, "coarse_cells"),
             ({"single_precision_pcg": 1}, "true or false"),
         ):
             with self.assertRaisesRegex(ValueError, pattern, msg=str(block)):
@@ -277,6 +278,34 @@ class CoarseSpaceTests(unittest.TestCase):
                 self.assertTrue(np.all((old_nodes == nodes) | (np.abs(values) < 1.0e-15)
                                        | np.isclose(values, np.roll(values, 1, axis=1))
                                        | np.isclose(values, np.roll(values, -1, axis=1))))
+
+    def test_automatic_cells_follow_body_size_shape_and_count(self):
+        import numpy as np
+
+        from diff_vbd.solver.newton_mk import coarse
+
+        def block(n, aspect=1.0, at=0.0):
+            axis = np.linspace(0.0, 1.0, n + 1)
+            grid = np.array(np.meshgrid(np.linspace(0.0, aspect, int(aspect * n) + 1), axis, axis)).reshape(3, -1).T
+            return grid + [at, 0.0, 0.0]
+
+        def cells(*bodies):
+            rest = np.concatenate(bodies)
+            component = np.concatenate([np.full(len(b), i) for i, b in enumerate(bodies)])
+            return coarse.auto_cells(rest, component, len(bodies)).tolist()
+
+        # The sweep's choices (research/loop-log.md, iteration 150): cubes of 1K to 64K vertices take
+        # 3 to 6 cells, an 8:1 bar takes more cells along its length, and many small bodies one each.
+        self.assertEqual(cells(block(10)), [3])
+        self.assertEqual(cells(block(40)), [6])
+        self.assertGreater(cells(block(8, aspect=8.0))[0], cells(block(16))[0])
+        self.assertEqual(cells(*[block(4, at=2.0 * i) for i in range(10)]), [1] * 10)
+        # 0 means automatic wherever cells are taken, and the lists match the dense weights.
+        rest, component = block(10), np.zeros(11 ** 3, int)
+        nodes, values, count = coarse.vertex_nodes(rest, component, 1, 0)
+        self.assertEqual(count, coarse.coarse_weights(rest, component, 1, [3]).shape[0])
+        with self.assertRaisesRegex(ValueError, "per-body"):
+            coarse.vertex_nodes(rest, component, 1, [0])
 
     def test_one_vertex_and_one_cell(self):
         import numpy as np

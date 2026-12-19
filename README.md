@@ -596,7 +596,7 @@ settings the speed table was measured at (`benchmarks/newton_mk`).
 | `near_separations`, `probe_separations` | 0.1 | the tight contact frame on analytic colliders |
 | `gap_fraction` | 0.99 | share of a gap one update may close (DAT) |
 | `initial_guess` | `previous` | or `adaptive` (the table used it on the bars) |
-| `coarse_cells` | 1 | coarse grid cells per axis (table: 1 contact scenes, 4 drops, 16 bars) |
+| `coarse_cells` | 0 | cells along each body's longest side; 0 picks them per body (table: 1 contact scenes, 4 drops, 16 bars) |
 | `coarse_rebuild_interval` | 4 | rebuild the coarse inverse every Nth step (table: stack of ten 1, pile 2) |
 | `single_precision_pcg` | true | PCG in single precision inside the kernel |
 | `stop_ratio` | 1e-6 | stop when the free residual has fallen by this factor |
@@ -681,17 +681,19 @@ table tuned them per scene, and these are the measurements to go by.
   16.8 / 14.9 / 15.8, bowl 3.0 / 2.7 / 2.6. Start from 4; lower it when many bodies
   change contact from step to step (the sign is `last_report.cg_iterations` climbing on
   the steps without a rebuild).
-- `coarse_cells`: 1 for small compact bodies (cubes of 64 to 125 vertices each), 4 for one
-  cube of 1K to 64K vertices, 16 for an 8:1 bar of 5K to 280K. More cells for larger or
-  more slender bodies; too few shows as many CG iterations per Newton pass, too many as a
-  slow rebuild.
+- `coarse_cells`: 0 (the default) aims each body's grid at 1.2 √V nodes for V vertices, with
+  at most (5/3) √(all vertices) nodes in total and at least one cell per body. On a sweep of
+  16 scenes (drops of 1K to 64K, bars of 5K to 280K at aspect ratios 2 to 16, stacks and piles)
+  it lands within about 7% of the best fixed count. A fixed count still works: 1 for small
+  compact bodies, 4 for one cube of 1K to 64K vertices, 16 for an 8:1 bar. Too few cells shows
+  as many CG iterations per Newton pass, too many as a slow rebuild.
 - `initial_guess`: `previous` where contact changes during the step (stacks, pile, bowl,
   drops), `adaptive` where it does not (the bars).
 
 **Open items.**
 
-- `coarse_cells`, `coarse_rebuild_interval` and `initial_guess` were chosen per scene in
-  the speed table; no single default is best. The stack of ten is fastest only with the
+- `coarse_rebuild_interval` and `initial_guess` were chosen per scene in the speed table;
+  no single default is best (`coarse_cells` now has an automatic default). The stack of ten is fastest only with the
   coarse inverse rebuilt every step, and its gradient is not covered by finite differences.
 - The backward pass has not been timed or optimised.
 - The coarse rebuild runs outside the kernel (2.3 to 4.8 ms when it runs on the contact
