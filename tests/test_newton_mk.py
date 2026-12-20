@@ -597,6 +597,69 @@ class BoundaryDrivenTests(unittest.TestCase):
             free_part = jnp.where(self.locked, 0.0, pushed.reaction)
             self.assertLess(float(jnp.max(jnp.abs(free_part))), 1.0e-7 * float(jnp.max(jnp.abs(pushed.reaction))))
 
+    def test_the_tangent_through_the_rest_positions_matches_finite_differences(self):
+        """Reference-geometry derivative: position, velocity and clamp reaction, under gravity.
+
+        Moving the rest positions changes every tet's rest shape and, through the rest volumes,
+        the lumped masses; with gravity on, both reach the reaction. The mass part is checked on
+        its own as well: a direction that only rescales the mesh in a way the elastic energy
+        cannot ignore is compared with and without the mass change.
+        """
+        from _meshes import cantilever_problem
+        from diff_vbd.setup.topology import build_lumped_masses
+        from diff_vbd.solver.newton_mk import tangent
+
+        problem = cantilever_problem()  # gravity on
+        state = initial_state(problem)
+        carry = self.solver.init_carry(problem, state)
+        rest = problem.mesh.rest_positions
+        shift = jnp.asarray([-0.03, 0.02, 0.01]) + 0.05 * jnp.stack([rest[:, 2], 0.0 * rest[:, 0], -rest[:, 1]], axis=1)
+        clamp = jnp.where(self.locked, rest + shift, rest)
+        first = self.solver.step(problem, state, carry, prescribed_position=clamp)
+        state, carry = first.state, first.carry  # a moving, loaded state: nothing here is at rest
+        target = jnp.where(self.locked, 2.0 * clamp - rest, state.position)
+        result = self.solver.step(problem, state, carry, prescribed_position=target)
+        lin = tangent.linearize_step(self.solver, problem, state, result)
+
+        def moved(scale, direction, with_mass=True):
+            new_rest = rest + scale * direction
+            mass = build_lumped_masses(new_rest, problem.mesh.tets) * problem.material.density
+            topology = dataclasses.replace(problem.topology, mass=mass) if with_mass else problem.topology
+            return dataclasses.replace(
+                problem, mesh=dataclasses.replace(problem.mesh, rest_positions=new_rest), topology=topology)
+
+        np.testing.assert_allclose(  # the problem's masses are the formula's, so the two agree at zero
+            np.asarray(problem.topology.mass), np.asarray(build_lumped_masses(rest, problem.mesh.tets)), rtol=1e-12)
+        direction = 0.3 * jax.random.normal(jax.random.PRNGKey(21), rest.shape)
+        pushed = lin.tangent(d_rest_positions=direction)
+        eps = 1.0e-5
+        outcomes = []
+        for sign in (1.0, -1.0):
+            problem_ = moved(sign * eps, direction)
+            next_state = self.solver.step(problem_, state, carry, prescribed_position=target).state
+            outcomes.append((next_state.position, next_state.velocity, self._reaction(problem_, state, next_state)))
+        for part, analytic, plus, minus in zip(
+                ("position", "velocity", "reaction"), (pushed.position, pushed.velocity, pushed.reaction), *outcomes):
+            numeric = (plus - minus) / (2 * eps)
+            relative = float(jnp.max(jnp.abs(analytic - numeric)) / jnp.max(jnp.abs(numeric)))
+            print(f"newton_mk tangent: rest positions, {part}: {relative:.1e}")
+            self.assertLess(relative, 5.0e-6, part)
+        # The mass change is part of it: leave it out of the finite difference and the reaction no
+        # longer matches, by an amount of the size of the weight's own change.
+        without = []
+        for sign in (1.0, -1.0):
+            problem_ = moved(sign * eps, direction, with_mass=False)
+            next_state = self.solver.step(problem_, state, carry, prescribed_position=target).state
+            without.append(self._reaction(problem_, state, next_state))
+        elastic_only = (without[0] - without[1]) / (2 * eps)
+        gap = float(jnp.max(jnp.abs(pushed.reaction - elastic_only)) / jnp.max(jnp.abs(pushed.reaction)))
+        print(f"newton_mk tangent: rest positions, share of the reaction derivative that is mass: {gap:.1e}")
+        self.assertGreater(gap, 1.0e-4)
+        # Linear in the direction, and additive with the others.
+        both = lin.tangent(d_rest_positions=direction, d_mu=problem.material.mu)
+        apart = lin.tangent(d_rest_positions=direction).position + lin.tangent(d_mu=problem.material.mu).position
+        self.assertLess(float(jnp.max(jnp.abs(both.position - apart))), 1.0e-8 * float(jnp.max(jnp.abs(apart))))
+
     def test_an_unresolved_step_is_refused_unless_asked_for(self):
         from diff_vbd.solver.newton_mk import NewtonMkSolver, tangent
 

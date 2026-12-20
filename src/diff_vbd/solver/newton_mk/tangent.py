@@ -8,7 +8,8 @@ every step, as in sensitivity analysis and experiment design.
 
 A step solves ``g(x; theta) = 0`` on the free components, with ``g`` the gradient of the
 incremental potential and ``theta`` the material parameters (``mu``, ``lam``), the previous
-state (position, velocity) and the prescribed boundary positions. Along a direction ``d theta``:
+state (position, velocity), the prescribed boundary positions and the rest positions of the mesh
+(the reference geometry, for shape derivatives). Along a direction ``d theta``:
 
     H dx_free = -(dg/dtheta . d theta + H_free,prescribed d b)        one PCG solve (pcgb.cu)
     dx        = dx_free on free components, d b on prescribed ones
@@ -46,6 +47,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from diff_vbd.setup.topology import build_lumped_masses
 from diff_vbd.solver.newton_mk import linearization
 from diff_vbd.solver.newton_mk.gradient import detect_at
 from diff_vbd.solver.newton_mk.options import GRADIENT_TRUST_STOP_RATIO
@@ -84,38 +86,51 @@ def _make_rules(options, forcing: float, cap: int):
     """The jitted ``linearize`` and ``push`` of ``StepLinearization``, cached by their settings."""
     assemble = linearization.make_linearize(options)
 
-    def gradient_at(detected, position, mu, lam, previous_position, previous_velocity):
-        """The gradient of the incremental potential at every vertex (prescribed ones included)."""
+    def gradient_at(detected, position, mu, lam, previous_position, previous_velocity, rest_positions):
+        """The gradient of the incremental potential at every vertex (prescribed ones included).
+
+        ``rest_positions`` enters twice: through the elastic energy (each tet's rest shape and
+        volume) and through the lumped masses, which are a quarter of the density times the rest
+        volume of every tet at a vertex. The masses are taken as the problem's own plus the
+        *change* of that formula, so a problem assembled with other masses keeps them and still
+        gets the right derivative.
+        """
         dt = detected.solver.dt
         material = dataclasses.replace(detected.material, mu=mu, lam=lam)
+        formula = build_lumped_masses(rest_positions, detected.mesh.tets) * detected.material.density
+        mass = detected.topology.mass + formula - jax.lax.stop_gradient(formula)
+        problem = dataclasses.replace(
+            detected, material=material,
+            mesh=dataclasses.replace(detected.mesh, rest_positions=rest_positions),
+            topology=dataclasses.replace(detected.topology, mass=mass))
         target = previous_position + dt * previous_velocity + dt**2 * detected.solver.external_acceleration
-        return objective_gradient(
-            dataclasses.replace(detected, material=material), position, target, previous_position,
-            differentiable_lag=True)
+        return objective_gradient(problem, position, target, previous_position, differentiable_lag=True)
 
     @jax.jit
     def linearize(detected, space, x, mu, lam, previous_position, previous_velocity):
         locked = detected.boundary_conditions.dirichlet_component_mask
-        g = jnp.where(locked, 0.0, gradient_at(detected, x, mu, lam, previous_position, previous_velocity))
+        g = jnp.where(locked, 0.0, gradient_at(
+            detected, x, mu, lam, previous_position, previous_velocity, detected.mesh.rest_positions))
         problem_at = dataclasses.replace(detected, material=dataclasses.replace(detected.material, mu=mu, lam=lam))
         return assemble(problem_at, space, x, g, previous_position)
 
     @jax.jit
     def push(lin, detected, x, mu, lam, previous_position, previous_velocity,
-             d_mu, d_lam, d_previous_position, d_previous_velocity, d_prescribed_position, d_prescribed_velocity):
+             d_mu, d_lam, d_previous_position, d_previous_velocity, d_prescribed_position, d_prescribed_velocity,
+             d_rest_positions):
         locked = detected.boundary_conditions.dirichlet_component_mask
-        primals = (x, mu, lam, previous_position, previous_velocity)
+        primals = (x, mu, lam, previous_position, previous_velocity, detected.mesh.rest_positions)
         function = functools.partial(gradient_at, detected)
         d_boundary = jnp.where(locked, d_prescribed_position, 0.0)
         # Everything but the unknown free displacement: the right-hand side of the tangent system.
         _, d_gradient = jax.jvp(
-            function, primals, (d_boundary, d_mu, d_lam, d_previous_position, d_previous_velocity))
+            function, primals, (d_boundary, d_mu, d_lam, d_previous_position, d_previous_velocity, d_rest_positions))
         d_free, info = linearization.solve(lin, -d_gradient, forcing=forcing, max_cg=cap)
         d_position = jnp.where(locked, d_boundary, d_free)
         d_velocity = jnp.where(
             locked, d_prescribed_velocity, (d_position - d_previous_position) / detected.solver.dt)
         _, d_reaction = jax.jvp(
-            function, primals, (d_position, d_mu, d_lam, d_previous_position, d_previous_velocity))
+            function, primals, (d_position, d_mu, d_lam, d_previous_position, d_previous_velocity, d_rest_positions))
         return d_position, d_velocity, d_reaction, info
 
     return linearize, push
@@ -136,12 +151,18 @@ class StepLinearization:
         self._cap = cap
 
     def tangent(self, *, d_mu=None, d_lam=None, d_previous_position=None, d_previous_velocity=None,
-                d_prescribed_position=None, d_prescribed_velocity=None) -> StepTangent:
+                d_prescribed_position=None, d_prescribed_velocity=None, d_rest_positions=None) -> StepTangent:
         """The step's derivative along one direction. Every part left out is zero.
 
         ``d_mu`` and ``d_lam`` are shaped like ``problem.material.mu`` (a scalar for a uniform
         material, per tet otherwise); the others are ``(V, 3)``. ``d_prescribed_position`` and
         ``d_prescribed_velocity`` are read on prescribed components only.
+
+        ``d_rest_positions`` moves the undeformed mesh: the reference geometry. It changes every
+        tet's rest shape and volume and, through the volumes, the lumped masses (at fixed
+        density). It changes nothing else by itself: a caller whose step starts from the rest
+        state, or whose prescribed targets are placed relative to the rest positions, passes
+        those consequences as ``d_previous_position`` and ``d_prescribed_position``.
         """
         x, mu, lam, previous_position, previous_velocity = self._primals
 
@@ -156,7 +177,7 @@ class StepLinearization:
         d_position, d_velocity, d_reaction, info = self._push(
             self._lin, self._detected, *self._primals,
             like(d_mu, mu), like(d_lam, lam), like(d_previous_position, x), like(d_previous_velocity, x),
-            like(d_prescribed_position, x), like(d_prescribed_velocity, x))
+            like(d_prescribed_position, x), like(d_prescribed_velocity, x), like(d_rest_positions, x))
         iterations, bad_curvature = (int(value) for value in np.asarray(info)[:2])
         if self._require_converged and (bad_curvature or iterations >= self._cap):
             raise RuntimeError(
