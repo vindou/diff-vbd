@@ -7,7 +7,14 @@ naming this solver can be parsed on a machine without a GPU.
 
 from diff_vbd.solver.newton_mk.options import GRADIENT_TRUST_STOP_RATIO, NewtonMkOptions
 
-__all__ = ["GRADIENT_TRUST_STOP_RATIO", "NewtonMkOptions", "NewtonMkSolver", "differentiable_step"]
+__all__ = [
+    "GRADIENT_TRUST_STOP_RATIO",
+    "NewtonMkOptions",
+    "NewtonMkSolver",
+    "differentiable_step",
+    "linearize_step",
+    "tangent_step",
+]
 
 
 def __getattr__(name):
@@ -19,4 +26,8 @@ def __getattr__(name):
         from diff_vbd.solver.newton_mk.gradient import differentiable_step
 
         return differentiable_step
+    if name in ("linearize_step", "tangent_step"):
+        from diff_vbd.solver.newton_mk import tangent
+
+        return getattr(tangent, name)
     raise AttributeError(name)

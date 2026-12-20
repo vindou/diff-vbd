@@ -195,7 +195,8 @@ class ForwardTests(unittest.TestCase):
         # stand-alone block kernels (Gauss-Newton pair blocks, as on a first pass) and P the contact
         # frame's projection computed in JAX.
         from diff_vbd.solver.newton_mk import NewtonMkSolver, coarse, frame, kernel
-        from diff_vbd.solver.newton_mk.gradient import _projector, detect_at
+        from diff_vbd.solver.newton_mk.gradient import detect_at
+        from diff_vbd.solver.newton_mk.linearization import _projector
         from diff_vbd.solver.newton_mk.stepping import objective_gradient, truncate_from_anchor
 
         problem = two_blocks()
@@ -401,6 +402,215 @@ class GradientTests(unittest.TestCase):
         loose = NewtonMkSolver(dataclasses.replace(self.options, stop_ratio=1.0e-3))
         with self.assertRaisesRegex(ValueError, "trusted"):
             differentiable_step(loose, self.problem, self.state)
+
+
+class TangentTests(unittest.TestCase):
+    """The forward derivative of a step (``tangent``), and the explicit boundary targets it is driven with."""
+
+    def setUp(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        self.problem = landing_block()
+        self.options = NewtonMkOptions(pair_capacity=2048, max_newton_passes=200)
+        self.solver = NewtonMkSolver(self.options)
+        states, carries = advance(self.solver, self.problem, 4)  # in contact by now
+        self.state, self.carry = states[4], carries[4]
+        material = self.problem.material
+        key = jax.random.PRNGKey(11)
+        shape = self.state.position.shape
+        self.directions = {
+            "d_mu": jax.random.normal(key, jnp.shape(material.mu)) * material.mu,
+            "d_lam": jax.random.normal(jax.random.fold_in(key, 1), jnp.shape(material.lam)) * material.lam,
+            "d_previous_position": 1.0e-3 * jax.random.normal(jax.random.fold_in(key, 2), shape),
+            "d_previous_velocity": 1.0e-1 * jax.random.normal(jax.random.fold_in(key, 3), shape),
+        }
+
+    def test_the_tangent_is_the_transpose_of_the_adjoint(self):
+        """``<w, dx(d theta)> == <dL/d theta (w), d theta>`` for a random ``w`` and each input direction.
+
+        Both sides apply the same operator, one from the left and one from the right, so they agree
+        to the two linear solves' tolerance. No finite difference is involved.
+        """
+        from diff_vbd.solver.newton_mk import gradient, tangent
+
+        result = self.solver.step(self.problem, self.state, self.carry)
+        x = result.state.position
+        weights = jax.random.normal(jax.random.PRNGKey(0), x.shape)
+        material = self.problem.material
+        theta = (material.mu, material.lam, self.state.position, self.state.velocity)
+        detected = gradient.detect_at(self.solver, self.problem, result.carry, x)
+        (g_mu, g_lam), (g_xp, g_vp), info = gradient.make_implicit_gradient(self.options, 1.0e-12)(
+            detected, result.carry.space, x, *theta, weights)
+        self.assertEqual(int(info[1]), 0)
+        adjoint = {"d_mu": g_mu, "d_lam": g_lam, "d_previous_position": g_xp, "d_previous_velocity": g_vp}
+        lin = tangent.linearize_step(self.solver, self.problem, self.state, result, forcing=1.0e-12)
+        for name, direction in self.directions.items():
+            pushed = lin.tangent(**{name: direction})
+            self.assertFalse(pushed.bad_curvature)
+            left = float(jnp.vdot(weights, pushed.position))
+            right = float(jnp.vdot(adjoint[name], direction))
+            relative = abs(left - right) / abs(right)
+            print(f"newton_mk tangent: against the adjoint, {name}: {relative:.1e}")
+            self.assertLess(relative, 1.0e-8, name)
+        # Linear in the direction: all four at once is their sum.
+        together = lin.tangent(**self.directions).position
+        separate = sum(lin.tangent(**{name: direction}).position for name, direction in self.directions.items())
+        self.assertLess(float(jnp.max(jnp.abs(together - separate))), 1.0e-9 * float(jnp.max(jnp.abs(together))))
+
+    def test_the_tangent_matches_finite_differences_of_the_whole_state(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, tangent
+
+        tight = NewtonMkSolver(dataclasses.replace(self.options, stop_ratio=1.0e-10, round_off_ratio=0.0,
+                                                   on_not_converged="accept"))
+        problem, state, material = self.problem, self.state, self.problem.material
+        carry = dataclasses.replace(tight.init_carry(problem, state), previous_velocity=self.carry.previous_velocity)
+        result = tight.step(problem, state, carry)
+        lin = tangent.linearize_step(tight, problem, state, result)
+
+        def stepped(problem_, state_):
+            return tight.step(problem_, state_, carry).state
+
+        with_material = lambda **c: dataclasses.replace(problem, material=dataclasses.replace(material, **c))
+        d = self.directions
+        cases = {
+            "d_mu": (lambda e: (with_material(mu=material.mu + e * d["d_mu"]), state), 1e-4),
+            "d_lam": (lambda e: (with_material(lam=material.lam + e * d["d_lam"]), state), 1e-4),
+            "d_previous_position": (
+                lambda e: (problem, dataclasses.replace(state, position=state.position + e * d["d_previous_position"])),
+                1e-4),
+            "d_previous_velocity": (
+                lambda e: (problem, dataclasses.replace(state, velocity=state.velocity + e * d["d_previous_velocity"])),
+                1e-4),
+        }
+        for name, (perturb, eps) in cases.items():
+            plus, minus = stepped(*perturb(eps)), stepped(*perturb(-eps))
+            pushed = lin.tangent(**{name: d[name]})
+            for part, analytic, numeric in (
+                ("position", pushed.position, (plus.position - minus.position) / (2 * eps)),
+                ("velocity", pushed.velocity, (plus.velocity - minus.velocity) / (2 * eps)),
+            ):
+                relative = float(jnp.max(jnp.abs(analytic - numeric)) / jnp.max(jnp.abs(numeric)))
+                print(f"newton_mk tangent: against finite differences, {name}, {part}: {relative:.1e}")
+                self.assertLess(relative, 5.0e-6, f"{name} {part}")
+            # Free vertices carry no reaction, so its derivative there is the solve's residual.
+            self.assertLess(float(jnp.max(jnp.abs(pushed.reaction))), 1.0e-6 * float(jnp.max(jnp.abs(pushed.position))) * 50.0)
+
+
+class BoundaryDrivenTests(unittest.TestCase):
+    """A clamped beam whose clamp is moved by the caller: explicit targets, and the tangent through them."""
+
+    def setUp(self):
+        from _meshes import cantilever_problem
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        self.problem = cantilever_problem(external_acceleration=(0.0, 0.0, 0.0))
+        self.solver = NewtonMkSolver(NewtonMkOptions(pair_capacity=64, stop_absolute=1.0e-11, max_newton_passes=200))
+        self.state = initial_state(self.problem)
+        self.carry = self.solver.init_carry(self.problem, self.state)
+        self.locked = self.problem.boundary_conditions.dirichlet_component_mask
+        rest = self.state.position
+        # The clamp is pulled, sheared and tilted a little: every component of the boundary moves.
+        shift = jnp.asarray([-0.03, 0.02, 0.01]) + 0.05 * jnp.stack([rest[:, 2], 0.0 * rest[:, 0], -rest[:, 1]], axis=1)
+        self.target = jnp.where(self.locked, rest + shift, rest)
+
+    def _reaction(self, problem, state, next_state):
+        from diff_vbd.solver.reactions import reaction_forces
+        from diff_vbd.solver.stepping import predict_inertial_target
+
+        return reaction_forces(problem, next_state, previous_position=state.position,
+                               inertial_target=predict_inertial_target(problem, state))
+
+    def test_explicit_targets_place_the_boundary_and_match_the_carry_route(self):
+        dt = float(self.problem.solver.dt)
+        explicit = self.solver.step(self.problem, self.state, self.carry, prescribed_position=self.target)
+        np.testing.assert_array_equal(
+            np.asarray(explicit.state.position)[np.asarray(self.locked)], np.asarray(self.target)[np.asarray(self.locked)])
+        # The default boundary velocity is the discrete one.
+        np.testing.assert_allclose(
+            np.asarray(explicit.state.velocity)[np.asarray(self.locked)],
+            np.asarray((self.target - self.state.position) / dt)[np.asarray(self.locked)], rtol=0, atol=1e-13)
+        self.assertGreater(float(jnp.max(jnp.abs(explicit.state.position - self.state.position)[5:])), 1.0e-3)
+        # The same step through the carry's fixed targets, the route that existed before.
+        velocity = (self.target - self.state.position) / dt
+        carried = self.solver.step(
+            self.problem, self.state, dataclasses.replace(self.carry, fixed_targets=(self.target, velocity)))
+        np.testing.assert_allclose(
+            np.asarray(explicit.state.position), np.asarray(carried.state.position), rtol=0, atol=1e-11)
+        # An explicit velocity is taken as given.
+        given = self.solver.step(self.problem, self.state, self.carry, prescribed_position=self.target,
+                                 prescribed_velocity=jnp.zeros_like(self.target))
+        self.assertEqual(float(jnp.max(jnp.abs(given.state.velocity[np.asarray(self.locked)]))), 0.0)
+        with self.assertRaisesRegex(ValueError, "needs prescribed_position"):
+            self.solver.step(self.problem, self.state, self.carry, prescribed_velocity=velocity)
+        with self.assertRaisesRegex(ValueError, "must have shape"):
+            self.solver.step(self.problem, self.state, self.carry, prescribed_position=self.target[:3])
+
+    def test_a_boundary_driven_step_from_rest_is_resolved_but_not_trusted_by_the_adjoint_test(self):
+        from diff_vbd.solver.newton_mk import gradient, tangent
+
+        report = self.solver.step(self.problem, self.state, self.carry, prescribed_position=self.target).carry.report
+        self.assertTrue(report.converged)
+        # At rest with no load, the residual at the start position is round-off: nothing can be
+        # "1e-6 of it". The residual at the first iterate, with the clamp moved, is the real scale.
+        self.assertLess(report.start_residual, 1.0e-12)
+        self.assertGreater(report.guess_residual, 1.0e-3)
+        self.assertFalse(gradient.step_is_trusted(report))
+        self.assertTrue(tangent.step_is_resolved(report))
+        self.assertLess(report.residual, 1.0e-6 * report.guess_residual)
+
+    def test_the_tangent_through_the_boundary_and_the_material_matches_finite_differences(self):
+        """Position, velocity and the clamp's reaction, along a boundary direction and along mu and lam."""
+        from diff_vbd.solver.newton_mk import tangent
+
+        problem, state, material = self.problem, self.state, self.problem.material
+        # Second step of a motion, so the previous velocity is not zero and inertia is in play.
+        first = self.solver.step(problem, state, self.carry, prescribed_position=self.target)
+        state, carry = first.state, first.carry
+        target = jnp.where(self.locked, 2.0 * self.target - self.problem.mesh.rest_positions, state.position)
+        result = self.solver.step(problem, state, carry, prescribed_position=target)
+        lin = tangent.linearize_step(self.solver, problem, state, result)
+
+        direction = jnp.where(self.locked, jax.random.normal(jax.random.PRNGKey(3), target.shape), 0.0)
+        dt = problem.solver.dt
+        with_material = lambda **c: dataclasses.replace(problem, material=dataclasses.replace(material, **c))
+        cases = {
+            # Moving the target also changes the discrete boundary velocity, by direction / dt.
+            "boundary": (dict(d_prescribed_position=direction, d_prescribed_velocity=direction / dt),
+                         lambda e: (problem, target + e * direction), 1e-5),
+            "mu": (dict(d_mu=material.mu), lambda e: (with_material(mu=material.mu * (1 + e)), target), 1e-4),
+            "lam": (dict(d_lam=material.lam), lambda e: (with_material(lam=material.lam * (1 + e)), target), 1e-4),
+        }
+        for name, (directions, perturb, eps) in cases.items():
+            pushed = lin.tangent(**directions)
+            outcomes = []
+            for sign in (1.0, -1.0):
+                problem_, target_ = perturb(sign * eps)
+                next_state = self.solver.step(problem_, state, carry, prescribed_position=target_).state
+                outcomes.append((next_state.position, next_state.velocity, self._reaction(problem_, state, next_state)))
+            for part, analytic, plus, minus in zip(
+                    ("position", "velocity", "reaction"), (pushed.position, pushed.velocity, pushed.reaction), *outcomes):
+                numeric = (plus - minus) / (2 * eps)
+                relative = float(jnp.max(jnp.abs(analytic - numeric)) / jnp.max(jnp.abs(numeric)))
+                print(f"newton_mk tangent: boundary-driven, {name}, {part}: {relative:.1e}")
+                self.assertLess(relative, 5.0e-6, f"{name} {part}")
+            # The reaction's derivative lives on the clamp; free vertices stay in equilibrium.
+            free_part = jnp.where(self.locked, 0.0, pushed.reaction)
+            self.assertLess(float(jnp.max(jnp.abs(free_part))), 1.0e-7 * float(jnp.max(jnp.abs(pushed.reaction))))
+
+    def test_an_unresolved_step_is_refused_unless_asked_for(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, tangent
+
+        starved = NewtonMkSolver(NewtonMkOptions(pair_capacity=64, max_newton_passes=1, on_not_converged="accept"))
+        carry = starved.init_carry(self.problem, self.state)
+        result = starved.step(self.problem, self.state, carry, prescribed_position=self.target)
+        with self.assertRaisesRegex(RuntimeError, "the tangent is trusted at 1e-06"):
+            tangent.tangent_step(starved, self.problem, self.state, result, d_mu=self.problem.material.mu)
+        lenient = tangent.tangent_step(starved, self.problem, self.state, result, require_converged=False,
+                                       d_mu=self.problem.material.mu)
+        self.assertTrue(bool(jnp.all(jnp.isfinite(lenient.position))))
+        with self.assertRaisesRegex(ValueError, "a tangent has shape"):
+            tangent.linearize_step(starved, self.problem, self.state, result, require_converged=False).tangent(
+                d_previous_position=jnp.zeros((3, 3)))
 
 
 def constitutive_laws():

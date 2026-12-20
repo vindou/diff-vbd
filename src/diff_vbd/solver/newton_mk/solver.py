@@ -260,18 +260,42 @@ class NewtonMkSolver:
             finish_function=_make_finish(detector))
 
     def step(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry, *,
-             on_not_converged: str | None = None) -> StepResult:
+             on_not_converged: str | None = None, prescribed_position=None,
+             prescribed_velocity=None) -> StepResult:
         """One time step. A step that overflows the pair buffer is run again with a larger one.
 
         ``on_not_converged`` overrides the option of the same name for this call (``"raise"`` or
         ``"accept"``).
+
+        ``prescribed_position`` ``(V, 3)`` sets the Dirichlet targets of this step explicitly, in
+        place of the boundary conditions' own expressions or arrays: the position every prescribed
+        component must have at the end of the step (rows of free components are not read). It is
+        how a caller drives a boundary along a trajectory it computes itself, one step at a time.
+        ``prescribed_velocity`` ``(V, 3)`` is the velocity those components are given; left out,
+        it is the discrete one, ``(prescribed_position - state.position) / dt``, which is what
+        the free components get from the velocity update.
         """
+        if prescribed_position is None and prescribed_velocity is not None:
+            raise ValueError("prescribed_velocity needs prescribed_position")
+        targets = None
+        if prescribed_position is not None:
+            prescribed_position = jnp.asarray(prescribed_position, state.position.dtype)
+            if prescribed_position.shape != state.position.shape:
+                raise ValueError(
+                    f"prescribed_position must have shape {state.position.shape}, got {prescribed_position.shape}")
+            if prescribed_velocity is None:
+                prescribed_velocity = (prescribed_position - state.position) / problem.solver.dt
+            prescribed_velocity = jnp.asarray(prescribed_velocity, state.position.dtype)
+            if prescribed_velocity.shape != state.position.shape:
+                raise ValueError(
+                    f"prescribed_velocity must have shape {state.position.shape}, got {prescribed_velocity.shape}")
+            targets = (prescribed_position, prescribed_velocity)
         policy = self.options.on_not_converged if on_not_converged is None else on_not_converged
         if policy not in ON_NOT_CONVERGED:
             raise ValueError(f"on_not_converged must be one of {ON_NOT_CONVERGED}, got {policy!r}")
         while True:
             try:
-                return self._step_once(problem, state, carry, policy)
+                return self._step_once(problem, state, carry, policy, targets)
             except PairOverflow as overflow:
                 wanted = next_power_of_two(2 * overflow.found)
                 if wanted > self.options.pair_capacity_max:
@@ -282,11 +306,18 @@ class NewtonMkSolver:
                     ) from None
                 carry = self.with_detector(carry, GpuDetector(problem, capacity=wanted))
 
-    def prepare(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry) -> "StepSetup":
-        """Everything a step hands to the kernel: target, guess, first iterate, coarse inverse."""
+    def prepare(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry,
+                targets: tuple | None = None) -> "StepSetup":
+        """Everything a step hands to the kernel: target, guess, first iterate, coarse inverse.
+
+        ``targets`` is the explicit ``(prescribed position, prescribed velocity)`` of ``step``; it
+        takes precedence over the carry's fixed targets and the boundary conditions' expressions.
+        """
         options = self.options
         device = carry.device
-        if carry.fixed_targets is not None:
+        if targets is not None:
+            prescribed_position, prescribed_velocity = targets
+        elif carry.fixed_targets is not None:
             prescribed_position, prescribed_velocity = carry.fixed_targets
         else:
             prescribed_position, prescribed_velocity = evaluate_dirichlet_targets(
@@ -304,10 +335,10 @@ class NewtonMkSolver:
         return StepSetup(problem, target, prescribed_position, prescribed_velocity, first, guess, space, rebuilt, device)
 
     def _step_once(self, problem: SimulationProblem, state: SimulationState, carry: NewtonMkCarry,
-                   on_not_converged: str | None = None) -> StepResult:
+                   on_not_converged: str | None = None, targets: tuple | None = None) -> StepResult:
         options = self.options
         on_not_converged = options.on_not_converged if on_not_converged is None else on_not_converged
-        setup = self.prepare(problem, state, carry)
+        setup = self.prepare(problem, state, carry, targets)
         result = carry.step_function(
             setup.problem, setup.space, setup.first, setup.target, state.position, setup.prescribed_position, 0.0,
             budget=options.max_newton_passes, guess=setup.guess, law=carry.law, **setup.device,

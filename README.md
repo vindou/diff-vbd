@@ -631,6 +631,43 @@ grad_mu = jax.grad(lambda mu: loss(step(mu, lam, state.position, state.velocity)
 - *Eager only:* the forward pass runs on concrete values. Use it under `jax.grad` or
   `jax.vjp`, not inside `jit`, `vmap` or `scan`.
 
+**Driving a boundary, and the forward derivative.** `solver.step(problem, state, carry,
+prescribed_position=targets)` sets the Dirichlet targets of one step explicitly, `(V, 3)`,
+in place of the boundary conditions' own expressions: a caller moves a boundary along a
+trajectory it computes itself (`prescribed_velocity` defaults to the discrete one,
+`(targets - state.position) / dt`).
+
+`tangent_step` is the forward-mode counterpart of `differentiable_step`: the derivative of
+the whole step along one input direction, at one linear solve per direction. It is the
+cheap way round when the inputs are few and the outputs many, as in sensitivity analysis.
+
+```python
+from diff_vbd.solver.newton_mk import linearize_step
+
+result = solver.step(problem, state, carry, prescribed_position=targets)
+lin = linearize_step(solver, problem, state, result)       # assemble once
+d = lin.tangent(d_mu=jnp.ones_like(problem.material.mu))   # one solve per direction
+d.position, d.velocity, d.reaction                         # each (V, 3)
+```
+
+- *Directions:* `d_mu`, `d_lam`, `d_previous_position`, `d_previous_velocity`,
+  `d_prescribed_position`, `d_prescribed_velocity`; any left out is zero. Feed a step's
+  `(d.position, d.velocity)` to the next step as its previous-state directions to carry a
+  sensitivity through a rollout.
+- *`d.reaction`* is the derivative of the incremental potential's gradient at every vertex:
+  on prescribed components, the derivative of the constraint reaction
+  (`reaction_forces` with the inertial target), which is what a force measured at a driven
+  boundary differentiates to.
+- *Same operator as the adjoint* (`newton_mk/linearization.py`), so the two are transposes:
+  the tests check `<w, dx> == <dL/dtheta, dtheta>` to 1e-10 with no finite difference, and
+  the tangent against finite differences to 5e-8 or better.
+- *Trust:* `linearize_step` refuses a step that is not resolved to 1e-6 of the larger of its
+  start residual and the residual at its first iterate (`resolved_ratio`,
+  `resolved_absolute`). The second reference matters: a step that starts at equilibrium and
+  is driven only by its boundary has a start residual of round-off, so the adjoint's test
+  (and the solver's own relative stop test) has nothing to measure against. Such steps
+  should be stopped on `stop_absolute`.
+
 **Materials.** Every `material.model` runs. The default stable Neo-Hookean keeps its own
 code path in the kernels. The other laws share one: per tet, the kernel evaluates the
 law's second Piola-Kirchhoff stress and material tangent (in closed form from the

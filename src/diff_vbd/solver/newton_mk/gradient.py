@@ -32,36 +32,14 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from diff_vbd.solver.newton_mk import coarse, frame
-from diff_vbd.solver.newton_mk.kernels import pcg_bsr
+from diff_vbd.solver.newton_mk import linearization
 from diff_vbd.solver.newton_mk.options import GRADIENT_TRUST_STOP_RATIO
-from diff_vbd.solver.newton_mk.solver import SEPARATION_FRACTION, _without_pair_buffers
+from diff_vbd.solver.newton_mk.solver import _without_pair_buffers
 from diff_vbd.solver.newton_mk.stepping import objective_gradient
 
 #: The adjoint solve's relative residual and iteration cap.
 ADJOINT_FORCING = 1.0e-8
 ADJOINT_CAP = 3000
-
-
-def _diagonal_blocks(vertex, tets, tet, pairs, pair):
-    out = vertex.at[tets].add(jnp.einsum("eaaij->eaij", tet))
-    if pairs.shape[0]:
-        out = out.at[pairs].add(jnp.einsum("eaaij->eaij", pair))
-    return out
-
-
-def _jacobi_inverse(diagonal, locked, eps):
-    """PSD-clamped inverse of each vertex's diagonal block; identity on prescribed components."""
-    free = jnp.logical_not(locked).astype(diagonal.dtype)
-    blocks = free[:, :, None] * diagonal * free[:, None, :] + jax.vmap(jnp.diag)(1.0 - free)
-    values, vectors = jnp.linalg.eigh(blocks)
-    return jnp.einsum("vik,vk,vjk->vij", vectors, 1.0 / jnp.maximum(values, eps), vectors)
-
-
-def _projector(contact, n):
-    """The contact frame's projection as per-vertex 3x3 matrices ``(V, 3, 3)``."""
-    eye = jnp.eye(3)
-    return jnp.stack([contact.project(jnp.broadcast_to(eye[k], (n, 3))) for k in range(3)], axis=-1)
 
 
 def step_is_trusted(report) -> bool:
@@ -86,18 +64,12 @@ def make_implicit_gradient(options, adjoint_forcing: float = ADJOINT_FORCING, ad
     raw Hessian at ``x``). Cached by its arguments: every ``differentiable_step`` of one solver
     shares the compiled rule.
     """
-    near, probe = options.near_separations, options.probe_separations
+    linearize = linearization.make_linearize(options)
 
     @jax.jit
     def rule(detected, space, x, mu, lam, previous_position, previous_velocity, cotangent):
-        dtype = x.dtype
-        d_hat = detected.contact.params.d_hat
-        query_radius = jnp.asarray(options.query_radius_factor, dtype) * d_hat
-        relaxation = jnp.asarray(options.gap_fraction, dtype)
-        separation = jnp.asarray(SEPARATION_FRACTION, dtype) * d_hat
         locked = detected.boundary_conditions.dirichlet_component_mask
         dt = detected.solver.dt
-        n = x.shape[0]
 
         def residual(position, mu_, lam_, xp, vp, lag=False):
             material = dataclasses.replace(detected.material, mu=mu_, lam=lam_)
@@ -106,23 +78,9 @@ def make_implicit_gradient(options, adjoint_forcing: float = ADJOINT_FORCING, ad
                 dataclasses.replace(detected, material=material), position, target, xp, differentiable_lag=lag))
 
         g = residual(x, mu, lam, previous_position, previous_velocity)
-        contact = frame.contact_frame(detected, x, g, query_radius, relaxation, separation,
-                                      near_separations=near, probe_separations=probe)
-        free = jnp.logical_not(locked).astype(dtype)
-        proj = _projector(contact, n)
-
         problem_at = dataclasses.replace(detected, material=dataclasses.replace(detected.material, mu=mu, lam=lam))
-        vertex, tets, tet, pairs, pair = coarse.hessian_blocks(problem_at, x, previous_position)  # raw Hessian
-        inverse = _jacobi_inverse(_diagonal_blocks(vertex, tets, tet, pairs, pair), locked, detected.solver.eps)
-        reduced = coarse.galerkin_matrix(space, vertex, tets, tet, pairs, pair, detected.contact.state.pair_valid)
-        lower, empty = coarse.factor(reduced)
-        solve_space = {**space, "C": lower.T @ lower, "E": empty}
-        # Projected, and zero on prescribed components (the blocks are masked there; a cotangent left
-        # on them makes the adjoint system singular).
-        cot = jnp.einsum("vij,vj->vi", proj, cotangent) * free
-        d, info = pcg_bsr(cot, vertex, tets, tet, pairs, pair, proj, inverse, free, solve_space,
-                          forcing=adjoint_forcing, max_cg=adjoint_cap)
-        adjoint = -d  # (P H P)^+ P cotangent
+        lin = linearize(problem_at, space, x, g, previous_position)
+        adjoint, info = linearization.solve(lin, cotangent, forcing=adjoint_forcing, max_cg=adjoint_cap)
         _, pull_material = jax.vjp(lambda a, b: residual(x, a, b, previous_position, previous_velocity), mu, lam)
         _, pull_state = jax.vjp(lambda a, b: residual(x, mu, lam, a, b, lag=True), previous_position, previous_velocity)
         return pull_material(-adjoint), pull_state(-adjoint), info
