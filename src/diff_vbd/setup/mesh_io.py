@@ -34,19 +34,23 @@ def parse_gmsh22_binary_tets(path: str | Path, dtype=jnp.float32):
         raise ValueError("Missing $Elements section in Gmsh mesh")
     elements_start += len(b"$Elements\n")
     elements_count_end = data.find(b"\n", elements_start)
-    _num_elements = int(data[elements_start:elements_count_end])
+    num_elements = int(data[elements_start:elements_count_end])
     pos = elements_count_end + 1
-    elements_end = data.find(b"$EndElements\n", pos)
 
     tets = []
     nodes_per_element = {1: 2, 2: 3, 4: 4, 15: 1}
-    while pos < elements_end:
+    # Stop at the declared element count, not at the "$EndElements" marker: writers differ on
+    # whether a newline precedes the marker (Gmsh itself writes one, fTetWild does not), and a
+    # newline read as the start of another block decodes as a nonsense element type.
+    elements_read = 0
+    while elements_read < num_elements:
         element_type, count, num_tags = struct.unpack("<iii", data[pos : pos + 12])
         pos += 12
         if element_type not in nodes_per_element:
             raise ValueError(f"Unsupported Gmsh element type {element_type}")
 
         nodes_per = nodes_per_element[element_type]
+        elements_read += count
         record_width = 4 * (1 + num_tags + nodes_per)
         for _ in range(count):
             fields = struct.unpack(

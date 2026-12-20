@@ -83,7 +83,9 @@ def _make_single_tet_problem(
     return problem, state
 
 
-def _write_binary_gmsh22(path: Path):
+def _write_binary_gmsh22(path: Path, *, newline_before_end_markers: bool = False):
+    """``newline_before_end_markers`` writes the file the way Gmsh itself does."""
+    separator = b"\n" if newline_before_end_markers else b""
     nodes = [
         (10, (0.0, 0.0, 0.0)),
         (20, (1.0, 0.0, 0.0)),
@@ -97,11 +99,11 @@ def _write_binary_gmsh22(path: Path):
     for tag, coords in nodes:
         data.extend(struct.pack("<i", tag))
         data.extend(struct.pack("<ddd", *coords))
-    data.extend(b"$EndNodes\n")
+    data.extend(separator + b"$EndNodes\n")
     data.extend(b"$Elements\n1\n")
     data.extend(struct.pack("<iii", 4, 1, 2))
     data.extend(tet_record)
-    data.extend(b"$EndElements\n")
+    data.extend(separator + b"$EndElements\n")
     path.write_bytes(bytes(data))
 
 
@@ -289,6 +291,16 @@ class DiffVbdTests(unittest.TestCase):
 
         self.assertEqual(positions.shape, (4, 3))
         self.assertEqual(tets.shape, (1, 4))
+
+    def test_parse_gmsh22_binary_tets_written_by_gmsh(self):
+        """Gmsh puts a newline before each end marker; fTetWild does not. Both must parse."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mesh_path = Path(tmpdir) / "beam.msh"
+            _write_binary_gmsh22(mesh_path, newline_before_end_markers=True)
+            positions, tets = parse_gmsh22_binary_tets(mesh_path)
+
+        self.assertEqual(positions.shape, (4, 3))
+        np.testing.assert_array_equal(np.asarray(tets), [[0, 1, 2, 3]])
 
     def test_parse_binary_stl_aabb(self):
         with tempfile.TemporaryDirectory() as tmpdir:
