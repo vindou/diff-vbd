@@ -660,6 +660,102 @@ class BoundaryDrivenTests(unittest.TestCase):
         apart = lin.tangent(d_rest_positions=direction).position + lin.tangent(d_mu=problem.material.mu).position
         self.assertLess(float(jnp.max(jnp.abs(both.position - apart))), 1.0e-8 * float(jnp.max(jnp.abs(apart))))
 
+    def test_pull_is_the_gradient_of_a_scalar_of_the_state_and_its_tangents(self):
+        """Reverse mode through a step and two forward tangents taken at it (a second derivative).
+
+        The scalar is a random linear functional of the step's position and velocity and of each
+        tangent's position, velocity and clamp reaction. ``pull`` gives its gradient with respect
+        to the previous state, the rest positions and each tangent's previous-state inputs. The
+        tangents are linear in their own inputs, so that part is checked exactly; the rest against
+        central differences of the whole computation (step, linearization, tangents).
+        """
+        from _meshes import cantilever_problem
+        from diff_vbd.setup.topology import build_lumped_masses
+        from diff_vbd.solver.newton_mk import tangent
+
+        problem = cantilever_problem()  # gravity on
+        material = problem.material
+        rest = problem.mesh.rest_positions
+        start = initial_state(problem)
+        carry0 = self.solver.init_carry(problem, start)
+        shift = jnp.asarray([-0.03, 0.02, 0.01]) + 0.05 * jnp.stack([rest[:, 2], 0.0 * rest[:, 0], -rest[:, 1]], axis=1)
+        clamp = jnp.where(self.locked, rest + shift, rest)
+        first = self.solver.step(problem, start, carry0, prescribed_position=clamp)
+        state, carry = first.state, first.carry
+        target = jnp.where(self.locked, 2.0 * clamp - rest, state.position)
+        clamp_velocity = jnp.where(self.locked, (target - state.position) / problem.solver.dt, 0.0)  # held fixed below
+
+        key = jax.random.PRNGKey(40)
+        normal = lambda i, scale=1.0: scale * jax.random.normal(jax.random.fold_in(key, i), rest.shape)  # noqa: E731
+        inputs = [dict(d_mu=material.mu, d_previous_position=normal(1, 0.02), d_previous_velocity=normal(2, 0.5)),
+                  dict(d_lam=material.lam, d_previous_position=normal(3, 0.02), d_previous_velocity=normal(4, 0.5))]
+        w_x, w_v = normal(5), normal(6, 0.01)
+        w = [(normal(7), normal(8, 0.01), normal(9, 0.1)), (normal(10), normal(11, 0.01), normal(12, 0.1))]
+
+        def run(problem_, state_, inputs_):
+            result = self.solver.step(problem_, state_, carry, prescribed_position=target,
+                                      prescribed_velocity=clamp_velocity)
+            lin = tangent.linearize_step(self.solver, problem_, state_, result)
+            pushed = [lin.tangent(**d) for d in inputs_]
+            total = jnp.vdot(w_x, result.state.position) + jnp.vdot(w_v, result.state.velocity)
+            for (wz, wv, wr), t in zip(w, pushed):
+                total = total + jnp.vdot(wz, t.position) + jnp.vdot(wv, t.velocity)
+                total = total + jnp.vdot(jnp.where(self.locked, wr, 0.0), t.reaction)
+            return float(total), lin, pushed
+
+        value, lin, pushed = run(problem, state, inputs)
+        pulled = lin.pull(
+            [tangent.TangentDirection(position=t.position, **{k: v for k, v in d.items()}) for t, d in zip(pushed, inputs)],
+            position_bar=w_x, velocity_bar=w_v,
+            direction_bars=[tangent.TangentCotangent(position=wz, velocity=wv, reaction=wr) for wz, wv, wr in w])
+        self.assertFalse(pulled.bad_curvature)
+
+        def with_rest(new_rest):
+            mass = build_lumped_masses(new_rest, problem.mesh.tets) * material.density
+            return dataclasses.replace(problem, mesh=dataclasses.replace(problem.mesh, rest_positions=new_rest),
+                                       topology=dataclasses.replace(problem.topology, mass=mass))
+
+        def vary_input(j, name, direction):
+            def at(e):
+                changed = [dict(d) for d in inputs]
+                changed[j][name] = changed[j][name] + e * direction
+                return run(problem, state, changed)[0]
+            return at
+
+        s_x, s_v, s_rest = normal(20, 0.01), normal(21, 0.3), normal(22, 0.3)
+        cases = {
+            "previous position": (lambda e: run(problem, dataclasses.replace(state, position=state.position + e * s_x), inputs)[0],
+                                  1e-4, jnp.vdot(pulled.previous_position, s_x), 5.0e-6),
+            "previous velocity": (lambda e: run(problem, dataclasses.replace(state, velocity=state.velocity + e * s_v), inputs)[0],
+                                  1e-4, jnp.vdot(pulled.previous_velocity, s_v), 5.0e-6),
+            "rest positions": (lambda e: run(with_rest(rest + e * s_rest), state, inputs)[0],
+                               1e-5, jnp.vdot(pulled.rest_positions, s_rest), 5.0e-6),
+        }
+        for j in range(2):
+            s_a, s_b = normal(30 + j), normal(32 + j)
+            cases[f"tangent {j} previous position"] = (
+                vary_input(j, "d_previous_position", s_a), 1e-2, jnp.vdot(pulled.directions[j][0], s_a), 1.0e-7)
+            cases[f"tangent {j} previous velocity"] = (
+                vary_input(j, "d_previous_velocity", s_b), 1e-2, jnp.vdot(pulled.directions[j][1], s_b), 1.0e-7)
+        for name, (at, eps, analytic, tolerance) in cases.items():
+            numeric = (at(eps) - at(-eps)) / (2 * eps)
+            relative = abs(float(analytic) - numeric) / abs(numeric)
+            print(f"newton_mk pull: {name}: {relative:.1e}  (value {numeric:.4e})")
+            self.assertLess(relative, tolerance, name)
+        self.assertEqual(len(pulled.directions), 2)
+        # With no tangents it is the plain adjoint of the step: the same answer as differentiable_step's rule.
+        plain = lin.pull(position_bar=w_x)
+        from diff_vbd.solver.newton_mk import gradient
+        detected = gradient.detect_at(self.solver, problem, carry, state.position)
+        result = self.solver.step(problem, state, carry, prescribed_position=target, prescribed_velocity=clamp_velocity)
+        _, (g_xp, g_vp), _ = gradient.make_implicit_gradient(self.solver.options, 1.0e-10)(
+            detected, result.carry.space, result.state.position, material.mu, material.lam,
+            state.position, state.velocity, w_x)
+        for name, ours, theirs in (("position", plain.previous_position, g_xp), ("velocity", plain.previous_velocity, g_vp)):
+            relative = float(jnp.max(jnp.abs(ours - theirs)) / jnp.max(jnp.abs(theirs)))
+            print(f"newton_mk pull: plain adjoint against gradient.py, previous {name}: {relative:.1e}")
+            self.assertLess(relative, 1.0e-7, name)
+
     def test_an_unresolved_step_is_refused_unless_asked_for(self):
         from diff_vbd.solver.newton_mk import NewtonMkSolver, tangent
 

@@ -658,6 +658,15 @@ d.position, d.velocity, d.reaction                         # each (V, 3)
   on prescribed components, the derivative of the constraint reaction
   (`reaction_forces` with the inertial target), which is what a force measured at a driven
   boundary differentiates to.
+- *Reference geometry:* `d_rest_positions` moves the undeformed mesh (rest shapes, volumes
+  and, through them, the lumped masses): the first-order shape derivative of a step.
+- *Second derivatives:* `lin.pull(directions, position_bar=..., direction_bars=...)` is reverse
+  mode through the step *and* through forward tangents taken at it. It returns cotangents of
+  the previous state, the rest positions and each tangent's previous-state inputs, so a scalar
+  built from sensitivities (a Fisher information of `d reaction / d material`, say) can be
+  differentiated with respect to shape: forward over the few tangent directions, reverse over
+  everything else, at one adjoint solve per tangent plus one for the state. Checked against
+  finite differences of the whole computation to 1e-8.
 - *Same operator as the adjoint* (`newton_mk/linearization.py`), so the two are transposes:
   the tests check `<w, dx> == <dL/dtheta, dtheta>` to 1e-10 with no finite difference, and
   the tangent against finite differences to 5e-8 or better.
