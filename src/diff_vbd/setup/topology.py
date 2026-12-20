@@ -125,6 +125,42 @@ def build_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray):
     so every (tet, corner) slot gets its own contribution and the duplicate vertex indices
     accumulate the way ``.at[].add()`` promises.
     """
+    if tets.shape[-1] == 10:
+        return _quadratic_lumped_masses(rest_positions, tets)
     quarter_volumes = jax.vmap(tet_volume)(rest_positions[tets]) / 4.0
     masses = jnp.zeros((rest_positions.shape[0],), dtype=rest_positions.dtype)
     return masses.at[tets.reshape(-1)].add(jnp.repeat(quarter_volumes, 4))
+
+
+#: Share of a quadratic tet's mass lumped on each corner and on each mid-edge node (HRZ lumping:
+#: the diagonal of the consistent mass matrix, 1/70 and 8/105 of the element's mass, scaled to
+#: sum to one). Row-sum lumping is not usable here: it gives the corners a negative mass.
+TET10_CORNER_MASS = (1.0 / 70.0) / (4.0 / 70.0 + 6.0 * 8.0 / 105.0)
+TET10_EDGE_MASS = (8.0 / 105.0) / (4.0 / 70.0 + 6.0 * 8.0 / 105.0)
+
+
+def _quadratic_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray):
+    volumes = jax.vmap(tet_volume)(rest_positions[tets[:, :4]])
+    shares = jnp.asarray([TET10_CORNER_MASS] * 4 + [TET10_EDGE_MASS] * 6, dtype=rest_positions.dtype)
+    masses = jnp.zeros((rest_positions.shape[0],), dtype=rest_positions.dtype)
+    return masses.at[tets.reshape(-1)].add((volumes[:, None] * shares[None, :]).reshape(-1))
+
+
+def quadratic_mesh(positions, tets):
+    """A linear tet mesh as a quadratic one: ``(positions, tets)`` with a node added at the
+    midpoint of every edge and ten columns of connectivity (corners, then the mid-edge nodes in
+    ``kinematics.TET10_EDGES`` order). The original vertices keep their indices. NumPy, on the host.
+    """
+    import numpy as np
+
+    from diff_vbd.solver.kinematics import TET10_EDGES
+
+    positions = np.asarray(positions)
+    tets = np.asarray(tets)
+    count = positions.shape[0]
+    pairs = np.stack([np.sort(tets[:, list(edge)], axis=1) for edge in TET10_EDGES], axis=1)  # (T, 6, 2)
+    keys = pairs[..., 0].astype(np.int64) * count + pairs[..., 1]
+    unique, inverse = np.unique(keys.reshape(-1), return_inverse=True)
+    midpoints = 0.5 * (positions[unique // count] + positions[unique % count])
+    connectivity = np.concatenate([tets, (count + inverse.reshape(-1, 6)).astype(tets.dtype)], axis=1)
+    return np.concatenate([positions, midpoints.astype(positions.dtype)], axis=0), connectivity

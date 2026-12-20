@@ -5,7 +5,12 @@ import jax.numpy as jnp
 
 from diff_vbd.model import MaterialParams
 from diff_vbd.solver.constitutive import stable_energy_density
-from diff_vbd.solver.kinematics import deformation_gradient, tet_volume
+from diff_vbd.solver.kinematics import (
+    TET10_QUADRATURE_WEIGHTS,
+    deformation_gradient,
+    tet10_deformation_gradients,
+    tet_volume,
+)
 
 
 @jax.jit
@@ -70,3 +75,17 @@ def tet_energy(
     """Return total elastic energy of one tetrahedron."""
     f = deformation_gradient(rest_tet_positions, deformed_tet_positions)
     return tet_volume(rest_tet_positions) * energy_density(material, f)
+
+
+@jax.jit
+def tet10_energy(
+    material: MaterialParams,
+    rest_tet_positions: jnp.ndarray,
+    deformed_tet_positions: jnp.ndarray,
+) -> jnp.ndarray:
+    """Return total elastic energy of one quadratic (10-node) tetrahedron: four-point quadrature
+    of the same energy density, on the straight-edged rest element of the corners."""
+    gradients = tet10_deformation_gradients(rest_tet_positions, deformed_tet_positions)
+    densities = jax.vmap(lambda f: energy_density(material, f))(gradients)
+    weights = jnp.asarray(TET10_QUADRATURE_WEIGHTS, dtype=densities.dtype)
+    return tet_volume(rest_tet_positions[:4]) * jnp.dot(weights, densities)

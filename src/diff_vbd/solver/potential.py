@@ -35,7 +35,7 @@ import jax.numpy as jnp
 
 from diff_vbd.model import MaterialParams, SimulationProblem
 from diff_vbd.solver.contact.potential import contact_potential
-from diff_vbd.solver.materials import tet_energy
+from diff_vbd.solver.materials import tet10_energy, tet_energy
 
 
 @jax.jit
@@ -53,8 +53,12 @@ def elastic_potential(
     an adjoint differentiating w.r.t. the rest state -- needs it exposed as one.
     """
 
+    # Four columns: linear tets. Ten: quadratic tets (kinematics.py). The column count is a
+    # static shape, so the choice is made at trace time.
+    element_energy = tet10_energy if tets.shape[-1] == 10 else tet_energy
+
     def one_tet(tet_vertices):
-        return tet_energy(
+        return element_energy(
             material, rest_positions[tet_vertices], positions[tet_vertices]
         )
 
