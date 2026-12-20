@@ -661,7 +661,8 @@ d.position, d.velocity, d.reaction                         # each (V, 3)
 - *Reference geometry:* `d_rest_positions` moves the undeformed mesh (rest shapes, volumes
   and, through them, the lumped masses): the first-order shape derivative of a step.
 - *Second derivatives:* `lin.pull(directions, position_bar=..., direction_bars=...)` is reverse
-  mode through the step *and* through forward tangents taken at it. It returns cotangents of
+  mode through the step *and* through forward tangents taken at it (`reaction_bar=...` adds a
+  cotangent of the step's own constraint reaction, for scalars of the reaction itself). It returns cotangents of
   the previous state, the rest positions and each tangent's previous-state inputs, so a scalar
   built from sensitivities (a Fisher information of `d reaction / d material`, say) can be
   differentiated with respect to shape: forward over the few tangent directions, reverse over

@@ -663,7 +663,7 @@ class BoundaryDrivenTests(unittest.TestCase):
     def test_pull_is_the_gradient_of_a_scalar_of_the_state_and_its_tangents(self):
         """Reverse mode through a step and two forward tangents taken at it (a second derivative).
 
-        The scalar is a random linear functional of the step's position and velocity and of each
+        The scalar is a random linear functional of the step's position, velocity and clamp reaction and of each
         tangent's position, velocity and clamp reaction. ``pull`` gives its gradient with respect
         to the previous state, the rest positions and each tangent's previous-state inputs. The
         tangents are linear in their own inputs, so that part is checked exactly; the rest against
@@ -689,7 +689,7 @@ class BoundaryDrivenTests(unittest.TestCase):
         normal = lambda i, scale=1.0: scale * jax.random.normal(jax.random.fold_in(key, i), rest.shape)  # noqa: E731
         inputs = [dict(d_mu=material.mu, d_previous_position=normal(1, 0.02), d_previous_velocity=normal(2, 0.5)),
                   dict(d_lam=material.lam, d_previous_position=normal(3, 0.02), d_previous_velocity=normal(4, 0.5))]
-        w_x, w_v = normal(5), normal(6, 0.01)
+        w_x, w_v, w_r = normal(5), normal(6, 0.01), normal(13, 0.1)
         w = [(normal(7), normal(8, 0.01), normal(9, 0.1)), (normal(10), normal(11, 0.01), normal(12, 0.1))]
 
         def run(problem_, state_, inputs_):
@@ -698,6 +698,7 @@ class BoundaryDrivenTests(unittest.TestCase):
             lin = tangent.linearize_step(self.solver, problem_, state_, result)
             pushed = [lin.tangent(**d) for d in inputs_]
             total = jnp.vdot(w_x, result.state.position) + jnp.vdot(w_v, result.state.velocity)
+            total = total + jnp.vdot(jnp.where(self.locked, w_r, 0.0), self._reaction(problem_, state_, result.state))
             for (wz, wv, wr), t in zip(w, pushed):
                 total = total + jnp.vdot(wz, t.position) + jnp.vdot(wv, t.velocity)
                 total = total + jnp.vdot(jnp.where(self.locked, wr, 0.0), t.reaction)
@@ -706,7 +707,7 @@ class BoundaryDrivenTests(unittest.TestCase):
         value, lin, pushed = run(problem, state, inputs)
         pulled = lin.pull(
             [tangent.TangentDirection(position=t.position, **{k: v for k, v in d.items()}) for t, d in zip(pushed, inputs)],
-            position_bar=w_x, velocity_bar=w_v,
+            position_bar=w_x, velocity_bar=w_v, reaction_bar=w_r,
             direction_bars=[tangent.TangentCotangent(position=wz, velocity=wv, reaction=wr) for wz, wv, wr in w])
         self.assertFalse(pulled.bad_curvature)
 

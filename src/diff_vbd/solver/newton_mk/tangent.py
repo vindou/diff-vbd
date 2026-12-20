@@ -141,7 +141,7 @@ def _make_rules(options, forcing: float, cap: int):
 
     @jax.jit
     def pull(lin, detected, x, mu, lam, previous_position, previous_velocity,
-             directions, position_bar, velocity_bar, direction_bars):
+             directions, position_bar, velocity_bar, reaction_bar, direction_bars):
         """Reverse of the step *and* of its tangents (see ``StepLinearization.pull``).
 
         ``directions``: tuples ``(Z, d_mu, d_lam, A, B)`` per tangent, with ``Z`` the tangent's
@@ -166,6 +166,16 @@ def _make_rules(options, forcing: float, cap: int):
         # v = (x - a) / dt on free components; prescribed components of x and v are constants.
         x_bar = free_part(position_bar + velocity_bar / dt)
         a_bar, b_bar, rest_bar = free_part(-velocity_bar / dt), zero, zero
+        # The step's own reaction is the potential's gradient on the prescribed components. It
+        # depends on the free positions through the Hessian, and directly on the previous state
+        # and the rest positions.
+        own_reaction_bar = jnp.where(locked, reaction_bar, 0.0)
+        x_bar = x_bar + free_part(jax.jvp(
+            lambda xx: gradient(xx, mu, lam, previous_position, previous_velocity, rest), (x,), (own_reaction_bar,))[1])
+        direct = jax.grad(
+            lambda a_, b_, rest_: jnp.vdot(own_reaction_bar, gradient(x, mu, lam, a_, b_, rest_)),
+            argnums=(0, 1, 2))(previous_position, previous_velocity, rest)
+        a_bar, b_bar, rest_bar = a_bar + direct[0], b_bar + direct[1], rest_bar + direct[2]
         previous_bars, infos = [], []
         for (Z, d_mu, d_lam, A, B), (Z_bar, V_bar, reaction_bar) in zip(directions, direction_bars):
             on_boundary = jnp.where(locked, reaction_bar, 0.0)
@@ -279,10 +289,12 @@ class StepLinearization:
         return StepTangent(d_position, d_velocity, d_reaction, iterations, bool(bad_curvature))
 
 
-    def pull(self, directions=(), *, position_bar=None, velocity_bar=None, direction_bars=()) -> StepPullback:
+    def pull(self, directions=(), *, position_bar=None, velocity_bar=None, reaction_bar=None,
+             direction_bars=()) -> StepPullback:
         """Reverse mode through the step and through forward tangents taken at it.
 
-        A step produces its state ``(position, velocity)`` and, for each forward tangent
+        A step produces its state ``(position, velocity)``, the constraint reaction on its
+        prescribed components (``reaction_bar`` is its cotangent; read only there) and, for each forward tangent
         ``directions[j]`` (material and previous-state directions), that tangent's
         ``(position, velocity, reaction)``. Given cotangents of all of those, this returns the
         cotangents of what they were computed from: the previous position and velocity, the rest
@@ -313,7 +325,8 @@ class StepLinearization:
                         like(d.d_previous_position, x), like(d.d_previous_velocity, x)) for d in directions)
         bars = tuple((like(c.position, x), like(c.velocity, x), like(c.reaction, x)) for c in direction_bars)
         a_bar, b_bar, rest_bar, previous_bars, infos = self._pull(
-            self._lin, self._detected, *self._primals, packed, like(position_bar, x), like(velocity_bar, x), bars)
+            self._lin, self._detected, *self._primals, packed, like(position_bar, x), like(velocity_bar, x),
+            like(reaction_bar, x), bars)
         infos = np.asarray(infos)
         iterations, bad_curvature = int(infos[:, 0].max()), bool(infos[:, 1].any())
         if self._require_converged and (bad_curvature or iterations >= self._cap):
