@@ -18,7 +18,7 @@ import numpy as np
 
 from diff_vbd.solver.contact.friction import collider_friction_energy
 from diff_vbd.solver.contact.potential import collider_contact_energy
-from diff_vbd.solver.newton_mk.kernels import elastic_blocks, pair_blocks, pair_params
+from diff_vbd.solver.newton_mk.kernels import as_linear_blocks, elastic_blocks, pair_blocks, pair_params
 from diff_vbd.solver.newton_mk.library import register
 from diff_vbd.solver.newton_mk.stepping import connected_components
 
@@ -134,14 +134,15 @@ def top_nodes(weights):
 def bsr_pattern(tets, n):
     """The block-sparse-row pattern of the mesh Hessian, on the host (numpy), for the kernels.
 
-    ``(rowptr (V+1,), cols (nnz,), slots (T, 16), diag (V,))``, int32: row v holds v and its mesh
-    neighbours in increasing order; ``slots[e, 4 a + b]`` is the position of block
-    ``(tets[e, a], tets[e, b])`` and ``diag[v]`` that of ``(v, v)``. Fixed by the mesh: built once
-    per scene.
+    ``(rowptr (V+1,), cols (nnz,), slots (T, N * N), diag (V,))``, int32, with ``N`` the nodes per
+    element (4, or 10 for quadratic tets): row v holds v and its mesh neighbours in increasing
+    order; ``slots[e, N a + b]`` is the position of block ``(tets[e, a], tets[e, b])`` and
+    ``diag[v]`` that of ``(v, v)``. Fixed by the mesh: built once per scene.
     """
     tets = np.asarray(tets, dtype=np.int64)
-    rows = np.repeat(tets, 4, axis=1).reshape(-1)  # (T*16,): a varies slowest
-    columns = np.tile(tets, (1, 4)).reshape(-1)
+    nodes = tets.shape[1]
+    rows = np.repeat(tets, nodes, axis=1).reshape(-1)  # (T * N * N,): a varies slowest
+    columns = np.tile(tets, (1, nodes)).reshape(-1)
     own = np.arange(n, dtype=np.int64)
     keys = np.concatenate([rows * n + columns, own * n + own])
     unique, inverse = np.unique(keys, return_inverse=True)
@@ -149,7 +150,7 @@ def bsr_pattern(tets, n):
         raise ValueError("bsr_pattern: more than 2^31 blocks")
     rowptr = np.searchsorted(unique // n, np.arange(n + 1, dtype=np.int64)).astype(np.int32)
     cols = (unique % n).astype(np.int32)
-    slots = inverse[: rows.size].reshape(-1, 16).astype(np.int32)
+    slots = inverse[: rows.size].reshape(-1, nodes * nodes).astype(np.int32)
     diag = inverse[rows.size:].astype(np.int32)
     return rowptr, cols, slots, diag
 
@@ -281,6 +282,7 @@ def galerkin_matrix(space, vertex, tets, tet, pairs, pair, valid):
     f64, i32 = jnp.float64, jnp.int32
     nodes, values, count = space["Gn"], space["Gv"], space["C"].shape[0] // 3
     n, k = vertex.shape[0], nodes.shape[1]
+    tets, tet, slots = as_linear_blocks(tets, tet, space["Bs"])  # quadratic elements: repacked
     args = jax.lax.stop_gradient((values.astype(f64), vertex.reshape(n, 9).astype(f64),
                                   tet.reshape(-1, 144).astype(f64), pair.reshape(-1, 144).astype(f64)))
     # Elements per thread: about 131,072 chunks per kind. The kernel sizes its reduction records from
@@ -294,7 +296,7 @@ def galerkin_matrix(space, vertex, tets, tet, pairs, pair, valid):
         "newton_mk_galerkin_bsr",
         (jax.ShapeDtypeStruct((3 * count, 3 * count), f64), jax.ShapeDtypeStruct((work,), f64)),
     )(nodes.astype(i32), args[0], args[1], tets.astype(i32), args[2], pairs.astype(i32), args[3], valid.astype(i32),
-      space["Br"].astype(i32), space["Bc"].astype(i32), space["Bs"].astype(i32), space["Bd"].astype(i32),
+      space["Br"].astype(i32), space["Bc"].astype(i32), slots.astype(i32), space["Bd"].astype(i32),
       chunk_vertex=np.int32(chunks[0]), chunk_pair=np.int32(chunks[1]))
     return out[0].astype(vertex.dtype)
 

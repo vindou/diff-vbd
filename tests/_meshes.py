@@ -38,9 +38,14 @@ def kuhn_grid(nx=3, ny=3, nz=3, spacing=0.25, origin=(0.0, 0.0, 0.0)):
     )
 
 
-def cantilever_problem(**kwargs):
-    """A soft beam clamped at x = 0 under gravity; no contact."""
+def cantilever_problem(quadratic=False, **kwargs):
+    """A soft beam clamped at x = 0 under gravity; no contact. ``quadratic``: 10-node tets."""
     positions, tets = kuhn_grid(5, 2, 2, spacing=0.5)
+    if quadratic:
+        from diff_vbd.setup.topology import quadratic_mesh
+
+        positions, tets = quadratic_mesh(np.asarray(positions), np.asarray(tets))
+        positions, tets = jnp.asarray(positions, dtype=jnp.float64), jnp.asarray(tets, dtype=jnp.int32)
     free_mask = (np.asarray(positions)[:, 0] > 0.0).astype(np.float64)
     options = dict(
         dt=0.01,

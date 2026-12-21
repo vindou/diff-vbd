@@ -50,8 +50,11 @@ def truncate_from_anchor(problem, anchor, target, query_radius, relaxation, sepa
 
 def connected_components(tets, num_vertices: int) -> np.ndarray:
     """Body index of every vertex, by minimum-label propagation over the mesh edges (NumPy)."""
-    tets = np.asarray(tets, dtype=np.int64).reshape(-1, 4)
+    tets = np.asarray(tets, dtype=np.int64)
+    tets = tets.reshape(-1, 10 if tets.ndim == 2 and tets.shape[1] == 10 else 4)
     corners = np.array([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])
+    if tets.shape[1] == 10:  # quadratic tets: each mid-edge node also hangs on a corner of its edge
+        corners = np.concatenate([corners, np.array([[0, 4], [1, 5], [0, 6], [0, 7], [1, 8], [2, 9]])])
     edges = np.sort(tets[:, corners].reshape(-1, 2), axis=1)
     edges = np.unique(edges, axis=0) if edges.size else edges.reshape(0, 2)
     labels = np.arange(num_vertices, dtype=np.int64)

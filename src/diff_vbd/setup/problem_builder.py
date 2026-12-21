@@ -51,8 +51,9 @@ def _validate_mesh(rest_positions: jnp.ndarray, tets: jnp.ndarray):
         raise ValueError(
             f"rest_positions must have shape (num_vertices, 3), got {rest_positions.shape}"
         )
-    if tets.ndim != 2 or tets.shape[1] != 4:
-        raise ValueError(f"tets must have shape (num_tets, 4), got {tets.shape}")
+    if tets.ndim != 2 or tets.shape[1] not in (4, 10):
+        raise ValueError(
+            f"tets must have shape (num_tets, 4), or (num_tets, 10) for quadratic tets, got {tets.shape}")
     if rest_positions.shape[0] == 0 or tets.shape[0] == 0:
         raise ValueError("Mesh must contain at least one vertex and one tet")
     if not jnp.issubdtype(tets.dtype, jnp.integer):
@@ -84,6 +85,21 @@ def _validate_mesh(rest_positions: jnp.ndarray, tets: jnp.ndarray):
             f"{bad_tets.shape[0]} tet(s) have non-positive rest volume; reorder their "
             f"vertices so each tet winds positively (first offenders: {preview})"
         )
+    if tets.shape[1] == 10:
+        # Quadratic tets are subparametric (kinematics.py): the element's rest geometry is the
+        # straight-edged tet of its corners. A mid-edge rest node anywhere else would be ignored
+        # by the energy while still being the node's starting position, so it is refused.
+        from diff_vbd.solver.kinematics import TET10_EDGES
+
+        size = jnp.max(jnp.abs(edges))
+        for node, (a, b) in enumerate(TET10_EDGES, start=4):
+            off = tet_positions[:, node] - 0.5 * (tet_positions[:, a] + tet_positions[:, b])
+            worst = float(jnp.max(jnp.abs(off)))
+            if worst > 1.0e-9 * float(size):
+                raise ValueError(
+                    f"quadratic tets must have their mid-edge rest nodes at the midpoints of their "
+                    f"corners (node {node} of some tet is {worst:.3e} off); build the mesh with "
+                    f"setup.topology.quadratic_mesh")
 
 
 def _expand_external_acceleration(external_acceleration, num_vertices: int, dtype):

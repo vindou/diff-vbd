@@ -112,6 +112,154 @@ __device__ __forceinline__ void tet_state(const double* x, const double* rest, c
     o.mu = mu; o.lam = lam; o.s_dev = mu * (1.0 - 1.0 / ic1); o.s_vol = lam * (J - alpha); o.ic1 = ic1;
 }
 
+// ---- quadratic tetrahedra (10 nodes), stable Neo-Hookean ---------------------------------------
+// Nodes: the 4 corners, then the mid-edge nodes of edges 01, 12, 02, 03, 13, 23 (kinematics.py,
+// TET10_EDGES). Subparametric: the rest element is the straight-edged tet of the corners, so the
+// gradients of the barycentric coordinates L_k are constant, and the deformation gradient at a
+// quadrature point q is F = sum_a x_a (grad N_a)^T with grad N_a = sum_k dN_a/dL_k(q) grad L_k:
+//   corner a:          (4 L_a - 1) grad L_a
+//   mid-edge of (i,j): 4 L_j grad L_i + 4 L_i grad L_j
+// Four quadrature points, L_k = T10_A at k = q and T10_B elsewhere, weight 1/4 each.
+// Per-element state (T10_STATE doubles): grad L (0..11, row k), vol (12), then per point
+// (13 + 22 q): f (9, by columns as in the linear state), cof (9), s_dev, s_vol, s_ff, lam'.
+// The linear element's code above is not used and not changed.
+#define T10_STATE 101
+#define T10_A 0.5854101966249685
+#define T10_B 0.1381966011250105
+
+// grad N_a at quadrature point q, from the barycentric gradients G (4 rows of 3).
+__device__ __forceinline__ void tet10_weight(const double* G, int q, int a, double* w) {
+  if (a < 4) {
+    const double c = 4.0 * (a == q ? T10_A : T10_B) - 1.0;
+    for (int k = 0; k < 3; ++k) w[k] = c * G[3 * a + k];
+    return;
+  }
+  // edges 01, 12, 02, 03, 13, 23
+  const int i = (a == 5) ? 1 : (a == 8) ? 1 : (a == 9) ? 2 : 0;
+  const int j = (a == 4) ? 1 : (a == 5 || a == 6) ? 2 : 3;
+  const double ci = 4.0 * (j == q ? T10_A : T10_B), cj = 4.0 * (i == q ? T10_A : T10_B);
+  for (int k = 0; k < 3; ++k) w[k] = ci * G[3 * i + k] + cj * G[3 * j + k];
+}
+
+// The element's state at positions x (see the layout above); returns its energy. ``st`` may be
+// null: then only the energy is computed.
+__device__ __forceinline__ double tet10_store(const double* x, const double* rest, const int* t, double mu_raw,
+                                              double lam_raw, double* st) {
+  double Dm[9];
+  for (int k = 0; k < 3; ++k)
+    for (int i = 0; i < 3; ++i) Dm[3 * i + k] = rest[3 * t[k + 1] + i] - rest[3 * t[0] + i];
+  const double det = Dm[0] * (Dm[4] * Dm[8] - Dm[5] * Dm[7]) - Dm[1] * (Dm[3] * Dm[8] - Dm[5] * Dm[6]) +
+                     Dm[2] * (Dm[3] * Dm[7] - Dm[4] * Dm[6]);
+  const double rdet = 1.0 / det;
+  double G[12];  // rows 1..3: the inverse of Dm; row 0: minus their sum
+  G[3] = (Dm[4] * Dm[8] - Dm[5] * Dm[7]) * rdet;
+  G[4] = (Dm[2] * Dm[7] - Dm[1] * Dm[8]) * rdet;
+  G[5] = (Dm[1] * Dm[5] - Dm[2] * Dm[4]) * rdet;
+  G[6] = (Dm[5] * Dm[6] - Dm[3] * Dm[8]) * rdet;
+  G[7] = (Dm[0] * Dm[8] - Dm[2] * Dm[6]) * rdet;
+  G[8] = (Dm[2] * Dm[3] - Dm[0] * Dm[5]) * rdet;
+  G[9] = (Dm[3] * Dm[7] - Dm[4] * Dm[6]) * rdet;
+  G[10] = (Dm[1] * Dm[6] - Dm[0] * Dm[7]) * rdet;
+  G[11] = (Dm[0] * Dm[4] - Dm[1] * Dm[3]) * rdet;
+  for (int k = 0; k < 3; ++k) G[k] = -(G[3 + k] + G[6 + k] + G[9 + k]);
+  const double vol = fabs(det) / 6.0;
+  const double mu = (4.0 / 3.0) * mu_raw;
+  const double lam = lam_raw + (5.0 / 6.0) * mu_raw;
+  const double alpha = 1.0 + 0.75 * mu / lam;
+  if (st) {
+    for (int k = 0; k < 12; ++k) st[k] = G[k];
+    st[12] = vol;
+  }
+  double energy = 0.0;
+  for (int q = 0; q < 4; ++q) {
+    double f[3][3];  // f[c][i]: column c, component i
+    for (int c = 0; c < 3; ++c)
+      for (int i = 0; i < 3; ++i) f[c][i] = 0.0;
+    for (int a = 0; a < 10; ++a) {
+      double w[3];
+      tet10_weight(G, q, a, w);
+      const double* xa = x + 3 * t[a];
+      for (int c = 0; c < 3; ++c)
+        for (int i = 0; i < 3; ++i) f[c][i] += xa[i] * w[c];
+    }
+    double cof[3][3];
+    cross3(f[1], f[2], cof[0]);
+    cross3(f[2], f[0], cof[1]);
+    cross3(f[0], f[1], cof[2]);
+    const double J = f[0][0] * cof[0][0] + f[0][1] * cof[0][1] + f[0][2] * cof[0][2];
+    double ic3 = 0.0;
+    for (int c = 0; c < 3; ++c)
+      for (int i = 0; i < 3; ++i) {
+        const double d = (i == c) ? 1.0 : 0.0;
+        ic3 += (f[c][i] - d) * (f[c][i] + d);
+      }
+    energy += 0.25 * (0.5 * mu * (ic3 - log1p(ic3 / 4.0)) + 0.5 * lam * (J - 1.0) * (J + 1.0 - 2.0 * alpha));
+    if (st) {
+      double* p = st + 13 + 22 * q;
+      const double ic1 = ic3 + 4.0;
+      for (int c = 0; c < 3; ++c)
+        for (int i = 0; i < 3; ++i) {
+          p[3 * c + i] = f[c][i];
+          p[9 + 3 * c + i] = cof[c][i];
+        }
+      p[18] = mu * (1.0 - 1.0 / ic1);
+      p[19] = lam * (J - alpha);
+      p[20] = 2.0 * mu / (ic1 * ic1);
+      p[21] = lam;
+    }
+  }
+  return vol * energy;
+}
+
+// Row (node u, component i) of a quadratic element from its stored state: returns the gradient
+// entry and, with ``blocks``, fills acc[3 v + j] = block[u][v][i][j] for the ten nodes v. Per
+// quadrature point this is the linear element's row (step.cu, tet_row) with the point's grad N.
+__device__ __forceinline__ double tet10_row_values(const double* st, int u, int i, const bool blocks, double* acc) {
+  const double* G = st;
+  const double vol = st[12];
+  double gradient = 0.0;
+  if (blocks)
+    for (int k = 0; k < 30; ++k) acc[k] = 0.0;
+  for (int q = 0; q < 4; ++q) {
+    const double* p = st + 13 + 22 * q;
+    const double* f = p;
+    const double* cof = p + 9;
+    const double s_dev = p[18], s_vol = p[19], s_ff = p[20], lam = p[21];
+    double wu[3];
+    tet10_weight(G, q, u, wu);
+    const double wf = wu[0] * f[0 + i] + wu[1] * f[3 + i] + wu[2] * f[6 + i];
+    const double wc = wu[0] * cof[0 + i] + wu[1] * cof[3 + i] + wu[2] * cof[6 + i];
+    gradient += 0.25 * (s_dev * wf + s_vol * wc);
+    if (!blocks) continue;
+    double qm[9];
+    for (int b = 0; b < 3; ++b)
+      for (int j = 0; j < 3; ++j) {
+        double v = s_ff * wf * f[3 * b + j] + lam * wc * cof[3 * b + j];
+        if (i == j) {
+          v += wu[b] * s_dev;
+        } else {
+          const int k = 3 - i - j;
+          const double eps = ((j - i + 3) % 3 == 1) ? 1.0 : -1.0;
+          for (int aa = 0; aa < 3; ++aa) {
+            if (aa == b) continue;
+            const int c = 3 - aa - b;
+            const double sign = ((b - aa + 3) % 3 == 1) ? -s_vol : s_vol;
+            v += wu[aa] * sign * (-eps * f[3 * c + k]);
+          }
+        }
+        qm[3 * b + j] = v;
+      }
+    for (int v = 0; v < 10; ++v) {
+      double wv[3];
+      tet10_weight(G, q, v, wv);
+      for (int j = 0; j < 3; ++j) acc[3 * v + j] += 0.25 * (wv[0] * qm[j] + wv[1] * qm[3 + j] + wv[2] * qm[6 + j]);
+    }
+  }
+  if (blocks)
+    for (int k = 0; k < 30; ++k) acc[k] *= vol;
+  return vol * gradient;
+}
+
 // ---- the other laws -----------------------------------------------------------------------------
 #define LAW_HEAD 8
 #define LAW_POLYNOMIAL 1  // sum C[p][q] (I1 - 3)^p (I2 - 3)^q; n0 x n1 coefficients, row-major

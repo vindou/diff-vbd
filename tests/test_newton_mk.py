@@ -248,6 +248,82 @@ class ForwardTests(unittest.TestCase):
         self.assertTrue(bool(jnp.all(jnp.isfinite(final.position))))
 
 
+class QuadraticForwardTests(ForwardTests):
+    """The megakernel's own quadratic (10-node) element, checked against plain JAX: against the
+    reference solver's converged steps, and, at the level of one Newton update, against a system
+    whose gradient is JAX autodiff of the potential and whose Hessian is ``jax.hessian`` of
+    ``materials.tet10_energy`` (``kernels._quadratic_elastic_blocks``), neither of which shares code
+    with the kernel's element."""
+
+    @staticmethod
+    def _problem(**kwargs):
+        from _meshes import cantilever_problem
+
+        return cantilever_problem(quadratic=True, **kwargs)
+
+    # The contact scenes of the base class do not apply: quadratic tets take no mesh contact.
+    test_block_landing_on_a_plane_matches_the_jax_reference = None
+    test_two_blocks_in_mesh_contact_match_the_jax_reference = None
+    test_the_adaptive_first_iterate_matches_the_jax_reference = None
+    test_the_stop_test_holds_in_jax_at_the_kernels_answer = None
+    test_no_contact_cantilever_runs = None
+
+    def test_a_quadratic_cantilever_matches_the_jax_reference(self):
+        self._against_reference(self._problem(), steps=4, tolerance=1.0e-6)
+
+    def test_a_stiff_nearly_incompressible_quadratic_cantilever_matches_the_jax_reference(self):
+        # Poisson ratio 0.49: lam = 49 mu.
+        self._against_reference(self._problem(mu=50.0, lam=2450.0), steps=4, tolerance=1.0e-6)
+
+    def test_the_first_newton_update_solves_the_system_assembled_outside_the_kernel(self):
+        from diff_vbd.solver.newton_mk import NewtonMkSolver, coarse, kernel
+        from diff_vbd.solver.newton_mk.gradient import detect_at
+        from diff_vbd.solver.newton_mk.stepping import objective_gradient
+
+        problem = self._problem()
+        options = NewtonMkOptions(pair_capacity=64)
+        solver = NewtonMkSolver(options)
+        states, carries = advance(solver, problem, 4)  # sagging under gravity: a deformed, moving state
+        state, carry = states[3], carries[3]
+        setup = solver.prepare(problem, state, carry)
+        tight = kernel.KernelSettings(single=False, near_separations=options.near_separations,
+                                      probe_separations=options.probe_separations, forcing=1.0e-12, max_cg=5000,
+                                      max_backtracks=options.max_backtracks)
+        detected = detect_at(solver, problem, carry, state.position)
+        x0 = setup.first
+        result = kernel.make_step(carry.detector, tight)(
+            detected, setup.space, x0, setup.target, state.position, setup.prescribed_position,
+            jnp.asarray(0.0, x0.dtype), budget=1, **setup.device)
+        row = np.asarray(result.rows[0])
+        alpha = float(row[3])
+        self.assertEqual(float(row[9]), 0.0, "bad curvature or a non-descent direction")
+        d = (result.position - x0) / alpha
+
+        locked = problem.boundary_conditions.dirichlet_component_mask
+        g = jnp.where(locked, 0.0, objective_gradient(detected, x0, setup.target, state.position))
+        vertex, tets, tet, _, _ = coarse.hessian_blocks(detected, x0, state.position)
+        self.assertEqual(tet.shape[1:], (10, 10, 3, 3))
+        product = jnp.einsum("vij,vj->vi", vertex, d)
+        product = product.at[tets].add(jnp.einsum("eabij,ebj->eai", tet, d[tets]))
+        rms = lambda v: float(jnp.sqrt(jnp.mean(v * v)))  # noqa: E731
+        residual, right = rms(jnp.where(locked, 0.0, product + g)), rms(g)
+        print(f"newton_mk quadratic first update: |H d + g| / |g| {residual / right:.2e}, step length {alpha:g}, "
+              f"CG {int(row[2])}, |d| {rms(d):.2e}")
+        self.assertGreater(rms(d), 0.0)
+        self.assertLess(residual, 1.0e-8 * right)
+
+    def test_quadratic_tets_refuse_what_they_do_not_implement(self):
+        from diff_vbd.solver import constitutive
+        from diff_vbd.solver.newton_mk import NewtonMkSolver
+
+        problem = self._problem()
+        other_law = dataclasses.replace(problem, material=dataclasses.replace(problem.material, law=constitutive.gent(30.0)))
+        solver = NewtonMkSolver(NewtonMkOptions(pair_capacity=64))
+        state = initial_state(other_law)
+        with self.assertRaisesRegex(NotImplementedError, "stable Neo-Hookean law only"):
+            solver.step(other_law, state, solver.init_carry(other_law, state))
+
+
 class GradientTests(unittest.TestCase):
     def setUp(self):
         from diff_vbd.solver.newton_mk import NewtonMkSolver
@@ -499,11 +575,16 @@ class TangentTests(unittest.TestCase):
 class BoundaryDrivenTests(unittest.TestCase):
     """A clamped beam whose clamp is moved by the caller: explicit targets, and the tangent through them."""
 
-    def setUp(self):
+    @staticmethod
+    def make_problem(**kwargs):
         from _meshes import cantilever_problem
+
+        return cantilever_problem(**kwargs)
+
+    def setUp(self):
         from diff_vbd.solver.newton_mk import NewtonMkSolver
 
-        self.problem = cantilever_problem(external_acceleration=(0.0, 0.0, 0.0))
+        self.problem = self.make_problem(external_acceleration=(0.0, 0.0, 0.0))
         self.solver = NewtonMkSolver(NewtonMkOptions(pair_capacity=64, stop_absolute=1.0e-11, max_newton_passes=200))
         self.state = initial_state(self.problem)
         self.carry = self.solver.init_carry(self.problem, self.state)
@@ -605,11 +686,10 @@ class BoundaryDrivenTests(unittest.TestCase):
         its own as well: a direction that only rescales the mesh in a way the elastic energy
         cannot ignore is compared with and without the mass change.
         """
-        from _meshes import cantilever_problem
         from diff_vbd.setup.topology import build_lumped_masses
         from diff_vbd.solver.newton_mk import tangent
 
-        problem = cantilever_problem()  # gravity on
+        problem = self.make_problem()  # gravity on
         state = initial_state(problem)
         carry = self.solver.init_carry(problem, state)
         rest = problem.mesh.rest_positions
@@ -669,11 +749,10 @@ class BoundaryDrivenTests(unittest.TestCase):
         tangents are linear in their own inputs, so that part is checked exactly; the rest against
         central differences of the whole computation (step, linearization, tangents).
         """
-        from _meshes import cantilever_problem
         from diff_vbd.setup.topology import build_lumped_masses
         from diff_vbd.solver.newton_mk import tangent
 
-        problem = cantilever_problem()  # gravity on
+        problem = self.make_problem()  # gravity on
         material = problem.material
         rest = problem.mesh.rest_positions
         start = initial_state(problem)
@@ -787,6 +866,19 @@ def constitutive_laws():
         "ogden": constitutive.ogden([1.3, 0.012, -0.02], [1.3, 5.0, -2.0]),
         "st_venant_kirchhoff": constitutive.st_venant_kirchhoff(),
     }
+
+
+class QuadraticBoundaryDrivenTests(BoundaryDrivenTests):
+    """Every test of ``BoundaryDrivenTests`` again on quadratic (10-node) tets, with the same
+    tolerances: explicit targets, the tangent through the boundary, the material and the rest
+    positions, and the pull. The megakernel runs its own quadratic element (elastic.cu, tet10_*);
+    the linearization takes the element blocks from JAX."""
+
+    @staticmethod
+    def make_problem(**kwargs):
+        from _meshes import cantilever_problem
+
+        return cantilever_problem(quadratic=True, **kwargs)
 
 
 class ConstitutiveLawTests(unittest.TestCase):

@@ -71,6 +71,8 @@ def elastic_blocks(x, rest, tets, mu, lam, free, law=None, record=None):
     to the blocks as the JAX Hessian does (the gradient is unmasked). Not differentiated:
     the blocks reach the adjoint only through the linear solve, whose VJP is checked there.
     """
+    if tets.shape[1] == 10:
+        return _quadratic_elastic_blocks(x, rest, tets, mu, lam, free, law)
     register("elastic", "Elastic", "newton_mk_elastic")
     nt = tets.shape[0]
     mu = jnp.broadcast_to(jnp.asarray(mu, jnp.float64), (nt,))
@@ -87,6 +89,55 @@ def elastic_blocks(x, rest, tets, mu, lam, free, law=None, record=None):
     )(x, rest, tets.astype(jnp.int32), mu, lam, jax.lax.stop_gradient(record), free.astype(jnp.float64),
       law_kind=np.int32(kind), law_n0=np.int32(law_n0), law_n1=np.int32(law_n1))
     return grad, blocks.reshape(nt, 4, 4, 3, 3), energy
+
+
+def _quadratic_elastic_blocks(x, rest, tets, mu, lam, free, law):
+    """``elastic_blocks`` for quadratic tets, in JAX: ``(gradient (V,3), blocks (T,10,10,3,3), energy (T,))``.
+
+    The megakernel has its own quadratic element (elastic.cu, ``tet10_*``) for the Newton loop.
+    This serves what is not on that loop: the coarse rebuild and the linearization behind the
+    tangent and the adjoint. It differentiates the same ``materials.tet10_energy`` the JAX
+    potential uses, so the two cannot disagree; the megakernel's blocks are checked against it.
+    """
+    from diff_vbd.model import MaterialParams
+    from diff_vbd.solver.materials import tet10_energy
+
+    if law is not None:
+        raise NotImplementedError("newton_mk: quadratic tets take the stable Neo-Hookean law only")
+    nt = tets.shape[0]
+    f64 = jnp.float64
+    mu = jnp.broadcast_to(jnp.asarray(mu, f64), (nt,))
+    lam = jnp.broadcast_to(jnp.asarray(lam, f64), (nt,))
+    density = jnp.asarray(1.0, f64)
+
+    def one(element_x, element_rest, m, l):
+        energy = lambda q: tet10_energy(MaterialParams(mu=m, lam=l, density=density), element_rest, q)  # noqa: E731
+        return energy(element_x), jax.grad(energy)(element_x), jax.hessian(energy)(element_x)
+
+    energy, gradient, hessian = jax.vmap(one)(x[tets].astype(f64), rest[tets].astype(f64), mu, lam)
+    mask = free.astype(f64)[tets]  # (T, 10, 3)
+    blocks = jnp.transpose(hessian, (0, 1, 3, 2, 4)) * mask[:, :, None, :, None] * mask[:, None, :, None, :]
+    total = jnp.zeros(x.shape, f64).at[tets].add(gradient)
+    return total, blocks, energy
+
+
+def as_linear_blocks(tets, tet, slots):
+    """Element blocks of any node count in the layout the block-sparse kernels read.
+
+    ``pcgb.cu`` and ``galerkin.cu`` sum element blocks into the block-sparse matrix as a flat
+    list: block ``t`` goes to ``slots[t]``, sixteen to a "tet", and the connectivity is only
+    counted. Blocks of quadratic elements (a hundred to an element) are therefore passed as that
+    flat list, padded with zero blocks to a multiple of sixteen. Linear tets pass through.
+    Returns ``(tets (T', 4), blocks (T', 4, 4, 3, 3), slots (T', 16))``.
+    """
+    if tets.shape[1] == 4:
+        return tets, tet, slots
+    count = tet.shape[0] * tet.shape[1] * tet.shape[2]
+    padding = -count % 16
+    blocks = jnp.concatenate([tet.reshape(count, 3, 3), jnp.zeros((padding, 3, 3), tet.dtype)])
+    flat = jnp.concatenate([jnp.reshape(slots, (count,)), jnp.zeros((padding,), slots.dtype)])
+    groups = (count + padding) // 16
+    return jnp.zeros((groups, 4), tets.dtype), blocks.reshape(groups, 4, 4, 3, 3), flat.reshape(groups, 16)
 
 
 def pair_params(problem):
@@ -133,6 +184,7 @@ def pcg_bsr(g, vertex, tets, tet, pairs, pair, proj, jinv, free, space, *, forci
     of the step gradient; inputs are not differentiated.
     """
     register("pcgb", "PcgBsr", "newton_mk_pcg_bsr")
+    tets, tet, slots = as_linear_blocks(tets, tet, space["Bs"])  # quadratic elements: repacked
     n, m = g.shape[0], space["C"].shape[0]
     f64, i32 = jnp.float64, jnp.int32
     shapes = (
@@ -145,7 +197,7 @@ def pcg_bsr(g, vertex, tets, tet, pairs, pair, proj, jinv, free, space, *, forci
         pairs.astype(i32), pair.reshape(-1, 144).astype(f64), proj.reshape(n, 9).astype(f64),
         jinv.reshape(n, 9).astype(f64), free.astype(f64), space["Wn"].astype(i32), space["Wv"].astype(f64),
         space["C"].astype(f64), space["E"].astype(i32),
-        space["Br"].astype(i32), space["Bc"].astype(i32), space["Bs"].astype(i32), space["Bd"].astype(i32),
+        space["Br"].astype(i32), space["Bc"].astype(i32), slots.astype(i32), space["Bd"].astype(i32),
         jnp.reshape(jnp.asarray(max_cg, i32), (1,)),
         space["Rn"].astype(i32), space["Rv"].astype(i32), space["Rw"].astype(f64),
         forcing=np.float64(forcing), max_cg=np.int32(max_cg),

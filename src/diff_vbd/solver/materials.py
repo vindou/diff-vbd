@@ -72,7 +72,12 @@ def tet_energy(
     rest_tet_positions: jnp.ndarray,
     deformed_tet_positions: jnp.ndarray,
 ) -> jnp.ndarray:
-    """Return total elastic energy of one tetrahedron."""
+    """Return total elastic energy of one (linear, 4-node) tetrahedron."""
+    if rest_tet_positions.shape[0] != 4:
+        # Would otherwise read the first four nodes and quietly treat the element as linear.
+        raise ValueError(
+            f"tet_energy takes a 4-node tetrahedron, got {rest_tet_positions.shape[0]} nodes: this code "
+            f"path does not implement quadratic tets (newton_mk and the mesh potential do)")
     f = deformation_gradient(rest_tet_positions, deformed_tet_positions)
     return tet_volume(rest_tet_positions) * energy_density(material, f)
 

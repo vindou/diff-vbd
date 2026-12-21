@@ -29,6 +29,7 @@ ROW_COLUMNS = ("free_rms", "grad_rms", "cg_iterations", "step_length", "line_sea
 
 #: Constants of the line search and the stall exit. The kernel receives them as parameters and the
 #: plain-JAX reference (``reference.py``) imports them, so the two cannot drift apart.
+QUADRATIC_STATE = 101  #: doubles of per-element state of a quadratic tet (elastic.cu, T10_STATE)
 LINE_SEARCH_ARMIJO = 1.0e-4  #: sufficient-decrease fraction of the backtracking line search
 LINE_SEARCH_ROUNDING_ULP = 64.0  #: a trial whose energy differs by at most this many ulp is accepted
 STALL_IMPROVEMENT = 0.9  #: a pass makes progress when the residual falls below this share of the best so far
@@ -126,6 +127,11 @@ def make_step(detector, settings: KernelSettings):
         record = laws.checked_record(material_law, law)
         tets = problem.mesh.tets.astype(i32)
         nt = tets.shape[0]
+        quadratic = tets.shape[1] == 10  # quadratic tets: the kernel's own element (elastic.cu, tet10_*)
+        if quadratic and (material_law is not None or has_pairs):
+            raise NotImplementedError(
+                "newton_mk: quadratic tets take the stable Neo-Hookean law only, and no mesh contact")
+        state_stride = QUADRATIC_STATE if quadratic else laws.state_stride(material_law)
         p = problem.contact.params
         # The kernel reads these by position (step.cu, ``prm``); keep the two lists in step.
         prm = jnp.stack([jnp.asarray(v, f64) for v in (
@@ -142,7 +148,7 @@ def make_step(detector, settings: KernelSettings):
         prims = int(tris.shape[0]) + int(edges.shape[0])
         nnz = space["Bc"].shape[0]
         # Work buffers. The handler lays them out with the same formulas and rejects a mismatch.
-        doubles = 11 * 3 * n + 3 * n + 4 * 9 * n + laws.state_stride(material_law) * nt + 144 * capacity + 9 * nnz + 2 * max(m, 1) + 32 + 4 * prims
+        doubles = 11 * 3 * n + 3 * n + 4 * 9 * n + state_stride * nt + 144 * capacity + 9 * nnz + 2 * max(m, 1) + 32 + 4 * prims
         ints = n + 5 * capacity + 2 * table + prims + 4
         entries, per_vertex = space["Rn"].shape[0], space["Wn"].shape[1]
         # Single precision: the float work rides at the end of the double work buffer.

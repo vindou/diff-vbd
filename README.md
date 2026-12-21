@@ -823,6 +823,38 @@ This one is `xfail(strict=True)`: the solver does not currently reach static equ
 it records the gap rather than confirming agreement. Strict means fixing convergence makes the
 test XPASS and turn the suite red, forcing the marker off.
 
+### Quadratic tetrahedra
+
+Linear tetrahedra lock as the material approaches incompressible: at a Poisson ratio of 0.45
+a bending bar with 3000 unknowns reaches 61% of its converged deflection, at 0.499 6%
+(`validation/locking.py`, `tests/test_quadratic_tets.py`). A connectivity array with **ten
+columns** selects quadratic (10-node) tetrahedra instead: the four corners, then a node on
+each edge in the order 01, 12, 02, 03, 13, 23. On the same benchmark they reach 98.6% and
+96.7%.
+
+```python
+from diff_vbd.setup.topology import quadratic_mesh
+
+positions, tets = quadratic_mesh(positions, tets)      # a node at the midpoint of every edge
+problem = assemble_problem(positions, tets, free_mask, ...)
+```
+
+- The element is *subparametric*: its rest geometry is the straight-edged tetrahedron of its
+  corners (mid-edge rest nodes must sit at the corners' midpoints, and `assemble_problem`
+  checks it), displacements are quadratic, and the energy density is integrated with a
+  four-point rule. A derivative with respect to rest positions is therefore a derivative with
+  respect to the corners.
+- Masses are lumped by diagonal scaling (1/36 of an element on each corner, 4/27 on each
+  mid-edge node); row sums would make the corner masses negative.
+- `newton_mk` runs it natively: the megakernel has its own quadratic element
+  (`elastic.cu`, `tet10_*`; a hundred 3 x 3 blocks an element into the same block-sparse
+  matrix). The step's derivative, `tangent` and `pull` work unchanged, with the element
+  blocks of the linearization taken from `jax.hessian` of the same energy. Checked against
+  the plain-JAX reference step and against finite differences with the tolerances of the
+  linear element's tests.
+- Limits: stable Neo-Hookean only, no mesh contact (the surface of a quadratic mesh is not
+  built), and only `newton_mk` (VBD and NeDO take linear tets).
+
 ### Meshes are authored, not generated
 
 Validation geometry lives in [`assets/validation/`](assets/validation/): CAD surfaces under

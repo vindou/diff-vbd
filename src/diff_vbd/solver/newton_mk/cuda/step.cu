@@ -108,6 +108,7 @@ struct SA {
   int law_kind;  // 0: stable Neo-Hookean; else elastic.cu's LAW_* of the record ``law``
   elc::LawDims dims;  // the law's validated shape
   int tstride;   // doubles of per-tet state in ``ts``
+  int nen;       // nodes per element: 4 (linear tets) or 10 (quadratic tets, elastic.cu)
   int own;      // 1: measure the stop threshold and truncate the first iterate here (stages A and B)
   int stall;    // passes without a tenth's improvement (and no truncation) after which the loop exits; 0: never
   float *fd, *fr, *fz, *fp, *fhp, *fy, *fvals, *fproj, *fjinv, *ffree, *fval, *frw, *fpair, *fcoef;
@@ -437,6 +438,10 @@ __device__ void dat_item(const SA& a, const double* anchor, const double* disp, 
 // Another law (a.law_kind): elastic.cu's LAW_STATE layout, which shares f, cof, w and vol.
 __device__ __forceinline__ void tet_store(const SA& a, int e) {
   double* st = a.ts + (size_t)a.tstride * (size_t)e;
+  if (a.nen == 10) {
+    elc::tet10_store(a.x, a.rest, a.tets + 10 * e, a.mu[e], a.lam[e], st);
+    return;
+  }
   if (a.law_kind) {
     elc::law_store(a.x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], a.law, a.dims, st);
     return;
@@ -503,6 +508,28 @@ __device__ void tet_row(const SA& a, long long r, bool blocks) {
     for (int j = 0; j < 3; ++j) {
       const double sv = W[3 * v + 0] * q[j] + W[3 * v + 1] * q[3 + j] + W[3 * v + 2] * q[6 + j];
       const double value = mu_i * a.freem[3 * t[v] + j] * sv;
+      if (value != 0.0) atomicAdd(V + j, value);
+    }
+  }
+}
+
+// A quadratic element's row r = 30 e + 3 u + i: gradient entry, and with ``blocks`` the row's ten
+// 3-wide blocks summed into the block-sparse values (slots: 100 per element, 10 u + v).
+__device__ void tet10_row(const SA& a, long long r, bool blocks) {
+  const int e = (int)(r / 30), lane = (int)(r % 30);
+  const int* t = a.tets + 10 * e;
+  const double* st = a.ts + (size_t)a.tstride * (size_t)e;
+  const int u = lane / 3, i = lane % 3;
+  double acc[30];
+  const double gv = elc::tet10_row_values(st, u, i, blocks, acc);
+  if (gv != 0.0) atomicAdd(a.g + 3 * t[u] + i, gv);
+  if (!blocks) return;
+  const double mu_i = a.freem[3 * t[u] + i];
+  if (mu_i == 0.0) return;
+  for (int v = 0; v < 10; ++v) {
+    double* V = a.vals + 9LL * a.slots[100LL * e + u * 10 + v] + 3 * i;
+    for (int j = 0; j < 3; ++j) {
+      const double value = mu_i * a.freem[3 * t[v] + j] * acc[3 * v + j];
       if (value != 0.0) atomicAdd(V + j, value);
     }
   }
@@ -633,7 +660,9 @@ __device__ __forceinline__ void energy_phase(const SA& a, const prc::Params& P, 
   double en = 0.0;
   for (long long v = sid; v < a.n; v += stride) en += vertex_terms(a, P, (int)v, x + 3 * v, nullptr, nullptr);
   for (long long e = sid; e < a.nt; e += stride) {
-    if (a.law_kind) {
+    if (a.nen == 10) {
+      en += elc::tet10_store(x, a.rest, a.tets + 10 * e, a.mu[e], a.lam[e], nullptr);
+    } else if (a.law_kind) {
       en += elc::law_energy(x, a.rest, a.tets + 4 * e, a.mu[e], a.lam[e], a.law, a.dims);
     } else {
       elc::TetState o;
@@ -810,7 +839,11 @@ __global__ void step_kernel(SA a) {
       a.u64[3] = bits(inf_d());
     }
     for (long long i = sid; i < 2LL * a.m; i += stride) a.rc[i] = 0.0;
-    for (long long r = sid; r < 12LL * a.nt; r += stride) tet_row(a, r, blocks);
+    if (a.nen == 10) {
+      for (long long r = sid; r < 30LL * a.nt; r += stride) tet10_row(a, r, blocks);
+    } else {
+      for (long long r = sid; r < 12LL * a.nt; r += stride) tet_row(a, r, blocks);
+    }
     for (long long v = sid; blocks && v < a.n; v += stride) {
       const double* B = a.vb + 9 * v;
       double* V = a.vals + 9LL * a.diag[v];
@@ -1266,7 +1299,10 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
                            ffi::ResultBuffer<ffi::S64> wl) {
   SA a;
   a.n = (int)(x0.element_count() / 3);
-  a.nt = (int)(tets.element_count() / 4);
+  // Nodes per element from the pattern: ``slots`` holds one entry per pair of an element's nodes
+  // (16 a tet, 100 a quadratic tet) and ``tets`` one per node, so their ratio is the node count.
+  a.nen = (tets.element_count() > 0 && slots.element_count() == 10 * tets.element_count()) ? 10 : 4;
+  a.nt = (int)(tets.element_count() / a.nen);
   a.nc = (int)(col.element_count() / 11);
   a.ns = (int)sverts.element_count();
   a.ntri = (int)(tris.element_count() / 3);
@@ -1287,7 +1323,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
     return ffi::Error::InvalidArgument("step: counts must not be negative");
   {
     const size_t n3 = 3 * (size_t)a.n;
-    if (x0.element_count() % 3 || tets.element_count() % 4 || col.element_count() % 11 || tris.element_count() % 3 ||
+    if (x0.element_count() % 3 || tets.element_count() % a.nen || col.element_count() % 11 || tris.element_count() % 3 ||
         edges.element_count() % 2)
       return ffi::Error::InvalidArgument("step: an array's length does not match its row width");
     if (target.element_count() != n3 || prev.element_count() != n3 || presc.element_count() != n3 ||
@@ -1304,10 +1340,15 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
     if (info->element_count() != 8) return ffi::Error::InvalidArgument("step: info must hold 8 values");
   }
   a.law_kind = law_kind; a.tstride = law_kind ? LAW_STATE : SNH_STATE; a.law = law.typed_data();
+  if (a.nen == 10) {
+    if (law_kind != 0) return ffi::Error::InvalidArgument("step: quadratic tets take the stable Neo-Hookean law only");
+    if (has_pairs) return ffi::Error::InvalidArgument("step: quadratic tets do not support mesh contact");
+    a.tstride = T10_STATE;
+  }
   if (prm.element_count() != 24) return ffi::Error::InvalidArgument("step: 24 parameters expected");
   if (guess.element_count() != x0.element_count()) return ffi::Error::InvalidArgument("step: guess must have x0's shape");
   if (has_pairs && (table <= 0 || (table & (table - 1)))) return ffi::Error::InvalidArgument("step: table must be a power of two");
-  if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != 16LL * a.nt ||
+  if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != (long long)a.nen * a.nen * a.nt ||
       (long long)diag.element_count() != a.n)
     return ffi::Error::InvalidArgument("step: pattern arrays do not match the mesh");
   if ((long long)rows->element_count() != (long long)ROW_WIDTH * budget)
@@ -1369,7 +1410,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
   cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, (void*)step_kernel, threads, 0);
   int blocks = sms * (per_sm > 0 ? per_sm : 1);
   long long items = 16LL * a.n;
-  if (12LL * a.nt > items) items = 12LL * a.nt;
+  if (3LL * a.nen * a.nt > items) items = 3LL * a.nen * a.nt;
   if (27LL * a.ns > items) items = 27LL * a.ns;
   if (27LL * a.ne > items) items = 27LL * a.ne;
   if (32LL * a.m > items) items = 32LL * a.m;

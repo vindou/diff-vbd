@@ -111,6 +111,24 @@ class EnergyTests(unittest.TestCase):
         self.assertAlmostEqual(quadratic, linear, delta=1e-12 * linear)
 
 
+class LinearOnlyPathsTests(unittest.TestCase):
+    def test_the_linear_element_refuses_ten_nodes_instead_of_reading_the_first_four(self):
+        rest = jnp.asarray(_element())
+        with self.assertRaisesRegex(ValueError, "4-node tetrahedron"):
+            tet_energy(MATERIAL, rest, rest)
+
+    def test_a_quadratic_mesh_with_a_mid_edge_node_off_its_midpoint_is_refused(self):
+        from diff_vbd import assemble_problem
+
+        positions, tets = topology.quadratic_mesh(*locking.kuhn_box((2, 1, 1), (2.0, 1.0, 1.0)))
+        free = jnp.asarray((positions[:, 0] > 0.0).astype(np.float64))  # clamped at x = 0
+        assemble_problem(jnp.asarray(positions), jnp.asarray(tets), free, mu=1.0, lam=1.0)  # as built: accepted
+        positions = positions.copy()
+        positions[-1] += 0.01
+        with self.assertRaisesRegex(ValueError, "midpoints of their corners"):
+            assemble_problem(jnp.asarray(positions), jnp.asarray(tets), free, mu=1.0, lam=1.0)
+
+
 class MeshTests(unittest.TestCase):
     def test_a_node_is_added_at_the_midpoint_of_every_edge_once(self):
         positions, tets = locking.kuhn_box((2, 2, 1), (1.0, 1.0, 0.5))
