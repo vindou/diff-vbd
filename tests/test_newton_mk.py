@@ -852,6 +852,163 @@ class BoundaryDrivenTests(unittest.TestCase):
                 d_previous_position=jnp.zeros((3, 3)))
 
 
+    # ---- a stiffness and a density that vary from tet to tet ----------------------------------
+
+    def _with_factors(self, problem, factors, *, mu=None, lam=None, mass=None):
+        """``problem`` with every tet's Lame parameters and mass scaled by its factor (Poisson's
+        ratio kept); ``mu``, ``lam`` (per tet) and ``mass`` (per vertex) override the result."""
+        from diff_vbd.setup.topology import build_lumped_masses
+
+        material = self.problem.material
+        tets = problem.mesh.tets
+        ones = jnp.ones(tets.shape[0], dtype=problem.mesh.rest_positions.dtype)
+        mu_ = material.mu * ones * factors if mu is None else mu
+        lam_ = material.lam * ones * factors if lam is None else lam
+        mass_ = (build_lumped_masses(problem.mesh.rest_positions, tets, factors) * material.density
+                 if mass is None else mass)
+        return dataclasses.replace(problem, material=dataclasses.replace(material, mu=mu_, lam=lam_),
+                                   topology=dataclasses.replace(problem.topology, mass=mass_))
+
+    def test_unit_factors_are_the_plain_problem(self):
+        """Per-tet Lame parameters and masses with every factor one: the same step."""
+        problem = self.make_problem()
+        ones = jnp.ones(problem.mesh.tets.shape[0])
+        scaled = self._with_factors(problem, ones)
+        self.assertLess(float(jnp.max(jnp.abs(scaled.topology.mass - problem.topology.mass))),
+                        1.0e-14 * float(jnp.max(problem.topology.mass)))
+        state = initial_state(problem)
+        carry = self.solver.init_carry(problem, state)
+        plain = self.solver.step(problem, state, carry, prescribed_position=self.target).state.position
+        again = self.solver.step(problem, state, carry, prescribed_position=self.target).state.position
+        carry_scaled = self.solver.init_carry(scaled, state)
+        with_ones = self.solver.step(scaled, state, carry_scaled, prescribed_position=self.target).state.position
+        repeat = float(jnp.max(jnp.abs(again - plain)))
+        difference = float(jnp.max(jnp.abs(with_ones - plain)))
+        print(f"newton_mk factors: unit factors against the plain step {difference:.1e} (the plain step repeats to {repeat:.1e})")
+        self.assertLess(difference, 1.0e-8)
+
+    def test_the_tangent_through_per_tet_factors_and_the_mass_matches_finite_differences(self):
+        """Along a direction of the per-tet factors (stiffness and mass together) and of the masses alone."""
+        from diff_vbd.setup.topology import build_lumped_masses
+        from diff_vbd.solver.newton_mk import tangent
+
+        base = self.make_problem()  # gravity on: the mass matters
+        tets = base.mesh.tets
+        key = jax.random.PRNGKey(50)
+        factors = 0.6 + 0.8 * jax.random.uniform(key, (tets.shape[0],))
+        problem = self._with_factors(base, factors)
+        material = problem.material
+        state = initial_state(problem)
+        carry0 = self.solver.init_carry(problem, state)
+        first = self.solver.step(problem, state, carry0, prescribed_position=self.target)
+        state, carry = first.state, first.carry
+        target = jnp.where(self.locked, 2.0 * self.target - base.mesh.rest_positions, state.position)
+        result = self.solver.step(problem, state, carry, prescribed_position=target)
+        lin = tangent.linearize_step(self.solver, problem, state, result)
+
+        d_factors = jax.random.normal(jax.random.fold_in(key, 1), factors.shape)
+        d_mass = problem.topology.mass * jax.random.normal(jax.random.fold_in(key, 2), problem.topology.mass.shape)
+        unit_mass = lambda w: build_lumped_masses(base.mesh.rest_positions, tets, w) * self.problem.material.density  # noqa: E731
+        cases = {
+            "factors": (dict(d_mu=self.problem.material.mu * d_factors, d_lam=self.problem.material.lam * d_factors,
+                             d_mass=unit_mass(d_factors)),
+                        lambda e: self._with_factors(base, factors + e * d_factors), 1e-4),
+            "mass": (dict(d_mass=d_mass),
+                     lambda e: self._with_factors(base, factors, mass=problem.topology.mass + e * d_mass), 1e-4),
+        }
+        self.assertEqual(material.mu.shape, (tets.shape[0],))
+        for name, (directions, perturb, eps) in cases.items():
+            pushed = lin.tangent(**directions)
+            outcomes = []
+            for sign in (1.0, -1.0):
+                problem_ = perturb(sign * eps)
+                next_state = self.solver.step(problem_, state, carry, prescribed_position=target).state
+                outcomes.append((next_state.position, next_state.velocity, self._reaction(problem_, state, next_state)))
+            for part, analytic, plus, minus in zip(
+                    ("position", "velocity", "reaction"), (pushed.position, pushed.velocity, pushed.reaction), *outcomes):
+                numeric = (plus - minus) / (2 * eps)
+                relative = float(jnp.max(jnp.abs(analytic - numeric)) / jnp.max(jnp.abs(numeric)))
+                print(f"newton_mk factors: tangent, {name}, {part}: {relative:.1e}")
+                self.assertLess(relative, 5.0e-6, f"{name} {part}")
+
+    def test_pull_gives_the_gradient_with_respect_to_per_tet_material_and_mass(self):
+        """``pull(material=True)``: the cotangents of mu, lam (per tet), the masses, and each
+        tangent's own d_mu and d_lam, for a scalar of the state, its reaction and two tangents."""
+        from diff_vbd.solver.newton_mk import tangent
+
+        base = self.make_problem()  # gravity on
+        tets = base.mesh.tets
+        key = jax.random.PRNGKey(60)
+        factors = 0.6 + 0.8 * jax.random.uniform(key, (tets.shape[0],))
+        problem = self._with_factors(base, factors)
+        material = problem.material
+        rest = base.mesh.rest_positions
+        start = initial_state(problem)
+        carry0 = self.solver.init_carry(problem, start)
+        first = self.solver.step(problem, start, carry0, prescribed_position=self.target)
+        state, carry = first.state, first.carry
+        target = jnp.where(self.locked, 2.0 * self.target - rest, state.position)
+        clamp_velocity = jnp.where(self.locked, (target - state.position) / problem.solver.dt, 0.0)
+
+        normal = lambda i, shape=rest.shape, scale=1.0: scale * jax.random.normal(jax.random.fold_in(key, i), shape)  # noqa: E731
+        # The tangents with respect to the two global moduli: their directions are the per-tet values.
+        inputs = [dict(d_mu=material.mu), dict(d_lam=material.lam)]
+        w_x, w_v, w_r = normal(5), normal(6, scale=0.01), normal(13, scale=0.1)
+        w = [(normal(7), normal(8, scale=0.01), normal(9, scale=0.1)),
+             (normal(10), normal(11, scale=0.01), normal(12, scale=0.1))]
+
+        def run(problem_, inputs_):
+            result = self.solver.step(problem_, state, carry, prescribed_position=target,
+                                      prescribed_velocity=clamp_velocity)
+            lin = tangent.linearize_step(self.solver, problem_, state, result)
+            pushed = [lin.tangent(**d) for d in inputs_]
+            total = jnp.vdot(w_x, result.state.position) + jnp.vdot(w_v, result.state.velocity)
+            total = total + jnp.vdot(jnp.where(self.locked, w_r, 0.0), self._reaction(problem_, state, result.state))
+            for (wz, wv, wr), t in zip(w, pushed):
+                total = total + jnp.vdot(wz, t.position) + jnp.vdot(wv, t.velocity)
+                total = total + jnp.vdot(jnp.where(self.locked, wr, 0.0), t.reaction)
+            return float(total), lin, pushed
+
+        value, lin, pushed = run(problem, inputs)
+        directions = [tangent.TangentDirection(position=t.position, **d) for t, d in zip(pushed, inputs)]
+        bars = [tangent.TangentCotangent(position=wz, velocity=wv, reaction=wr) for wz, wv, wr in w]
+        pulled = lin.pull(directions, position_bar=w_x, velocity_bar=w_v, reaction_bar=w_r, direction_bars=bars,
+                          material=True)
+        plain = lin.pull(directions, position_bar=w_x, velocity_bar=w_v, reaction_bar=w_r, direction_bars=bars)
+        self.assertIsNone(plain.mu)
+        for name in ("previous_position", "previous_velocity", "rest_positions"):
+            a, b = getattr(pulled, name), getattr(plain, name)
+            self.assertLess(float(jnp.max(jnp.abs(a - b))), 1.0e-9 * float(jnp.max(jnp.abs(b))), name)
+
+        per_tet = (tets.shape[0],)
+        s_mu, s_lam = material.mu * normal(20, per_tet, 0.3), material.lam * normal(21, per_tet, 0.3)
+        s_mass = problem.topology.mass * normal(22, problem.topology.mass.shape, 0.3)
+        change = lambda **c: self._with_factors(base, factors, **{"mu": material.mu, "lam": material.lam,  # noqa: E731
+                                                                   "mass": problem.topology.mass, **c})
+
+        def vary_input(j, name, direction):
+            def at(e):
+                changed = [dict(d) for d in inputs]
+                changed[j][name] = changed[j].get(name, jnp.zeros(per_tet)) + e * direction
+                return run(problem, changed)[0]
+            return at
+
+        cases = {
+            "mu": (lambda e: run(change(mu=material.mu + e * s_mu), inputs)[0], 1e-4, jnp.vdot(pulled.mu, s_mu), 5.0e-6),
+            "lam": (lambda e: run(change(lam=material.lam + e * s_lam), inputs)[0], 1e-4, jnp.vdot(pulled.lam, s_lam), 5.0e-6),
+            "mass": (lambda e: run(change(mass=problem.topology.mass + e * s_mass), inputs)[0], 1e-4,
+                     jnp.vdot(pulled.mass, s_mass), 5.0e-6),
+        }
+        for j in range(2):
+            cases[f"tangent {j} d_mu"] = (vary_input(j, "d_mu", s_mu), 1e-2, jnp.vdot(pulled.direction_materials[j][0], s_mu), 1.0e-7)
+            cases[f"tangent {j} d_lam"] = (vary_input(j, "d_lam", s_lam), 1e-2, jnp.vdot(pulled.direction_materials[j][1], s_lam), 1.0e-7)
+        for name, (at, eps, analytic, tolerance) in cases.items():
+            numeric = (at(eps) - at(-eps)) / (2 * eps)
+            relative = abs(float(analytic) - numeric) / abs(numeric)
+            print(f"newton_mk factors: pull, {name}: {relative:.1e}  (value {numeric:.4e})")
+            self.assertLess(relative, tolerance, name)
+
+
 def constitutive_laws():
     from diff_vbd.solver import constitutive
 

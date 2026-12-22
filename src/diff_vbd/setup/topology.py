@@ -112,8 +112,11 @@ def build_surface_topology(tets: jnp.ndarray):
     )
 
 
-def build_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray):
+def build_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray, weights: jnp.ndarray | None = None):
     """Build per-vertex lumped masses from tet rest volumes with density 1.
+
+    ``weights`` ``(T,)``, when given, multiplies each tet's mass before it is shared out: a
+    density that varies from tet to tet (the masses are linear in it).
 
     One gather, one vmap, one scatter-add -- deliberately, rather than the obvious loop that
     accumulates a tet at a time. Each iteration of that loop is a separate device dispatch,
@@ -126,8 +129,10 @@ def build_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray):
     accumulate the way ``.at[].add()`` promises.
     """
     if tets.shape[-1] == 10:
-        return _quadratic_lumped_masses(rest_positions, tets)
+        return _quadratic_lumped_masses(rest_positions, tets, weights)
     quarter_volumes = jax.vmap(tet_volume)(rest_positions[tets]) / 4.0
+    if weights is not None:
+        quarter_volumes = quarter_volumes * weights
     masses = jnp.zeros((rest_positions.shape[0],), dtype=rest_positions.dtype)
     return masses.at[tets.reshape(-1)].add(jnp.repeat(quarter_volumes, 4))
 
@@ -139,8 +144,10 @@ TET10_CORNER_MASS = (1.0 / 70.0) / (4.0 / 70.0 + 6.0 * 8.0 / 105.0)
 TET10_EDGE_MASS = (8.0 / 105.0) / (4.0 / 70.0 + 6.0 * 8.0 / 105.0)
 
 
-def _quadratic_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray):
+def _quadratic_lumped_masses(rest_positions: jnp.ndarray, tets: jnp.ndarray, weights=None):
     volumes = jax.vmap(tet_volume)(rest_positions[tets[:, :4]])
+    if weights is not None:
+        volumes = volumes * weights
     shares = jnp.asarray([TET10_CORNER_MASS] * 4 + [TET10_EDGE_MASS] * 6, dtype=rest_positions.dtype)
     masses = jnp.zeros((rest_positions.shape[0],), dtype=rest_positions.dtype)
     return masses.at[tets.reshape(-1)].add((volumes[:, None] * shares[None, :]).reshape(-1))

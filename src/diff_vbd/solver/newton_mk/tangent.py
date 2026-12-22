@@ -92,8 +92,12 @@ def _make_rules(options, forcing: float, cap: int):
     """The jitted ``linearize`` and ``push`` of ``StepLinearization``, cached by their settings."""
     assemble = linearization.make_linearize(options)
 
-    def gradient_at(detected, position, mu, lam, previous_position, previous_velocity, rest_positions):
+    def gradient_at(detected, position, mu, lam, previous_position, previous_velocity, rest_positions, mass=None):
         """The gradient of the incremental potential at every vertex (prescribed ones included).
+
+        ``mass`` is the lumped mass of every vertex, the problem's own when left out; it is an
+        argument so that it can be differentiated (a density that varies from tet to tet is a
+        different mass vector).
 
         ``rest_positions`` enters twice: through the elastic energy (each tet's rest shape and
         volume) and through the lumped masses, which are a quarter of the density times the rest
@@ -104,7 +108,7 @@ def _make_rules(options, forcing: float, cap: int):
         dt = detected.solver.dt
         material = dataclasses.replace(detected.material, mu=mu, lam=lam)
         formula = build_lumped_masses(rest_positions, detected.mesh.tets) * detected.material.density
-        mass = detected.topology.mass + formula - jax.lax.stop_gradient(formula)
+        mass = (detected.topology.mass if mass is None else mass) + formula - jax.lax.stop_gradient(formula)
         problem = dataclasses.replace(
             detected, material=material,
             mesh=dataclasses.replace(detected.mesh, rest_positions=rest_positions),
@@ -123,20 +127,23 @@ def _make_rules(options, forcing: float, cap: int):
     @jax.jit
     def push(lin, detected, x, mu, lam, previous_position, previous_velocity,
              d_mu, d_lam, d_previous_position, d_previous_velocity, d_prescribed_position, d_prescribed_velocity,
-             d_rest_positions):
+             d_rest_positions, d_mass):
         locked = detected.boundary_conditions.dirichlet_component_mask
-        primals = (x, mu, lam, previous_position, previous_velocity, detected.mesh.rest_positions)
+        primals = (x, mu, lam, previous_position, previous_velocity, detected.mesh.rest_positions,
+                   detected.topology.mass)
         function = functools.partial(gradient_at, detected)
         d_boundary = jnp.where(locked, d_prescribed_position, 0.0)
         # Everything but the unknown free displacement: the right-hand side of the tangent system.
         _, d_gradient = jax.jvp(
-            function, primals, (d_boundary, d_mu, d_lam, d_previous_position, d_previous_velocity, d_rest_positions))
+            function, primals,
+            (d_boundary, d_mu, d_lam, d_previous_position, d_previous_velocity, d_rest_positions, d_mass))
         d_free, info = linearization.solve(lin, -d_gradient, forcing=forcing, max_cg=cap)
         d_position = jnp.where(locked, d_boundary, d_free)
         d_velocity = jnp.where(
             locked, d_prescribed_velocity, (d_position - d_previous_position) / detected.solver.dt)
         _, d_reaction = jax.jvp(
-            function, primals, (d_position, d_mu, d_lam, d_previous_position, d_previous_velocity, d_rest_positions))
+            function, primals,
+            (d_position, d_mu, d_lam, d_previous_position, d_previous_velocity, d_rest_positions, d_mass))
         return d_position, d_velocity, d_reaction, info
 
     @jax.jit
@@ -204,7 +211,68 @@ def _make_rules(options, forcing: float, cap: int):
         return (a_bar + grads[0], b_bar + grads[1], rest_bar + grads[2], tuple(previous_bars),
                 jnp.stack(infos))
 
-    return linearize, push, pull
+    @jax.jit
+    def pull_material(lin, detected, x, mu, lam, previous_position, previous_velocity,
+                      directions, position_bar, velocity_bar, reaction_bar, direction_bars):
+        """``pull`` with the cotangents of the material as well: of ``mu``, ``lam`` and the lumped
+        masses, and of every tangent's own ``d_mu`` and ``d_lam``.
+
+        The same reverse pass with more outputs: wherever ``pull`` differentiates the potential's
+        gradient with respect to the previous state and the rest positions, this differentiates it
+        with respect to ``mu``, ``lam`` and the masses too, and the tangent residual, which is
+        linear in a tangent's ``d_mu`` and ``d_lam``, with respect to those.
+        """
+        locked = detected.boundary_conditions.dirichlet_component_mask
+        dt = detected.solver.dt
+        rest = detected.mesh.rest_positions
+        mass = detected.topology.mass
+        gradient = functools.partial(gradient_at, detected)
+        zero = jnp.zeros_like(x)
+        free_part = lambda value: jnp.where(locked, 0.0, value)  # noqa: E731
+
+        def tangent_residual(x_, mu_, lam_, mass_, a_, b_, A_, B_, rest_, Z, d_mu, d_lam):
+            return jax.jvp(lambda xx, m, l, aa, bb: gradient(xx, m, l, aa, bb, rest_, mass_),
+                           (x_, mu_, lam_, a_, b_), (Z, d_mu, d_lam, A_, B_))[1]
+
+        x_bar = free_part(position_bar + velocity_bar / dt)
+        a_bar, b_bar, rest_bar = free_part(-velocity_bar / dt), zero, zero
+        own_reaction_bar = jnp.where(locked, reaction_bar, 0.0)
+        x_bar = x_bar + free_part(jax.jvp(
+            lambda xx: gradient(xx, mu, lam, previous_position, previous_velocity, rest), (x,), (own_reaction_bar,))[1])
+        direct = jax.grad(
+            lambda a_, b_, rest_, mu_, lam_, mass_: jnp.vdot(
+                own_reaction_bar, gradient(x, mu_, lam_, a_, b_, rest_, mass_)),
+            argnums=(0, 1, 2, 3, 4, 5))(previous_position, previous_velocity, rest, mu, lam, mass)
+        a_bar, b_bar, rest_bar = a_bar + direct[0], b_bar + direct[1], rest_bar + direct[2]
+        mu_bar, lam_bar, mass_bar = direct[3], direct[4], direct[5]
+        previous_bars, material_bars, infos = [], [], []
+        for (Z, d_mu, d_lam, A, B), (Z_bar, V_bar, reaction_bar) in zip(directions, direction_bars):
+            on_boundary = jnp.where(locked, reaction_bar, 0.0)
+            through_hessian = jax.jvp(
+                lambda xx: gradient(xx, mu, lam, previous_position, previous_velocity, rest), (x,), (on_boundary,))[1]
+            adjoint, info = linearization.solve(
+                lin, free_part(Z_bar + V_bar / dt + through_hessian), forcing=forcing, max_cg=cap)
+            infos.append(info)
+            weight = on_boundary - free_part(adjoint)
+            grads = jax.grad(
+                lambda x_, a_, b_, A_, B_, rest_, mu_, lam_, mass_, dmu_, dlam_: jnp.vdot(
+                    weight, tangent_residual(x_, mu_, lam_, mass_, a_, b_, A_, B_, rest_, Z, dmu_, dlam_)),
+                argnums=tuple(range(11)))(x, previous_position, previous_velocity, A, B, rest, mu, lam, mass, d_mu, d_lam)
+            x_bar = x_bar + free_part(grads[0])
+            a_bar, b_bar, rest_bar = a_bar + grads[1], b_bar + grads[2], rest_bar + grads[5]
+            mu_bar, lam_bar, mass_bar = mu_bar + grads[6], lam_bar + grads[7], mass_bar + grads[8]
+            previous_bars.append((free_part(-V_bar / dt) + grads[3], grads[4]))
+            material_bars.append((grads[9], grads[10]))
+        adjoint, info = linearization.solve(lin, x_bar, forcing=forcing, max_cg=cap)
+        infos.append(info)
+        grads = jax.grad(
+            lambda a_, b_, rest_, mu_, lam_, mass_: jnp.vdot(
+                -free_part(adjoint), gradient(x, mu_, lam_, a_, b_, rest_, mass_)),
+            argnums=(0, 1, 2, 3, 4, 5))(previous_position, previous_velocity, rest, mu, lam, mass)
+        return (a_bar + grads[0], b_bar + grads[1], rest_bar + grads[2], tuple(previous_bars), jnp.stack(infos),
+                mu_bar + grads[3], lam_bar + grads[4], mass_bar + grads[5], tuple(material_bars))
+
+    return linearize, push, pull, pull_material
 
 
 class TangentDirection(NamedTuple):
@@ -236,6 +304,12 @@ class StepPullback(NamedTuple):
     directions: tuple
     cg_iterations: int  # the largest over the adjoint solves
     bad_curvature: bool
+    #: With ``pull(..., material=True)`` only: cotangents of ``mu`` and ``lam`` (shaped like the
+    #: material's), of the lumped masses ``(V,)``, and per tangent of its ``d_mu`` and ``d_lam``.
+    mu: jnp.ndarray | None = None
+    lam: jnp.ndarray | None = None
+    mass: jnp.ndarray | None = None
+    direction_materials: tuple | None = None
 
 
 class StepLinearization:
@@ -244,9 +318,11 @@ class StepLinearization:
     Made by ``linearize_step``. Holds the step's operator and preconditioner on the device.
     """
 
-    def __init__(self, push, lin, detected, primals, require_converged: bool, cap: int, pull=None):
+    def __init__(self, push, lin, detected, primals, require_converged: bool, cap: int, pull=None,
+                 pull_material=None):
         self._push = push
         self._pull = pull
+        self._pull_material = pull_material
         self._lin = lin
         self._detected = detected
         self._primals = primals
@@ -254,7 +330,8 @@ class StepLinearization:
         self._cap = cap
 
     def tangent(self, *, d_mu=None, d_lam=None, d_previous_position=None, d_previous_velocity=None,
-                d_prescribed_position=None, d_prescribed_velocity=None, d_rest_positions=None) -> StepTangent:
+                d_prescribed_position=None, d_prescribed_velocity=None, d_rest_positions=None,
+                d_mass=None) -> StepTangent:
         """The step's derivative along one direction. Every part left out is zero.
 
         ``d_mu`` and ``d_lam`` are shaped like ``problem.material.mu`` (a scalar for a uniform
@@ -266,6 +343,8 @@ class StepLinearization:
         density). It changes nothing else by itself: a caller whose step starts from the rest
         state, or whose prescribed targets are placed relative to the rest positions, passes
         those consequences as ``d_previous_position`` and ``d_prescribed_position``.
+
+        ``d_mass`` ``(V,)`` changes the lumped masses directly (a density that varies in space).
         """
         x, mu, lam, previous_position, previous_velocity = self._primals
 
@@ -280,7 +359,8 @@ class StepLinearization:
         d_position, d_velocity, d_reaction, info = self._push(
             self._lin, self._detected, *self._primals,
             like(d_mu, mu), like(d_lam, lam), like(d_previous_position, x), like(d_previous_velocity, x),
-            like(d_prescribed_position, x), like(d_prescribed_velocity, x), like(d_rest_positions, x))
+            like(d_prescribed_position, x), like(d_prescribed_velocity, x), like(d_rest_positions, x),
+            like(d_mass, self._detected.topology.mass))
         iterations, bad_curvature = (int(value) for value in np.asarray(info)[:2])
         if self._require_converged and (bad_curvature or iterations >= self._cap):
             raise RuntimeError(
@@ -290,7 +370,7 @@ class StepLinearization:
 
 
     def pull(self, directions=(), *, position_bar=None, velocity_bar=None, reaction_bar=None,
-             direction_bars=()) -> StepPullback:
+             direction_bars=(), material: bool = False) -> StepPullback:
         """Reverse mode through the step and through forward tangents taken at it.
 
         A step produces its state ``(position, velocity)``, the constraint reaction on its
@@ -308,6 +388,10 @@ class StepLinearization:
         derivatives of the energy). Prescribed components of positions and velocities are
         constants here: cotangents given on them are ignored, and tangents taken with a
         prescribed or rest-position part are not supported.
+
+        With ``material=True`` the result also carries the cotangents of ``mu``, ``lam`` and the
+        lumped masses, and of each tangent's own ``d_mu`` and ``d_lam``: what the gradient with
+        respect to a stiffness or density that varies from tet to tet is built from.
         """
         x, mu, lam, previous_position, previous_velocity = self._primals
         if len(direction_bars) != len(directions):
@@ -324,7 +408,8 @@ class StepLinearization:
         packed = tuple((like(d.position, x), like(d.d_mu, mu), like(d.d_lam, lam),
                         like(d.d_previous_position, x), like(d.d_previous_velocity, x)) for d in directions)
         bars = tuple((like(c.position, x), like(c.velocity, x), like(c.reaction, x)) for c in direction_bars)
-        a_bar, b_bar, rest_bar, previous_bars, infos = self._pull(
+        rule = self._pull_material if material else self._pull
+        a_bar, b_bar, rest_bar, previous_bars, infos, *extra = rule(
             self._lin, self._detected, *self._primals, packed, like(position_bar, x), like(velocity_bar, x),
             like(reaction_bar, x), bars)
         infos = np.asarray(infos)
@@ -333,7 +418,7 @@ class StepLinearization:
             raise RuntimeError(
                 f"tangent pull: an adjoint solve did not converge ({iterations} CG iterations of "
                 f"{self._cap}, bad curvature: {bad_curvature}); its result is not valid")
-        return StepPullback(a_bar, b_bar, rest_bar, previous_bars, iterations, bad_curvature)
+        return StepPullback(a_bar, b_bar, rest_bar, previous_bars, iterations, bad_curvature, *extra)
 
 
 def linearize_step(solver, problem, state, result, *, require_converged: bool = True,
@@ -356,13 +441,13 @@ def linearize_step(solver, problem, state, result, *, require_converged: bool = 
             f"{resolved_ratio:g} of the larger of the start residual ({report.start_residual:.3e}) "
             f"and the first iterate's ({report.guess_residual:.3e}) or below. "
             f"Pass require_converged=False to take it anyway.")
-    linearize, push, pull = _make_rules(solver.options, forcing, cap)
+    linearize, push, pull, pull_material = _make_rules(solver.options, forcing, cap)
     x = result.state.position
     material = problem.material
     detected = detect_at(solver, problem, result.carry, x)
     primals = (x, material.mu, material.lam, state.position, state.velocity)
     lin = linearize(detected, result.carry.space, *primals)
-    return StepLinearization(push, lin, detected, primals, require_converged, cap, pull)
+    return StepLinearization(push, lin, detected, primals, require_converged, cap, pull, pull_material)
 
 
 def tangent_step(solver, problem, state, result, *, require_converged: bool = True, **directions) -> StepTangent:

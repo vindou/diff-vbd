@@ -28,6 +28,7 @@ block, and a global scalar is an object it never forms. The dependency is strict
 ``predict_inertial_target`` from ``vbd``.
 """
 
+import dataclasses
 from functools import partial
 
 import jax
@@ -61,6 +62,19 @@ def elastic_potential(
         return element_energy(
             material, rest_positions[tet_vertices], positions[tet_vertices]
         )
+
+    # Lame parameters given per tet (an array of one value per tet, as the megakernel takes
+    # them): each tet's energy is evaluated with its own. A scalar material keeps the path above.
+    if jnp.ndim(material.mu) > 0 or jnp.ndim(material.lam) > 0:
+        count = tets.shape[0]
+        mu = jnp.broadcast_to(material.mu, (count,))
+        lam = jnp.broadcast_to(material.lam, (count,))
+
+        def one_tet_with(tet_vertices, tet_mu, tet_lam):
+            own = dataclasses.replace(material, mu=tet_mu, lam=tet_lam)
+            return element_energy(own, rest_positions[tet_vertices], positions[tet_vertices])
+
+        return jnp.sum(jax.vmap(one_tet_with)(tets, mu, lam))
 
     return jnp.sum(jax.vmap(one_tet)(tets))
 
