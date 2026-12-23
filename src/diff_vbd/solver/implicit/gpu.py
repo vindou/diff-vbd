@@ -70,8 +70,8 @@ def register(arch: str = "sm_89") -> None:
     for symbol, target in (("TriAssemble", "tri_assemble"), ("TriJacobi", "tri_jacobi"),
                            ("TriJacobiPsd", "tri_jacobi_psd"), ("TriMatvec", "tri_matvec"),
                            ("TriPcg", "tri_pcg"), ("TriContact", "tri_contact"), ("TriMaxStep", "tri_max_step"),
-                           ("TriPcgp", "tri_pcgp"), ("TriCblocks", "tri_cblocks"),
-                           ("TriPchol", "tri_pchol"), ("TriPcholL", "tri_pchol_l")):
+                           ("TriPcgp", "tri_pcgp"), ("TriPcgpMg", "tri_pcgp_mg"), ("TriCblocks", "tri_cblocks"),
+                           ("TriPchol", "tri_pchol"), ("TriPcholL", "tri_pchol_l"), ("TriCcontact", "tri_ccontact")):
         jax.ffi.register_ffi_target(target, jax.ffi.pycapsule(getattr(handle, symbol)), platform="CUDA")
     _registered = True
 
@@ -492,10 +492,21 @@ def make_gpu_problem():
                 self._ws_round = ws_round
                 energy_j = self._energy
 
+                constraints_j = self._constraints
+                # opt-in (iteration 235, gpu_device.HELD_GUARD): held pairs with a^T d < 0 also cap the step at half
+                # their gap; the host path excludes held pairs from max_step the same way as the device path
+                held_guard = os.environ.get("DIFF_VBD_IMPLICIT_HELD_GUARD", "0") != "0"
+
                 @jax.jit
                 def post_direction(u, d, g, exclude, ut, up):
                     slope = jnp.sum(g * d)
                     step = op.max_step(u, d, exclude)
+                    if held_guard:
+                        gaps_h, normals_h = constraints_j(u)
+                        rate = jnp.einsum("si,sci->sc", contact_lib.sample_values(kdev, d * free3), normals_h)
+                        leak = exclude.astype(bool) & (rate < 0.0)
+                        step = jnp.minimum(step, jnp.min(jnp.where(
+                            leak, 0.5 * jnp.maximum(gaps_h, 0.0) / jnp.where(leak, -rate, 1.0), jnp.inf)))
                     return jnp.stack([slope, step, energy_j(u + step * d, ut, up)])
 
                 @jax.jit

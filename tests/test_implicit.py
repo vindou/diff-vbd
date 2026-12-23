@@ -395,3 +395,36 @@ def test_guard_points_cover_the_material_and_certify_a_corner_in_a_bowl():
         assert report.converged
         v, u = (report.u - u) / dt, report.u
         assert audit(contact, dense, u)["penetrating"] == 0
+
+
+# --- P2 (b): per-piece coarse spaces for multigrid -----------------------------------------------------------------
+
+from diff_vbd.solver.implicit.multigrid import coarse_space, match_coarse_model, nested_transfer  # noqa: E402
+
+
+def test_coarse_space_is_a_partition_of_unity_reproduces_affine_fields_and_nests():
+    phi = sdf.intersection(sdf.sheet_gyroid(1.0, 0.3), sdf.box((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)))
+    model = build_trilinear(phi, (0, 0, 0), (1, 1, 1), 1 / 16, depth=1, split_pieces=True)
+    s2 = coarse_space(model, (0, 0, 0), 1 / 16, 2)
+    s4 = coarse_space(model, (0, 0, 0), 1 / 16, 4)
+    for s in (s2, s4):
+        np.testing.assert_allclose(np.asarray(s.prolongation.sum(axis=1)).ravel(), 1.0, atol=1e-12)
+        a = np.random.default_rng(7).normal(size=(3, 3))
+        np.testing.assert_allclose(s.prolongation @ (s.rest @ a.T), model.rest @ a.T, atol=1e-11)
+    t = nested_transfer(s2.prolongation, s4.prolongation)
+    assert abs(s2.prolongation @ t - s4.prolongation).max() < 1e-10
+
+
+def test_coarse_space_never_couples_pieces_and_matches_the_model_built_at_2h():
+    phi = _two_slabs()  # gap 0.02 < h: the fine split keeps them apart, and so must every coarse cell
+    fine = build_trilinear(phi, (0, 0, 0), (1, 0.5, 0.5), 1 / 32, depth=2, split_pieces=True)
+    s = coarse_space(fine, (0, 0, 0), 1 / 32, 2)
+    material = fine.weight > 1e-3 * fine.weight.max()
+    pn = fine.point_nodes
+    nodes_a = np.unique(pn[material & (fine.points[:, 0] < 0.41)])
+    nodes_b = np.unique(pn[material & (fine.points[:, 0] > 0.41)])
+    p = s.prolongation.tocsr()
+    assert not set(p[nodes_a].indices) & set(p[nodes_b].indices)
+    coarse = build_trilinear(phi, (0, 0, 0), (1, 0.5, 0.5), 1 / 16, depth=3, split_pieces=True)
+    mapping, _ = match_coarse_model(fine, s, coarse, (0, 0, 0), 1 / 16)
+    np.testing.assert_allclose(s.rest[mapping], coarse.rest, atol=1e-12)

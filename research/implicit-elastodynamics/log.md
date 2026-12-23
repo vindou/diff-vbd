@@ -2665,3 +2665,940 @@ Do not switch to B-splines: they gain smoothness, not thin-wall resolution, and 
   - The warm gyroid runs also show what a round costs without CG. Step 6 still takes 5.30 / 4.27 s over 1,451 / 1,072 direction rounds, 3.7 / 4.0 ms per round (`device step` lines of `c218_w_gy32_{1,2}`), mostly the per-round set factorisation (~1.3 ms, iteration 217), the small XLA kernels and the line search.
 - **Checks.** Totals, counts, gaps and penetration come from the `.jsonl` summaries via the analysis script. The flag-4 counts come from the run logs, and the step-6 figures from their `step 6` lines.
 - **Next step.** Iteration 219: fewer set factorisations, item 1 of iteration 182's plan, not yet done. Consecutive add rounds append a few constraint rows to the same set. Extend the pivoted factor by the new columns instead of refactoring the whole touched-dof Gram. First measure how many of step 6's ~29 factorisation launches per round a pure-add round would avoid, and what share of rounds are pure adds.
+
+## Iteration 219 — (b) item (a), incremental working-set factorisation: two thirds of direction rounds follow a pure add and carry 82–92 % of the round factorisation work (2026-12-19)
+
+- **Question** (the user's priority (a), amendment of 2026-12-19). What share of direction rounds follow a pure add, so that their set is the previous set plus a few rows? How much of the factorisation work would reusing the previous factor avoid?
+- **Change** (`gpu_device.py`, opt-in `DIFF_VBD_IMPLICIT_TRACE_ROUNDS`). A per-round device print: round index, set size before → after, add or release, touched dofs nt, CG, stop. No solver change.
+- **Runs** (`cuda/run_tr219.sh`, linbox01, idle, `tri_build25` defaults; gyroid and bowl at 1/32, 21 steps each, traced, so the totals are not timings; `results/tr219_*`).
+  - Gyroid: 30.80 s, 366 Newton. Bowl: 14.81 s, 181 Newton.
+  - No penetration in either. Min gaps are 3.07e-7 and 6.51e-7.
+- **Rounds by what precedes them.** The analysis script is `an219.py`. The work proxy is nt²·m per round, from the pivoted factor's T²·rank cost.
+
+  | window | first round of a direction | after a pure add | after a release |
+  |---|---|---|---|
+  | gyroid, steps 0–20 (2,681 rounds) | 15.9 % of rounds, 2.1 % of work | **67.0 %, 82.1 %** | 17.0 %, 15.8 % |
+  | gyroid, step 6 only (1,254 rounds) | 10.0 %, 3.6 % | **77.2 %, 91.5 %** | 12.8 %, 4.9 % |
+  | bowl, steps 0–20 (479 rounds) | 42.6 %, 1.0 % | **31.9 %, 87.6 %** | 25.5 %, 11.3 % |
+
+  - An add brings a median of 9 rows (mean 41.9), a median 3.8 % of the set (gyroid window).
+  - The traced rounds include those of overflowed attempts: 2,681 against 2,165 on the gyroid's `device step` lines.
+  - The active set's pruning factorises separately (1,610 on the gyroid, 235 on the bowl, from the `device step` lines). These are not in the table.
+- **Factor cost against capacity** (`cuda/bench219.py`, linbox01, idle: `tri_pchol` on a synthetic Gram of m rows with 24 nonzeros each over nt dofs, embedded in a `tcap` × `tcap` matrix; 200 calls each; `results/bench219.jsonl`).
+
+  | nt, m (= rank) | tcap 256 | 512 | 1024 | 2048 |
+  |---|---|---|---|---|
+  | 150, 100 | 0.77 ms | 0.85 ms | 1.10 ms | 2.04 ms |
+  | 400, 250 | — | 2.72 ms | 3.00 ms | 4.81 ms |
+
+  - The rank sets the cost: 2.5× more pivots costs 3.2× at `tcap` 512. The capacity adds little up to 1024 and about doubles it at 2048.
+  - Sizing the kernels to nt instead of `tcap` would save little at the landing's `tcap` of 512.
+- **Reading.**
+  - Most of the round factorisation work is in rounds whose set is the previous set plus a few rows. Reusing the previous factor there replaces a full factorisation (~0.8–2.7 ms at rank 100–250) with an extension of the range basis by the new rows' components orthogonal to it (block Gram–Schmidt, O(T·rank·k) for k new rows) and a small dense update.
+  - Step 6's factorisation took 1.62 s (iteration 217). With ~70 % of its factorisations in direction rounds (774 rounds against 326 pruning factorisations) and ~90 % of their work after pure adds, about half of it is the target, before the cost of the extension itself.
+- **Checks.** Shares, medians and counts were recomputed from `tr219_*.log.gz` by `an219.py`. The benchmark figures are those in `bench219.jsonl`; an earlier run of the same script gave 0.76 / 0.81 / 1.10 / 2.04 and 2.71 / 2.99 / 4.81 ms.
+- **Next step.** Iteration 220: the extension in the device direction, opt-in.
+  - After a pure add, keep the round's Q (orthonormal range basis on the touched dofs, rank r).
+  - Map the new rows onto the touched dofs, which may grow T. Orthogonalise them against Q twice (classical Gram–Schmidt with reorthogonalisation), and keep columns above the pivot tolerance.
+  - Recompute W from the (r+k')-sized Gram in the new basis.
+  - Check against the full factor on recorded sets: same rank, and the same projector to 1e-10. Then time the gyroid and the bowl.
+
+## Iteration 220 — (b) item (a): the factor can only be continued in constraint space; the formulation checks out to 1e-14 (2026-12-19)
+
+- **Question.** Can the working-set factor be reused across a pure add, and in what form?
+- **Why not as it is.** The device factors the touched-dof Gram G = AᵀA (T × T). A pure add changes every entry of G by A_newᵀA_new, so its pivoted Cholesky cannot be continued.
+  - In constraint space, G_m = AAᵀ (m × m) only gains rows and columns on an add: the new rows are appended at the end of the set (`do_add`).
+  - Its pivoted factor continues exactly. Forward-substitute the new rows against the existing pivots, update their Schur diagonal, and take further pivots among them only. The rows the old factor rejected keep their Schur diagonal, so they stay rejected.
+- **The quantities the solver needs, from the constraint-space factor** (AAᵀ = LLᵀ, L the pivoted factor's columns over all m rows, r = rank):
+  - W = L(LᵀL)⁻¹, so WWᵀ = (AAᵀ)⁺ over all rows. Using only the pivoted rows is wrong when rows are dependent and the right-hand side is not consistent, as found in the first version of the check.
+  - Q = AᵀW, an orthonormal basis of range(Aᵀ) on the touched dofs (QᵀQ = I), for the projected PCG.
+  - y = Aᵀ W Wᵀ rhs (the particular solution) and μ = W Wᵀ (A r) (the release multipliers).
+- **Check** (`cuda/check220.py`, numpy, linbox01 CPU; `results/check220.jsonl`).
+  - Rows of 24 nonzeros (a sample's 8 nodes × 3 dofs), with some rows linearly dependent.
+  - Each case compares the eigen pseudo-inverse of AᵀA (the current formulation) against the constraint-space factor of the new set, fresh and continued from the old set's factor.
+
+  | T, m, k (dependent rows) | rank (ref / fresh / continued; old set) | max error, fresh: QᵀQ − I, P, y, μ | continued |
+  |---|---|---|---|
+  | 150, 100, 9 (10) | 100 / 100 / 100; 92 | 3.4e-15, 2.9e-15, 1.4e-14, 1.7e-14 | 3.6e-15, 2.6e-15, 1.5e-14, 2.0e-14 |
+  | 400, 250, 40 (30) | 262 / 262 / 262; 233 | 4.9e-15, 5.4e-15, 1.4e-14, 3.8e-14 | 3.8e-15, 5.4e-15, 1.5e-14, 3.5e-14 |
+  | 600, 300, 120 (40) | 385 / 385 / 385; 284 | 8.2e-15, 3.9e-15, 1.1e-14, 1.9e-14 | 6.7e-15, 3.9e-15, 9.9e-15, 2.8e-14 |
+
+  - P is the projector QQᵀ against the reference. y and μ errors are relative to their maxima.
+- **Expected gain.**
+  - Continuing the factor replaces the panel and update kernels for the old pivots. Those were 0.98 + 0.32 s of the 3.26 s of factorisation kernels in steps 5–7 (iteration 215).
+  - W and Q still need LᵀL (r × r), its inverse and one product per round, ~60 % of today's factorisation kernels (`chol2`, `trinv2`, `gemm_r`, `ltl`). LᵀL can itself be updated by the new rows (a rank-k update of its Cholesky, O(k·r²) against O(r³)), which is a second stage.
+  - With ~90 % of the round factorisation work after pure adds (iteration 219), stage 1 targets ~35 % of the factorisation kernels in the landing. That is ~1 s of the ~3 s in steps 5–7, minus the continuation's own cost, a few per cent of the window. Both stages together target most of it.
+- **Checks.** The figures are in `check220.jsonl`. The first run, with W from the pivoted rows only, gave y and μ errors of 0.15–2.3 and was corrected as above; its output was overwritten.
+- **Next step.** Iteration 221: stage 1 on the device, opt-in.
+  - A `tri_mchol` FFI: the constraint-space Gram from the set rows, and a pivoted factor that can be continued from a state buffer (L columns, pivots, Schur diagonal, dmax0) carried through the direction loop. A release or the first round starts cold.
+  - Then W and Q as above, and the same `idx`/`q`/`counts` interface to `tri_pcgp`.
+  - Checked against the current path on recorded sets, then the gyroid and the bowl windows with the dense audit.
+
+## Iteration 221 — (b) item (a) closed: the working sets are strongly rank-deficient, so a continuable constraint-space factor would be 2–3× larger than the touched-dof one; NEGATIVE (2026-12-19)
+
+- **Question.** Is stage 1 of iteration 220 (a continuable pivoted factor of AAᵀ) worth building? What does it compete against?
+- **Two findings before building.**
+  - **Cost of the continuation.** Continuing the factor forward-substitutes each new row against all r existing pivots, a chain of r dependent steps. That is about what the grid panel already spends refactoring those pivots: 28.7 µs per 32-pivot panel call (iteration 213).
+  - **The largest factor kernel now** is `chol2`: the single-block Cholesky of the rank × rank LᵀL, 1.171 s over 2,287 calls (0.51 ms each) in steps 5–7. That is more than the panel and update together (0.980 + 0.323 s; `results/p215_d_trace.json.gz`, iteration 215). In constraint space LᵀL would vanish only when the set has full rank, since Q = A_Sᵀ L_S⁻ᵀ needs only a triangular inverse.
+- **Measurement.** The rank of each factorised set (`DIFF_VBD_IMPLICIT_TRACE_ROUNDS`, now also printing `fx m nt rank`; `cuda/run_tr221.sh`, linbox01, idle, `tri_build25`, gyroid and bowl at 1/32, 21 steps each, traced; `results/tr221_*`).
+
+  | scene | factorised sets | rank = m | rank / m (median) | m − rank (median) | mean m, nt, rank |
+  |---|---|---|---|---|---|
+  | gyroid | 2,836 | 0.9 % | 0.438 | 145 | 366, 146, 124 |
+  | bowl | 443 | 37.7 % | 0.875 | 4 | 67, 89, 36 |
+
+  - No penetration in either run. Min gaps are 3.74e-7 and 6.51e-7. The totals (27.82 s, 14.55 s) are traced, not timings.
+- **Reading.**
+  - Several samples per cell constrain the same 24 dofs, so on the gyroid most rows of a set are dependent. A constraint-space factor would carry 366 rows on average to find rank 124, against 146 touched dofs in today's formulation.
+  - The full-rank shortcut almost never applies (0.9 %). The continuation's own cost matches the panel's.
+  - The touched-dof formulation, which cannot be continued (iteration 220), is the right one for these sets. **Item (a) is closed without a change.** The round trace stays opt-in.
+  - A note for the user's list, outside its order: the single-block `chol2` (rank × rank Cholesky, ~0.5 ms per call) is now the largest factorisation kernel. Spreading it over the grid, as iteration 213 did for the panel, is the remaining factorisation lever.
+- **Checks.** The shares, medians and means were recomputed from the `fx` lines of `tr221_*.log.gz` (sets with m > 0). The kernel figures come from the iteration-215 trace sums.
+- **Next step.** Item (b), geometric multigrid preconditioning (iteration 222).
+  - First the design and its baseline: how the trilinear spaces nest (h = 1/32 → 1/16 cells), how duplicated nodes split per material piece, and the transfer operators per piece.
+  - Then measure what a two-level correction does to the PCG iteration count on recorded Newton systems of the landing and post-landing steps, against block-Jacobi, before any device kernel.
+
+## Iteration 222 — (b) item (b), geometric multigrid: a per-piece two-level correction cuts PCG iterations 8–15× on the free Newton matrix (2026-12-19)
+
+- **Question** (the user's priority (b)). Does a coarse correction from the nested trilinear space at 2h, with transfer operators defined per material piece, reduce the PCG iteration count against block-Jacobi on the solver's Newton matrix? This is offline, before any device kernel.
+- **Construction** (`cuda/mg222.py`).
+  - **Fine level:** the gyroid model at h (split pieces, duplicated nodes). Its Newton matrix at rest (PSD-projected elastic Hessian plus M/dt²) is assembled per element, an element being a distinct `point_nodes` row. It matches the solver's own `hvp` to 1.5e-15 (h = 1/32) and 3.5e-15 (h = 1/16).
+  - **Coarse level, per piece:**
+    - In each coarse cell (2 × 2 × 2 fine cells), the fine elements connected through shared fine nodes form components.
+    - Each (coarse corner, component) pair is a candidate coarse dof. Candidates at the same coarse grid node are merged when their components share a fine node, so pieces that are not connected never share a coarse dof.
+    - P maps coarse to fine with the coarse trilinear basis at each fine node's rest position, through the component of one of its elements. Its rows sum to 1 to 2.2e-16.
+  - **Preconditioners:**
+    - block-Jacobi (`bj`, the solver's 3 × 3 node blocks);
+    - additive two-level: bj + P A_c⁻¹ Pᵀ, with A_c = PᵀHP and a sparse LU;
+    - symmetric multiplicative V(1,1): damped bj (ω = 0.6), coarse correction, damped bj.
+  - Plain PCG, right-hand sides gravity and random, CPU solves on linbox01 (the Hessian assembly on its GPU through JAX).
+- **Coarse space as a check.** At h = 1/32 it has 3,211 coarse nodes over 1,760 components. Those are exactly the node and element counts of the h = 1/16 model built directly. The per-piece construction reproduces the coarser model's piece splitting.
+- **PCG iterations** (`results/mg222_{16,32}.jsonl`):
+
+  | h | rhs | rtol | bj | additive | V(1,1) |
+  |---|---|---|---|---|---|
+  | 1/16 | gravity | 0.5 / 1e-2 / 1e-6 | 6 / 26 / 169 | 1 / 5 / 24 | 1 / 2 / 10 |
+  | 1/16 | random | 0.5 / 1e-2 / 1e-6 | 8 / 128 / 229 | 6 / 15 / 33 | 3 / 6 / 14 |
+  | 1/32 | gravity | 0.5 / 1e-2 / 1e-6 | 8 / 34 / 267 | 1 / 4 / 34 | 1 / 2 / 18 |
+  | 1/32 | random | 0.5 / 1e-2 / 1e-6 | 13 / 161 / 366 | 14 / 33 / 64 | 6 / 15 / 33 |
+
+  - At 1e-6 the V(1,1) count is 15× (gravity) and 11× (random) below block-Jacobi at h = 1/32, and it grows more slowly with refinement (18 against 10 per halving, where bj goes 169 → 267).
+  - At the landing's loose tolerance (0.5) the gain is smaller on random right-hand sides (13 → 6).
+- **Limits of this test.**
+  - The matrix is at rest without contact, and the PCG is unprojected. The solver's PCG is projected onto the working set's null space, which the coarse correction does not respect, so the preconditioner must be projected (Π M Π).
+  - The coarse system here (9,633 dofs at h = 1/32) is solved directly. Per CG iteration on the device, that needs a third level (h = 1/8, ~10× fewer dofs) or a sparse coarse factor.
+  - Times are CPU times of this script, not device times.
+- **Checks.** All figures are in `mg222_*.jsonl` (the h = 1/16 file is a rerun of the same script, identical counts).
+- **Next step.** Iteration 223 makes the test realistic:
+  - the Newton matrix at a landing state, with contact Hessians, from a recorded step-6 iterate;
+  - the projected PCG with that step's working set and Π M Π;
+  - three levels (2h, 4h), with the coarsest solved densely.
+  - Counts against the solver's projected block-Jacobi at the solver's tolerances. This decides whether a device V-cycle is worth building.
+
+## Iteration 223 — (b) item (b), geometric multigrid at landing states with contact: the projected V-cycle cuts the solver-tolerance PCG count 5–8× (2026-12-19)
+
+- **Question** (the user's priority (b), continuing 222). Does the per-piece coarse correction still cut the PCG iteration count on a realistic system? That means the Newton matrix at the landing (step 6) with contact Hessians, solved by the PCG projected onto that state's working-set null space, with the preconditioner projected (Π M Π), against the solver's projected block-Jacobi at the solver's tolerance.
+- **Construction** (`cuda/mg223.py`, linbox01, idle: 0 GPU apps and load 0.05 at launch).
+  - **States:** gyroid h = 1/32 with the timed runs' compressed quadrature (p = 3), stepped with the device solver (tri_build25).
+    - **State A:** start of step 6 (u = u₅).
+    - **State B:** the step-6 solution.
+    - The steps' Newton counts are 9, 10, 10, 11, 11, 22, 81. Step 6's 81 is within iteration 215's 72–84.
+  - **Fine matrix:** per-element elastic and mass blocks, plus the contact Hessian per sample (basisₖ·basisₗ·hc). It matches the reference `hvp` to 1.39e-15 in both states.
+  - **Working set:** the reference `Problem._active_set` (pairs with λ > 0) and `_projector` (orthonormal Q on the touched dofs). Π = I − QQᵀ on the touched dofs.
+    - State A: 98 pairs, rank 69.
+    - State B: 515 pairs, rank 163.
+  - **Coarse spaces:** per piece, as in 222, at 2h (3,211 nodes) and 4h (811 nodes). The 2h → 4h transfer is P₂₄ = (P₂ᵀP₂)⁻¹P₂ᵀP₄, and P₂P₂₄ = P₄ to 1.0e-14, so the per-piece spaces nest.
+  - **Preconditioners:**
+    - `bj`: the solver's block-Jacobi.
+    - `v2`: V(1,1) with damped bj (ω = 0.6) and an exact 2h Galerkin solve.
+    - `v3`: the same, but the 2h correction is itself a V(1,1), with Jacobi on A₂ (ω = 0.6) and an exact 4h Galerkin solve.
+  - Every preconditioner is applied as Π M Π. The right-hand side is −g, projected.
+- **PCG iterations** (`cuda/results/mg223.jsonl`):
+
+  | state | active / rank | rtol | bj | v2 | v3 |
+  |---|---|---|---|---|---|
+  | A (start of step 6) | 98 / 69 | 0.5 / 1e-2 / 1e-6 | 89 / 345 / 1224 | 15 / 36 / 125 | 17 / 48 / 128 |
+  | B (step-6 solution) | 515 / 163 | 0.5 / 1e-2 / 1e-6 | 85 / 589 / 20000† | 10 / 86 / 20000† | 13 / 94 / 20000† |
+
+  † The 20,000-iteration cap was reached by all three preconditioners, block-Jacobi included. In state B the right-hand side is the converged step's projected gradient, so this looks like a rounding floor of the residual test rather than a property of the preconditioners. Unexplained; it does not bear on the solver tolerances (0.5, with forcing ≤ 0.5).
+- **Reading.**
+  - At the solver's tolerance (rtol 0.5), the three-level cycle cuts the count from 89 → 17 (5.2×) in state A and 85 → 13 (6.5×) in state B. The two-level cycle gives 5.9× and 8.5×.
+  - With contact and projection, block-Jacobi at rtol 0.5 needs 7–11× more iterations than at rest (8–13 in iteration 222). The coarse correction recovers most of that loss: the stiff contact blocks are local, and the smoother handles them.
+  - The third level costs 2–4 iterations at rtol 0.5 and keeps the coarsest solve at 2,433 dofs, a size a dense device factor handles per Newton iteration.
+- **Cost estimate (not measured).**
+  - **Per iteration:** one v3 application costs about 3 fine matvecs and 2 bj applications, plus about 3 2h matvecs and a dense 2,433² solve. A bj PCG iteration costs 1 matvec. Counting fine matvecs, a v3 iteration is about 3.5× a bj iteration.
+  - **Per solve:** at a 5–6.5× count reduction that is about 1.5–1.9× less PCG work. PCG is 45 % of a round (iteration 217), so the estimate is a 15–20 % saving per window, before setup.
+  - **Setup per Newton iteration:** A₂ = P₂ᵀHP₂, A₄ and the dense factor of A₄. The Galerkin triple product is the open cost on the device.
+- **Checks.** Every count, size and error above is in `mg223.jsonl`; the Newton counts are in its `step` rows. The script is copied to `cuda/results/mg223.py`.
+- **Next step.** Iteration 224 measures the setup cost that decides the device design: rediscretisation against Galerkin.
+  - **The question:** can the 2h operator be assembled directly from a coarse quadrature of the same deformation, the way the res-16 model would be? That would make it an element assembly like the fine one, with no triple product.
+  - **The comparison:** the rediscretised 2h operator against Galerkin, on the PCG counts at states A and B. The contact Hessian is restricted by P (sample-local, cheap).
+  - **If it holds:** the device V-cycle is a fine assembly, a coarse assembly, Jacobi smoothers and a dense 4h factor, all from existing kernels.
+
+## Iteration 224 — (b) item (b), geometric multigrid: the rediscretised 2h operator preconditions as well as Galerkin (2026-12-19)
+
+- **Question.** Can the 2h coarse operator be assembled directly, rather than by the Galerkin triple product P₂ᵀHP₂ at every Newton iteration, without losing the iteration counts of iteration 223?
+  - "Directly" means as an element assembly of the h = 1/16 model at the restricted deformation. That is the same kernel as the fine assembly, at a tenth of the points.
+  - This decides the setup cost of a device V-cycle.
+- **Construction** (`cuda/mg224.py`, derived from mg223; linbox01, idle: 0 GPU apps and load 0.05 at launch).
+  - **Coarse model:** the res-16 model, built at 2h with one more subdivision level (the same subcell size as the timed 1/16 runs) and compressed at p = 3.
+  - **Node map:** each res-16 element is assigned to a per-piece component of iteration 222's 2h space. The vote is cast by its quadrature points' nearest fine quadrature points, and corners are matched by grid position.
+    - The map is a bijection: 3,211 res-16 nodes to 3,211 coarse dofs, none unmapped, no conflicting assignment.
+    - 851 elements had mixed votes. These are points near thin gaps whose nearest fine point lies on the neighbouring piece; the majority settled each one consistently.
+  - **Restricted deformation:** u_c = (P₂ᵀP₂)⁻¹P₂ᵀu.
+  - **Rediscretised operator:** A₂ʳ = R₁₆ᵀ H₁₆(u_c) R₁₆ + P₂ᵀ H_contact P₂. Elastic and mass come from the coarse model. Contact is restricted by Galerkin, since it is sample-local. A₄ʳ = P₂₄ᵀ A₂ʳ P₂₄.
+  - **Preconditioners:** `v2r` and `v3r` are 223's `v2` and `v3` with A₂ʳ and A₄ʳ in place of the Galerkin operators.
+- **PCG iterations** (`cuda/results/mg224.jsonl`):
+
+  | state | active / rank | ‖A₂ʳ − A₂‖max / ‖A₂‖max | rtol | bj | v2 | v3 | v2r | v3r |
+  |---|---|---|---|---|---|---|---|---|
+  | A | 93 / 69 | 4.7e-3 | 0.5 / 1e-2 | 83 / 326 | 14 / 31 | 16 / 42 | 14 / 32 | 15 / 41 |
+  | B | 526 / 163 | 2.5e-2 | 0.5 / 1e-2 | 34 / 590 | 7 / 64 | 10 / 69 | 7 / 60 | 10 / 68 |
+
+  - Rediscretisation matches Galerkin to within ±1 iteration at rtol 0.5, and to within 4 iterations at 1e-2, in both states.
+  - At the solver's tolerance, the three-level rediscretised cycle cuts the count by 5.5× (A) and 3.4× (B) against block-Jacobi.
+- **Run-to-run variation of the states.** The device run is not bitwise reproducible, so this run's states differ from iteration 223's.
+  - Newton counts: step 5 took 28 here against 22 in iteration 223, and step 6 took 76 against 81.
+  - Active pairs: 93 against 98 (A) and 526 against 515 (B).
+  - Block-Jacobi on state B: 34 here against 85 in iteration 223.
+  - So single states are noisy samples. The per-window measurement on the device must be the decision.
+- **Checks.** Every count and ratio above is in `mg224.jsonl`, and the hvp agreement is 1.6e-15 / 1.1e-15. The script is copied to `cuda/results/mg224.py`.
+- **Next step.** The offline evidence is enough to build the preconditioner, and iteration 225 starts on it: a package module `src/diff_vbd/solver/implicit/multigrid.py` (opt-in). It builds at setup time:
+  - the per-piece 2h and 4h transfers, as CSR, and their nesting;
+  - the res-16 coarse model and its node map.
+
+  Tests check the partition of unity, the nesting, the bijection, and no coupling across pieces. The device V-cycle (a JAX version first, inside an opt-in projected PCG, then the CUDA one) follows. It is judged per window against block-Jacobi on the yardstick, with zero audit penetration on the gyroid and the bowl.
+
+## Iteration 225 — (b) item (b), geometric multigrid: the per-piece coarse spaces in the package (2026-12-19)
+
+- **Question.** Can the per-piece coarse-space construction of iterations 222–224 be an opt-in package module that reproduces the script's spaces on the timed models and is fast enough at setup?
+- **Change** (opt-in, nothing calls it yet): `src/diff_vbd/solver/implicit/multigrid.py`.
+  - `coarse_space(model, lo, h, factor)`: the construction of iterations 222/223, vectorised (no per-node or per-pair Python loops). It returns the scalar prolongation (CSR), the coarse rest positions and grid indices, the component of each fine element, and each component's coarse nodes.
+  - `nested_transfer(P_mid, P_coarse)`: the 2h → 4h transfer by least squares. It raises if the spaces do not nest.
+  - `match_coarse_model(model, space, coarse, lo, h_coarse)`: the node map onto a model built directly at 2h, by the vote of iteration 224. It raises unless the map is a bijection without conflicts.
+  - VBD, `newton_mk`, the device solver and the JAX reference are unchanged.
+- **Tests** (`tests/test_implicit.py`, two new):
+  - a gyroid at h = 1/16:
+    - every space's rows sum to 1;
+    - the 2h and 4h spaces reproduce affine fields exactly (to 1e-11);
+    - the 4h space nests in the 2h space;
+  - two slabs 0.02 apart at h = 1/32:
+    - no coarse dof is shared by fine nodes of the two slabs, though 2h coarse cells span both;
+    - the map onto the h = 1/16 split model is a bijection with matching rest positions.
+  - linbox01: `tests/test_implicit.py` gives **21 passed** (19 before), with tri_build25 and `uv run --locked`.
+- **On the timed gyroid models** (`cuda/check225.py`, linbox01, compressed p = 3; `cuda/results/check225.jsonl`):
+
+  | fine res | fine nodes | 2h nodes | 4h nodes | model at 2h | mixed votes | build (s) | rest error |
+  |---|---|---|---|---|---|---|---|
+  | 16 | 3,211 | 811 | 199 | 811 | 414 | 0.17 | 0 |
+  | 32 | 16,351 | 3,211 | 811 | 3,211 | 851 | 1.13 | 0 |
+
+  - The 2h and 4h counts and the 851 mixed votes at res 32 are those of the script version (mg223/224).
+  - The 2h space at res 16 coincides with the model built at 1/8.
+  - Setup costs 1.1 s at h = 1/32, once per body (CPU).
+- **Checks.** The table is copied from `check225.jsonl`; the test counts are from the pytest output above.
+- **Next step.** Iteration 226 tests the preconditioner inside the solver's own loop, before any CUDA work.
+  - **The change:** an opt-in path in `gpu_device.py`, with the projected PCG written in JAX and preconditioned by the three-level V-cycle.
+    - The 2h operator comes from rediscretisation plus the restricted contact; the 4h operator is factored densely.
+    - JAX's sparse products stand in for the kernels.
+  - **The run:** the gyroid window, steps 0–20, at h = 1/32.
+  - **The measures:** Newton and CG counts per step against the same JAX PCG with block-Jacobi, the yardstick against `win21_gy64`, and the penetration audits of the gyroid and the bowl.
+  - **What it settles:** whether the count reduction survives the inexact Newton loop (forcing, redo rounds, working-set changes). Times are not comparable until the CUDA version.
+
+## Iteration 226 — (b) item (b), geometric multigrid in the solver loop: 5.8× fewer CG on the gyroid at 1/32, equal accuracy; the bowl penetrates (2026-12-19)
+
+- **Question.** Does the V-cycle's count reduction survive the solver's inexact Newton loop (forcing, redo rounds, working-set changes) over the timed windows, at equal accuracy and with zero audit penetration?
+- **Change** (opt-in; the defaults are unchanged).
+  - `multigrid.make_device_vcycle` builds the three-level V(1,1) of iterations 223/224 for the device solver.
+    - **Level 2h:** the coarse model built directly at 2h, assembled by a second `GpuOperator` at the restricted deformation u_c = (P₂ᵀu)/(P₂ᵀ1), with projected point Hessians. Added to it are the fine per-sample contact Hessians, restricted with each sample's coarse basis. That basis has at most 8 nonzeros, so the blocks fall in the coarse block pattern.
+    - **Level 4h:** the Galerkin product with the nested 2h → 4h transfer, scattered into a dense matrix and Cholesky-factored, once per Newton iteration.
+    - **Smoothers:** the solver's block-Jacobi (fine) and the 2h operator's block-Jacobi, damped by ω = 0.6.
+  - `gpu_device.py`, behind `DIFF_VBD_IMPLICIT_MG=1` and `DeviceProblem.enable_multigrid(coarse_model, lo, h)`:
+    - the per-Newton-iteration setup is passed into `direction` with the Hessian;
+    - the round solves (projected, and unprojected when m = 0) use a JAX PCG with the projected V-cycle (Π M Π). It has the stopping rule of `newton.pcg_projected` and `tri_pcgp`: |r| ≤ rtol |Pb|, maxiter, or breakdown.
+    - Everything is JAX (segment sums and `tri_matvec`), not yet a kernel.
+  - `cuda/drop_gpu.py` builds the coarse model and calls `enable_multigrid` when the variable is set.
+  - Setup: 0.73 s (gyroid 1/16, `smoke226.jsonl`).
+- **Runs** (`cuda/run_it226.sh`, linbox01 idle: 0 GPU apps and load ≤ 1.2 at each start, tri_build25):
+  - settings: default (d) against the V-cycle (m);
+  - one warm-up each, then one pass;
+  - gyroid 1/32 and 1/16 (21 steps), bowl 1/32 (60 steps).
+
+  | case | setting | Newton | CG | total (s) | accuracy COM / probes rms | min audit gap | penetrating |
+  |---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d | 371 | 160,421 | 18.31 | 3.267e-3 / 3.241e-3 | 1.33e-7 | 0 |
+  | gyroid 1/32 | m | 259 | 27,878 | 42.86 | 3.266e-3 / 3.241e-3 | 3.41e-8 | 0 |
+  | gyroid 1/16 | d | 314 | 33,743 | 4.69 | 9.031e-3 / 1.001e-2 | 7.80e-7 | 0 |
+  | gyroid 1/16 | m | 258 | 11,500 | 8.42 | 9.030e-3 / 1.001e-2 | 1.49e-6 | 0 |
+  | bowl 1/32 | d | 317 | 44,197 | 9.23 | — | 6.51e-7 | 0 |
+  | bowl 1/32 | m | 285 | 69,255 | 17.95 | — | −4.46e-6 | **144** |
+
+  - **Gyroid:** the V-cycle cuts CG by 5.8× (1/32) and 2.9× (1/16), and Newton by 30 % and 18 %.
+    - The trajectories agree: the COM differs from the default by 4.0e-7 (1/32) and 1.1e-6 (1/16), and the accuracy is unchanged.
+    - Per step at 1/32, steps 0–4 (free flight) drop from 521–693 CG to 34. The landing step 6 drops from 65,365 to 6,333 (warm-up runs, `c226_warm_*_gy32.log.gz`).
+    - Step 5 drops only 1.6× (11,652 → 7,287). It is not explained yet.
+  - **Times** are 2.3× (1/32) and 1.8× (1/16) longer, because the V-cycle is JAX code and its per-iteration cost is not that of a kernel. They are not the measure of this iteration.
+  - **The bowl FAILS the audit:** 144 penetrating samples over 60 steps, the same in the warm-up run. From step 4 the minimum audit gap stays at −4.4e-6. The total CG is also higher, because step 7 takes 33,976 CG (warm-up run).
+- **Checks.** The table was recomputed from `cuda/results/c226_*_1.jsonl` against `win21_gy64.jsonl`; the step rows are from the gzipped logs. Script and driver are copied to `cuda/results/`.
+- **Next step.** Iteration 227 locates the bowl's penetration: is it a certification gap (constraint points feasible, audit points between them not) or a solver feasibility failure?
+
+## Iteration 227 — (b) item (b): the bowl's penetration is a feasibility failure of held pairs on a curved collider; restoring them gives zero penetration with the V-cycle (2026-12-19)
+
+- **Question.** Where does the bowl's audit penetration under the V-cycle (iteration 226) come from? Is it a certification gap (constraint points feasible, audit points between them not), or a feasibility failure of the solver?
+- **Diagnosis** (`cuda/diag227.py`, wrapping contact_study's audit; bowl 1/32, steps 0–5, linbox01; `cuda/results/diag227_{m,d}.jsonl.diag`, logs gzipped). Per step it also reports the minimum gap over the solver's own constraint points (98,306 samples and the guards, 291,870 points in all).
+  - **With the V-cycle (m)**, at step 4: 5 constraint points are inside the collider (minimum −1.293e-5), and 6 audit samples (minimum −4.46e-6). The same holds at step 5: constraint minimum −1.294e-5, audit minimum −4.42e-6.
+  - **Default (d):** the constraint minimum is 4.95e-7 at step 4 and 4.82e-7 at step 5, and the audit minimum 6.63e-7 and 6.55e-7.
+  - **So this is not a certification gap.** The solver's constraint points themselves go infeasible. The audit penetration follows from them.
+- **Mechanism.**
+  - A pair in the working set with target 0 is *held*: the direction satisfies aᵀd = 0, and `tri_max_step` skips it so it can slide (only outside balls are kept).
+  - aᵀd = 0 keeps the gap only to first order. Inside a container sphere, tangential sliding moves a point outward from the centre at second order, toward the wall. A held pair has no means of recovering this drift: later directions keep its now-negative gap constant (−1.29e-5 at steps 4 and 5).
+  - The V-cycle's directions carry larger smooth tangential components, so the drift exceeds the separation.
+  - Iteration 218's bowl penetration with warm-started rounds (54 samples) fits the same mechanism; not verified.
+- **Change** (opt-in, `DIFF_VBD_IMPLICIT_RESTORE=1`, `gpu_device.py`): pairs that start a direction below the separation get the target sep − gap instead of 0.
+  - They stay held, so they are still excluded from `max_step`.
+  - A first version took them out of the held set. With the restoration alone it failed at bowl step 5 (500 Newton iterations, ratio 0.20): the container bound of a point at the separation moving tangentially is zero, which locks sliding. See `results/run_it227_attempt1.out` and the gzipped `c227_warm_r_bowl32.log` of that attempt, overwritten by the rerun.
+- **Runs** (`cuda/run_it227.sh`, linbox01 idle, tri_build25; the same protocol and cases as iteration 226):
+  - r = restoration alone;
+  - q = restoration + V-cycle;
+  - d and m are iteration 226's runs, on the same host.
+
+  | case | setting | Newton | CG | total (s) | accuracy COM / probes rms | min audit gap | penetrating | stalled |
+  |---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d (226) | 371 | 160,421 | 18.31 | 3.267e-3 / 3.241e-3 | 1.33e-7 | 0 | 0 |
+  | gyroid 1/32 | r | 365 | 149,111 | 18.77 | 3.266e-3 / 3.241e-3 | 4.54e-7 | 0 | 0 |
+  | gyroid 1/32 | m (226) | 259 | 27,878 | 42.86 | 3.266e-3 / 3.241e-3 | 3.41e-8 | 0 | 0 |
+  | gyroid 1/32 | q | 271 | 30,823 | 43.71 | 3.267e-3 / 3.241e-3 | 5.18e-7 | 0 | 1 |
+  | bowl 1/32 | d (226) | 317 | 44,197 | 9.23 | — | 6.51e-7 | 0 | 1 |
+  | bowl 1/32 | r | 337 | 59,087 | 13.17 | — | 6.51e-7 | 0 | 4 |
+  | bowl 1/32 | m (226) | 285 | 69,255 | 17.95 | — | −4.46e-6 | 144 | 1 |
+  | bowl 1/32 | q | 289 | **2,014** | 14.94 | — | 6.43e-7 | **0** | 3 |
+  | gyroid 1/16 | d (226) | 314 | 33,743 | 4.69 | 9.031e-3 / 1.001e-2 | 7.80e-7 | 0 | 0 |
+  | gyroid 1/16 | r | 328 | 38,678 | 5.04 | 9.030e-3 / 1.001e-2 | 6.66e-7 | 0 | 1 |
+  | gyroid 1/16 | m (226) | 258 | 11,500 | 8.42 | 9.030e-3 / 1.001e-2 | 1.49e-6 | 0 | 0 |
+  | gyroid 1/16 | q | 292 | 14,662 | 15.39 | 9.029e-3 / 1.001e-2 | 7.79e-7 | 0 | 0 |
+
+- **Reading.**
+  - **With the restoration, the V-cycle passes every audit,** and the bowl's CG falls from 44,197 (default) to 2,014: 22×. The bowl after landing takes 11–31 CG per step, against 400–900 for block-Jacobi.
+  - **Against the default, q cuts CG** by 5.2× (gyroid 1/32), 22× (bowl) and 2.3× (gyroid 1/16), at unchanged accuracy (COM agreement 4.5e-7 / 3.1e-7 / 9.1e-7 with r).
+  - **Times** are those of the JAX V-cycle and not the measure.
+  - **The restoration alone (r) costs the bowl** +43 % time (13.17 against 9.23 s) and 4 stalled steps against 1. The default needs no restoration (zero penetration), so it stays tied to the V-cycle.
+  - **Variance:** the warm-up run of q on gyroid 1/32 took 246,815 CG with 7 host-solve fallbacks (flag 4). The host path runs block-Jacobi, without the V-cycle: step 9 alone took 135,434 CG. The measured pass had 2 fallbacks and 30,823 CG. So the fallbacks, not the V-cycle, carry the variance.
+- **Checks.** The tables were recomputed from `cuda/results/c227_*_1.jsonl` and `c226_*_1.jsonl` against `win21_gy64.jsonl`. Flag-4 counts and step rows are from the gzipped logs; diagnostic values from `diag227_*.jsonl.diag`.
+- **Next step.** Iteration 228 reduces the stalls and fallbacks of the restoration, which carry the variance.
+  - **The change:** restore only below RESTORE_BELOW · sep, with RESTORE_BELOW = 0.5. Pairs held at the separation sit a rounding below it, and their targets churn the rounds. The variable is already in `gpu_device.py`; its default of 1.0 is iteration 227's behaviour.
+  - **The runs:** q against q at 0.5, with two passes, because of the variance.
+  - **After that:** the V-cycle in the host fallback path, then the CUDA V-cycle, so the window can be timed against block-Jacobi.
+
+## Iteration 228 — (b) item (b): the restoration on first attempts only is robust over three runs per case; a 0.5 sep threshold fails (2026-12-19)
+
+- **Question.** Can the stalls and host fallbacks of the restoration (iteration 227) be cut without losing zero penetration, by restoring only pairs below 0.5 · sep?
+- **First finding: a defect in iteration 227's restoration** (`results/run_it228_attempt1.out`, `c228_attempt1_warm_q_gy32.log.gz`). Rerun with iteration 227's settings (q), gyroid 1/32 failed at step 10: 500 Newton iterations, 490 redone directions, ratio 4.2e-5.
+  - The restoration targets were also set in the target-free redo of a non-descent direction (`targets` = 0). So the redo repeated the non-descent direction.
+  - Iteration 227's 7-fallback warm-up run fits this defect.
+  - **Fix:** the restoration applies only when `targets` > 0, the first attempt. The redo stays target-free. The batch was stopped and rerun with the fix.
+- **Settings** (`cuda/run_it228.sh`, linbox01 idle, tri_build25; one warm-up and two interleaved passes):
+  - q: V-cycle + restoration (first attempt only), `RESTORE_BELOW` = 1;
+  - h: the same with `DIFF_VBD_IMPLICIT_RESTORE_BELOW=0.5`.
+
+  | case | setting | pass | Newton | CG | total (s) | accuracy COM / probes rms | min audit gap | penetrating | stalled | flag-4 fallbacks |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | q | 1 | 246 | 24,462 | 35.06 | 3.265e-3 / 3.242e-3 | 4.79e-7 | 0 | 0 | 1 |
+  | gyroid 1/32 | q | 2 | 267 | 30,093 | 36.58 | 3.268e-3 / 3.241e-3 | 4.65e-7 | 0 | 0 | 1 |
+  | gyroid 1/32 | h | 1 | **failed** at step 6 (500 Newton, ratio 9.97) | | | | | | | |
+  | gyroid 1/32 | h | 2 | 244 | 32,593 | 31.97 | 3.266e-3 / 3.241e-3 | 6.77e-7 | 0 | 0 | — |
+  | bowl 1/32 | q | 1 | 280 | 1,904 | 14.66 | — | 6.43e-7 | 0 | 2 | 0 |
+  | bowl 1/32 | q | 2 | 294 | 2,122 | 15.36 | — | 6.43e-7 | 0 | 2 | 0 |
+  | bowl 1/32 | h | 1 | 276 | 1,608 | 13.99 | — | 3.31e-7 | 0 | 2 | — |
+  | bowl 1/32 | h | 2 | 276 | 1,608 | 14.00 | — | 3.31e-7 | 0 | 1 | — |
+  | gyroid 1/16 | q | 1 | 387 | 21,138 | 15.46 | 9.029e-3 / 1.001e-2 | 5.19e-7 | 0 | 0 | 0 |
+  | gyroid 1/16 | q | 2 | 292 | 13,992 | 9.48 | 9.030e-3 / 1.001e-2 | 1.13e-6 | 0 | 0 | 0 |
+  | gyroid 1/16 | h | 1 | 332 | 15,502 | 12.99 | 9.028e-3 / 1.001e-2 | 5.20e-7 | 0 | 0 | — |
+  | gyroid 1/16 | h | 2 | 298 | 15,957 | 12.82 | 9.029e-3 / 1.001e-2 | 4.65e-7 | 0 | 1 | — |
+
+  - **h FAILED:** gyroid 1/32 diverged at step 6 in the warm-up and in pass 1 (ratio 9.97). Pairs between 0.5 sep and sep are held without restoration; the cause of the divergence was not analysed. The threshold stays at 1 (`RESTORE_BELOW` remains an opt-in variable).
+  - **q is robust over 9 runs** (warm-up plus 2 passes × 3 cases): all converge, zero penetration, at most one flag-4 fallback per run, and the same accuracy as the default.
+  - Against the default of iteration 226 (same host), q cuts CG by 5.3–6.6× on gyroid 1/32 (24,462–30,093 against 160,421), 21–23× on the bowl (1,904–2,122 against 44,197) and 1.6–2.4× on gyroid 1/16 (21,138 / 13,992 against 33,743).
+  - Gyroid 1/16 varies between passes: 387 against 292 Newton iterations.
+- **Checks.** The table was recomputed from `cuda/results/c228_*_{1,2}.jsonl` against `win21_gy64.jsonl`. Flag-4 counts were grepped from the gzipped logs; the RUN_OK / RUN_FAIL lines are in `run_it228.out`.
+- **Next step.** The configuration for item (b) is q: the V-cycle with restoration on first attempts. Its counts are settled; its time is not.
+  - **Iteration 229:** profile a q window on the device (gyroid 1/32, `DIFF_VBD_JAX_PROFILE`). It measures the cost per V-cycle PCG iteration and its parts: fine matvecs, transfers, coarse matvecs, the 4h triangular solves, and the setup per Newton iteration (coarse assembly, 4h Galerkin scatter, dense Cholesky). These are compared with tri_pcgp's 39.8 µs per block-Jacobi iteration (iteration 212).
+  - That sets the budget for a CUDA V-cycle and says which parts are worth a kernel.
+
+## Iteration 229 — (b) item (b): what a V-cycle costs on the device — 615 µs per application, 77 % of it the dense 4h triangular solves (2026-12-19)
+
+- **Question.** How much does one V-cycle application cost on the device against a block-Jacobi PCG iteration, and which parts carry it? That sets the budget for making the window faster.
+- **First attempt: a device trace** (`cuda/run_prof229.sh`, solve calls 6–8 of gyroid 1/32 with q; `results/p229/`). It does not measure the V-cycle.
+  - Step 5 went to the host path (flag 3 twice, then flag 4).
+  - Its first direction crosses 6,954 pairs at once (`round 1 set 0 targets 0 add 6954`). The V-cycle gives near-Newton directions in free flight, much longer than truncated block-Jacobi ones, so the landing working set overflows the device capacities.
+  - This is why step 5 gains only 1.6× (iteration 226). The trace is dominated by host rounds and their eigendecompositions.
+- **Measurement** (`cuda/bench229.py`, linbox01 idle).
+  - **States:** the starts of steps 5, 6 and 7 of gyroid 1/32 under q.
+  - **Method:** 50 applications chained inside one jit (`lax.fori_loop`), so per-call dispatch is amortised; median of 10 repeats.
+  - **The comparison:** block-Jacobi is `tri_pcg` for 200 iterations, per iteration.
+  - A first version timed single calls (dispatch included: matvec 137 µs). A second rebuilt the jit on every call, so its part timings exceeded the whole. Both were discarded; the numbers below are the third version (`results/bench229.jsonl`).
+
+  | state | V-cycle (µs) | fine matvec (µs) | 2h matvec (µs) | 4h: two dense triangular solves (µs) | block-Jacobi PCG iteration (µs) | setup per Newton iteration (ms) | of which dense Cholesky (ms) |
+  |---|---|---|---|---|---|---|---|
+  | start of step 5 | 611.6 | 21.7 | 20.2 | 474.5 | 31.2 | 15.69 | 8.04 |
+  | start of step 6 | 638.3 | 22.4 | 20.7 | 477.4 | 31.4 | 15.71 | 8.03 |
+  | start of step 7 | 614.7 | 21.9 | 20.4 | 476.3 | 31.4 | 15.77 | 8.09 |
+
+  - The 4h level has 2,433 dofs. Its two dense triangular solves are **77 %** of a V-cycle. The rest (3 fine and 3 coarse matvecs, transfers, smoothers) is about 140 µs.
+  - Half the setup is the dense Cholesky.
+- **Budget** (gyroid 1/32 window, q, iteration 228).
+  - **V-cycle:** 24,462–30,093 iterations × 615 µs ≈ 15–19 s.
+  - **Setup:** 246–267 Newton iterations × 15.7 ms ≈ 4 s, against 160,421 × 31.3 µs ≈ 5.0 s of block-Jacobi PCG.
+  - **To win,** a V-cycle must cost under about 150 µs and the setup under about 5 ms per Newton iteration.
+- **Next step.** Iteration 230 removes the two largest costs. It is measured with bench229 and then on the windows.
+  - **The 4h solve:** apply the explicit inverse of A₄ as one dense matvec (2,433² doubles, 47 MB, about 30 µs at the device's bandwidth) in place of the two triangular solves. The inverse costs about 2,433³ flops once per Newton iteration.
+  - **The setup:** refresh the coarse operators only once per step, and when the working set changes size by more than a set fraction, in place of every Newton iteration. A lagged preconditioner is still SPD, so PCG converges; the counts measure the loss.
+
+## Iteration 230 — (b) item (b): the explicit 4h inverse makes a V-cycle 152 µs and setting up once per step makes the setup negligible, but the V-cycle window is still 1.3–2.0× slower than block-Jacobi (2026-12-19)
+
+- **Question.** With the two largest costs of iteration 229 removed, is the V-cycle window faster than block-Jacobi on the same host?
+- **Change** (opt-in).
+  - **`multigrid.py`:** A₄ is inverted explicitly once per setup, and the 4h correction is one dense matvec. `DIFF_VBD_IMPLICIT_MG_TRSV=1` restores the triangular solves.
+  - **`gpu_device.py`, `DIFF_VBD_IMPLICIT_MG_LAG=1`:** the coarse operators are built once per step, at u₀, and reused by every Newton iteration of the step.
+  - `multigrid.make_device_vcycle` exposes the coarse operator for benchmarks (`setup.coarse_op`).
+- **Cost per application** (`cuda/bench229.py` rerun, `results/bench230.jsonl`; the same states as iteration 229):
+  - V-cycle: 147.3–155.2 µs, against 611.6–638.3 µs with the triangular solves.
+  - Setup per call: 59.3–59.6 ms, against 15.7 ms.
+- **Forming the inverse** (`cuda/inv230.py`, `results/inv230.json`; SPD 2,433 × 2,433 on the device):
+
+  | method | time (ms) |
+  |---|---|
+  | Cholesky alone | 8.67 |
+  | `cho_solve` with the identity | 49.6 |
+  | triangular inverse and gemm | 50.9 |
+  | `jnp.linalg.inv` | 51.3 |
+  | `eigh` | 142.2 |
+
+  All agree with NumPy to ≤ 7.3e-15 (relative). The explicit inverse therefore pays only when the setup is rare, which is what `MG_LAG` does.
+- **Windows** (`cuda/run_it230.sh`, linbox01 idle, tri_build25; one warm-up and two interleaved passes). Settings:
+  - d: default (block-Jacobi);
+  - t: iteration 228's q (setup every Newton iteration, triangular solves);
+  - l: explicit inverse + setup once per step.
+
+  | case | setting | pass | total (s) | Newton | CG | accuracy COM / probes rms | min audit gap | penetrating | stalled | flag-4 fallbacks |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d | 1 / 2 | 17.04 / 18.21 | 357 / 374 | 142,587 / 151,472 | 3.266e-3 / 3.241e-3 | 6.2e-7 | 0 | 0 / 1 | 0 / 0 |
+  | gyroid 1/32 | t | 1 / 2 | 39.00 / 27.98 | 261 / 227 | 29,781 / 22,686 | 3.266e-3 / 3.241e-3 | 8.9e-8 | 0 | 0 / 0 | 1 / 1 |
+  | gyroid 1/32 | l | 1 / 2 | 34.36 / 23.30 | 282 / 269 | 34,636 / 31,504 | 3.265e-3 / 3.241e-3 | 5.9e-7 | 0 | 1 / 0 | 1 / 1 |
+  | bowl 1/32 | d | 1 / 2 | 8.84 / 10.31 | 312 / 331 | 42,699 / 48,189 | — | 6.51e-7 | 0 | 0 / 2 | 0 / 0 |
+  | bowl 1/32 | t | 1 / 2 | 15.84 / 14.68 | 301 / 287 | 2,191 / 1,960 | — | 6.43e-7 | 0 | 4 / 2 | 0 / 0 |
+  | bowl 1/32 | l | 1 / 2 | 11.49 / 11.05 | 272 / 264 | 1,701 / 1,645 | — | 2.55e-6 | 0 | 2 / 1 | 0 / 0 |
+  | gyroid 1/16 | d | 1 / 2 | 4.69 / 5.84 | 314 / 312 | 34,891 / 34,232 | 9.030e-3 / 1.001e-2 | 1.2e-6 | 0 | 0 / 0 | 0 / 1 |
+  | gyroid 1/16 | t | 1 / 2 | 11.16 / 10.01 | 294 / 270 | 12,885 / 15,578 | 9.030e-3 / 1.001e-2 | 1.1e-6 | 0 | 0 / 0 | 0 / 1 |
+  | gyroid 1/16 | l | 1 / 2 | 13.82 / 8.19 | 324 / 303 | 17,696 / 17,460 | 9.03e-3 / 1.001e-2 | 4.7e-7 | 0 | 0 / 0 | 0 / 1 |
+
+  - **Every run is accurate and clean:** all 18 have zero penetration and the default's accuracy.
+  - **l against t:** l cuts the time by 12–17 % on gyroid 1/32 and 25–27 % on the bowl. Gyroid 1/16 is mixed (+24 % / −18 %).
+  - **l against d (FAILED as a speed-up):** l is still 1.3–2.0× slower on gyroid 1/32, 1.1–1.3× on the bowl and 1.4–2.95× on gyroid 1/16, though it does 4.5× (gyroid 1/32) and 27× (bowl) less CG.
+- **Where l loses** (step rows of `c230_{d,l}_gy32_{1,2}.log.gz`):
+  - **Landing, steps 5–6:** l takes 15.03 / 11.72 s against 8.89 / 9.28 s for d. The CG cost alone cannot explain this: on step 6, 7,475 V-cycles × 152 µs ≈ 1.1 s, against d's 61,806 × 31 µs ≈ 1.9 s. So per-round costs outside the PCG dominate in l.
+  - **Steps 7–20:** l takes 18.48 / 10.73 s against 7.45 / 8.21 s for d. Pass 1 of l has four steps of 2.66–3.04 s (steps 11, 15, 16 and 19), where pass 2 takes 0.36–0.83 s on the same steps.
+    - These match recompilations of the step at new capacities. The V-cycle's index arrays are closed over as constants, so the compiled step is large and slow to compile.
+    - Otherwise the steady steps are at parity: l takes 0.33–0.41 s and d 0.36–0.40 s on steps 14 and 17–18.
+- **Checks.** The table was recomputed from `cuda/results/c230_*_{1,2}.jsonl` against `win21_gy64.jsonl`. Step times are from the gzipped logs; benchmark rows from `bench230.jsonl` and `inv230.json`.
+- **Next step.** Iteration 231 traces what l spends outside the PCG, on step 6 (solve call 7) and on two steady steps, against d. It uses kernel sums and the count of kernels launched per round. Two suspects:
+  - XLA's lowering of the JAX V-cycle loop: about 30 small kernels per iteration and a device-to-host condition per iteration;
+  - recompilation, from the V-cycle's constants embedded in the compiled step. If so, pass them as arguments instead.
+
+  That decides between moving the V-cycle into a CUDA kernel (inside `tri_pcgp`) and fixing the JAX path.
+
+## Iteration 231 — why the V-cycle loses at landing: capacities left high after a host fallback (P2 (b), item b)
+
+- **Question.** Iteration 230's l (explicit-inverse V-cycle, setup once per step) did 4.5× less CG than d (block-Jacobi) on gyroid 1/32 but was 1.3–2.0× slower, mostly in steps 5–6. Where does l spend the time outside the PCG?
+- **Profile** (`cuda/run_prof231.sh`, linbox01 idle, tri_build25; gyroid 1/32, JAX trace of solve call 7 = step 6, plus a per-round trace of the working set; `cuda/results/p231/`):
+  - **Kernel time on step 6:** l 9.574 s (span 10.338 s), d 5.992 s (span 6.271 s).
+  - **l, top kernels:**
+    - `pchol_update_kernel` 1.415 s and `pchol_gpanel_kernel` 0.880 s, 105,920 launches each;
+    - `matvec_kernel` 1.158 s (49,215);
+    - V-cycle reductions `input_reduce_fusion_76/75/64`: 1.104 + 0.645 + 0.539 s, the first two 31,737 launches each;
+    - `ltl_kernel` 0.709 s.
+  - **d, top kernels:** `pcgp_kernel` 2.725 s (1,302); `pchol_gpanel_kernel` 0.664 s (13,672); `ltl_kernel` is not in the top ten.
+  - **The working sets are the same.** The round traces (`tr231_{l,d}.log`) give 950 factorisations for l against 1,035 for d, mean m 252 / 255, nt 143 / 142, rank 118 / 115. So the 7.7× more panel launches in l do not come from more or bigger factorisations.
+- **Cause: capacities.** In l, step 5 overflowed twice, which raised the capacities to [32768, 32768, 2048]. It then fell back to the host solver (flag 4).
+  - The host path never resizes the capacities, so step 6 factored every working set at T = 2048.
+  - `tri_pchol` launches two kernels per 32-column panel of T, whatever the rank: 64 panels per factorisation instead of 8, and `ltl` scaled with T² the same way.
+  - The default path has the same flaw on any flag-4 fallback. Here d had none in steps 0–20.
+- **Change.** `DIFF_VBD_IMPLICIT_CAPS_AFTER_HOST=1` (opt-in, `gpu_device.py`, in `solve()`'s flag-≠-0 branch): after the host solve, set `_step_caps` from the host's final active-set size a, as [p, p, min(q, TCAP_MAX)] with p = `_pow2(1.5a + 32, 128)` and q = `_pow2(1.5a + 32, 64)`. The logs show it fires as `caps after host solve: [256, 256, 256]`.
+- **Expectation.** The fix should restore l's step 6 to near d's kernel time. On d it should change nothing (no fallbacks).
+- **Windows** (`cuda/run_it231.sh`, linbox01 idle at every launch, tri_build25; one warm-up and two interleaved passes; all 36 runs `RUN_OK`). Settings:
+  - d: default;
+  - c: d + CAPS_AFTER_HOST;
+  - l: as in iteration 230;
+  - k: l + CAPS_AFTER_HOST.
+
+  | case | setting | pass | total (s) | Newton | CG | accuracy COM / probes rms | min audit gap | penetrating | stalled | flag-4 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d | 1 / 2 | 17.69 / 17.62 | 371 / 378 | 150,463 / 153,980 | 3.266e-3 / 3.241e-3 | 3.6e-7 | 0 | 0 / 0 | 0 / 0 |
+  | gyroid 1/32 | c | 1 / 2 | 18.66 / 17.92 | 393 / 368 | 151,838 / 167,526 | 3.265e-3 / 3.241e-3 | 4.1e-7 | 0 | 0 / 0 | 0 / 0 |
+  | gyroid 1/32 | l | 1 / 2 | 30.18 / 24.14 | 307 / 263 | 39,353 / 31,268 | 3.266e-3 / 3.241e-3 | 3.6e-7 | 0 | 0 / 1 | 1 / 1 |
+  | gyroid 1/32 | k | 1 / 2 | 24.12 / 21.44 | 260 / 266 | 32,752 / 34,246 | 3.266e-3 / 3.241e-3 | 2.9e-7 | 0 | 0 / 1 | 1 / 1 |
+  | bowl 1/32 | d | 1 / 2 | 10.34 / 9.59 | 325 / 323 | 46,621 / 46,000 | — | 6.51e-7 | 0 | 3 / 1 | 0 / 0 |
+  | bowl 1/32 | c | 1 / 2 | 10.25 / 9.47 | 325 / 321 | 46,665 / 45,464 | — | 6.51e-7 | 0 | 2 / 1 | 0 / 0 |
+  | bowl 1/32 | l | 1 / 2 | 11.68 / 12.02 | 276 / 291 | 1,781 / 2,083 | — | 2.55e-6 | 0 | 3 / 3 | 0 / 0 |
+  | bowl 1/32 | k | 1 / 2 | 12.33 / 11.30 | 290 / 270 | 2,039 / 1,803 | — | 2.55e-6 | 0 | 2 / 1 | 0 / 0 |
+  | gyroid 1/16 | d | 1 / 2 | 4.83 / 4.80 | 330 / 328 | 36,609 / 35,762 | 9.030e-3 / 1.001e-2 | 1.4e-6 | 0 | 1 / 1 | 0 / 0 |
+  | gyroid 1/16 | c | 1 / 2 | 4.90 / 4.93 | 321 / 325 | 35,963 / 36,609 | 9.029e-3 / 1.001e-2 | 7.5e-7 | 0 | 0 / 0 | 0 / 0 |
+  | gyroid 1/16 | l | 1 / 2 | 8.09 / 8.73 | 330 / 316 | 19,196 / 18,100 | 9.03e-3 / 1.001e-2 | 3.6e-7 | 0 | 0 / 0 | 0 / 0 |
+  | gyroid 1/16 | k | 1 / 2 | 7.97 / 8.06 | 306 / 275 | 16,305 / 15,912 | 9.028e-3 / 1.001e-2 | 1.7e-6 | 0 | 0 / 0 | 0 / 0 |
+
+  (Min audit gap is the smaller of the two passes.)
+
+  Step times on gyroid 1/32, passes 1 / 2, from the `step N … s` rows of the logs:
+
+  | setting | steps 5–6 (s) | step 6 (s) | steps 7–20 (s) | slowest of steps 7–20 (s) |
+  |---|---|---|---|---|
+  | d | 8.88 / 8.24 | 6.15 / 5.83 | 8.08 / 8.68 | 1.87 / 1.68 |
+  | l | 15.03 / 12.08 | 11.34 / 8.50 | 14.29 / 11.20 | 4.41 / 1.83 |
+  | k | 12.92 / 11.10 | 8.74 / 6.95 | 10.32 / 9.44 | 1.81 / 1.21 |
+
+- **Result.**
+  - **All 36 runs are accurate and clean:** zero penetration, and the same accuracy as the default.
+  - **The fix works where it fires.** k's step 6 is 8.74 / 6.95 s against l's 11.34 / 8.50 s, and the gyroid 1/32 window drops to 24.12 / 21.44 s from 30.18 / 24.14 s.
+  - **On the default path it is neutral, as expected:** c ≈ d within noise. Neither setting had a fallback in these windows, so this table does not test the fix on d's path.
+  - **The V-cycle is still not a speed-up.** k is 1.2–1.4× slower than d on gyroid 1/32, 1.1–1.3× on the bowl and 1.6–1.7× on gyroid 1/16.
+    - The remaining gap at landing (k's step 6, 7.0–8.7 s, against d's 5.8–6.2 s) is at the scale of the V-cycle's reductions in the profile (about 2.3 s of `input_reduce_fusion` kernels on step 6). These are the `segment_sum` restrictions: the two largest take 34.8 and 20.3 µs per call (1.104 s and 0.645 s over 31,737 calls each).
+    - Steps 7–20 are still 1.1–1.3× slower in k.
+- **Checks.**
+  - Both tables were recomputed from `cuda/results/c231_*_{1,2}.jsonl` and `.log` against `win21_gy64.jsonl` (scratchpad `an230.py`, extended to read the plain logs).
+  - Kernel sums were recomputed from `p231/p231_{l,d}_7_7.trace.json.gz` (scratchpad `tr.py`). The capacity lines were taken from the k logs.
+- **Next step (iteration 232).** Replace the V-cycle's `segment_sum` restriction and the scatter-based prolongation with gathers over a padded CSR of the transposed transfer. Each coarse row gathers its fine contributions, with no atomics and no sort. Then:
+  - measure the V-cycle alone (`bench229.py`);
+  - rerun d / k on the three windows.
+
+  If k still loses to d after that, the remaining option is to move the V-cycle into the CUDA PCG (`tri_pcgp`) as a fused coarse correction.
+
+## Iteration 232 — gather-based V-cycle transfers: no gain; a cost model of why the V-cycle loses (P2 (b), item b)
+
+- **Question.** Iteration 231 put about 2.3 s of step 6 in the V-cycle's `segment_sum` reductions. Do gathers over padded rows (ELL) of the transfer operators make the V-cycle cheaper?
+- **Change.** `DIFF_VBD_IMPLICIT_MG_GATHER=1` (opt-in, `multigrid.py`). Each of the four transfers (prolong / restrict at 2h and 4h) becomes `einsum("ik,ikj->ij", w, x[idx])` over padded rows built by `_ell`. There are no atomics and no sort. A local check of `_ell` against `np.bincount` on a small matrix gives identical results.
+- **Benchmark** (`cuda/bench232.py`, linbox01 idle, tri_build25; gyroid at the starts of steps 5–7). Both V-cycles are built in one process on the same state. 50 applications are chained inside one jit (as in `bench229.py`, third version), and the time is the median over 10 runs, divided by 50.
+
+  | res | state | V-cycle, scatter (µs) | V-cycle, gather (µs) | setup, scatter / gather (ms) | apply rel. diff | setup rel. diff |
+  |---|---|---|---|---|---|---|
+  | 32 | step 5 | 138.1 | 163.8 | 59.20 / 59.53 | 1.2e-14 | 1.7e-14 |
+  | 32 | step 6 | 142.2 | 163.9 | 59.34 / 59.18 | 5.7e-15 | 1.1e-14 |
+  | 32 | step 7 | 157.4 | 163.1 | 59.03 / 59.25 | 9.7e-15 | 9.0e-15 |
+  | 16 | step 5 | 77.8 | 78.8 | 6.29 / 6.36 | 4.0e-14 | 2.5e-14 |
+  | 16 | step 6 | 76.0 | 77.4 | 6.35 / 6.37 | 6.5e-15 | 8.4e-15 |
+  | 16 | step 7 | 77.4 | 78.9 | 6.30 / 6.30 | 2.7e-14 | 3.0e-14 |
+
+- **Result (FAILED).**
+  - The gather version is the same to rounding, but 4–19 % slower at res 32 and 1–2 % slower at res 16. XLA already fuses the `segment_sum` scatters well enough.
+  - The 2.3 s of reductions in the step-6 profile are a consequence of the number of V-cycles, not of an inefficient transfer. They are not the lever.
+  - The flag stays off.
+- **Cost model** (res 32 per-operation costs from `bench230.jsonl` and this table; CG counts from iteration 231).
+  - **Cost per PCG iteration:**
+    - V-cycle: 138–157 µs;
+    - PCG matvec: 22.4 µs;
+    - one V-cycle PCG iteration: ≥ 160–180 µs;
+    - one fused block-Jacobi iteration (`pcgp`): 31.4 µs;
+    - ratio: 5.1–5.7×.
+  - **Gyroid 1/32:** the V-cycle cuts CG only 4.4–4.7× (d 150,463 / 153,980 against k 32,752 / 34,246). It therefore cannot win on PCG time, whatever the transfers cost.
+  - **Bowl 1/32:** the CG cut is 23–26×, so the PCG time drops from about 46,000 × 31.4 µs ≈ 1.4 s to about 1,900 × 170 µs ≈ 0.3 s. But the setup costs 59 ms per step, about 1.2 s over the window, which brings the PCG work back to near parity. That matches k ≥ d on the bowl.
+  - **Contents of the V-cycle at res 32:**
+    - two fine matvecs: 2 × 22.4 µs;
+    - two coarse matvecs: 2 × 20.4 µs;
+    - the dense 4h inverse product: 2,433 dofs, a 47 MB matrix, about 50 µs at the memory bandwidth;
+    - the transfers and smoothing: the rest.
+  - **Contents of the setup:** about 50 ms of the 59 ms is forming the 4h inverse (iteration 230's `cho_solve` against the identity, 49.6 ms).
+- **Checks.** The table was recomputed from `cuda/results/bench232.jsonl` (both res values `BENCH_OK`, `bench232.out`). The CG counts are from iteration 231's table.
+- **Next step (iteration 233).** Make the coarsest dense level small with a third level (8h, Galerkin from 4h, dense inverse at 8h). Inverse 4h smoothing then replaces the 4h direct solve. Expected:
+  - the dense product drops from about 50 µs to a few µs;
+  - the inverse from about 50 ms to about 1 ms;
+  - for gyroid 1/32, a V-cycle of about 100 µs, so about 120 µs per iteration against 31.4 × 4.5 ≈ 140 µs for block-Jacobi.
+
+  That would be a marginal win, provided the CG count holds. If the three-level cycle does not reach parity, the remaining route is the fused CUDA V-cycle inside `tri_pcgp`, which removes the JAX per-kernel overhead.
+
+## Iteration 233 — a four-level V-cycle: cheaper per cycle at 1/32, weaker in the Newton windows; window timings invalid (host not idle) (P2 (b), item b)
+
+- **Question.** Iteration 232 traced the V-cycle's cost at res 32 to the dense 4h level (about 50 µs per product, about 50 ms to invert at setup). Does a fourth level close the gap to block-Jacobi? In the four-level cycle, the 4h level is kept block-sparse and smoothed, and the dense solve moves to 8h.
+- **Change.** `DIFF_VBD_IMPLICIT_MG_LEVELS=4` (opt-in, `multigrid.py`; default 3).
+  - **4h operator:** the Galerkin product of the 2h operator, stored block-sparse. Its pattern is the unique (I, J) pairs of the existing Galerkin scatter, now factored out as `_galerkin_scatter`. A missing diagonal block raises.
+  - **4h smoothing:** damped block-Jacobi (ω = 0.6) with inverted, symmetrised diagonal blocks.
+  - **8h:** `coarse_space(..., 8)` with the transfer `nested_transfer(s4, s8)`, which raises if the spaces are not nested. The Galerkin product from 4h is factored densely and inverted explicitly.
+  - **4h solve inside the V-cycle:** smooth, 8h correction, smooth. The 4h↔8h transfers use the padded-row gathers of iteration 232.
+  - **Level count read once:** `make_device_vcycle` reads it once, because setup and apply are traced later (this caught a benchmark bug before it ran).
+- **Expectation.** At res 32: a V-cycle of about 100 µs (from 140–157 µs), setup of about 10 ms (from 59 ms), and PCG counts within a few iterations.
+- **Benchmark** (`cuda/bench233.py` via `cuda/run_b233.sh`, linbox01).
+  - **Idle gating:** each resolution started only after 3 minutes with no GPU compute apps, and `gpu_apps 0` was recorded before and after each. Another session's jobs (newton_mk tests in `~/diff-mat-char`, under my account) ran between the two resolutions; the script waited for them (`bench233.out`).
+  - **Method:** both cycles were built in one process on the same state. Times are as in iteration 232. PCG iterations are a plain (unprojected) PCG to rtol 1e-6 on a random right-hand side.
+
+  | res | state | V-cycle, 3 / 4 levels (µs) | setup, 3 / 4 levels (ms) | PCG iters, 3 / 4 levels | 2h values rel. diff | V-cycle output rel. diff |
+  |---|---|---|---|---|---|---|
+  | 32 | step 5 | 142.4 / 98.5 | 59.13 / 12.16 | 33 / 35 | 4.4e-16 | 7.0e-4 |
+  | 32 | step 6 | 155.0 / 100.3 | 59.11 / 12.01 | 35 / 36 | 3.2e-16 | 7.8e-4 |
+  | 32 | step 7 | 156.6 / 98.9 | 59.05 / 12.09 | 36 / 36 | 3.3e-16 | 5.9e-4 |
+  | 16 | step 5 | 78.0 / 88.6 | 6.35 / 3.76 | 19 / 20 | 2.2e-16 | 6.8e-4 |
+  | 16 | step 6 | 76.1 / 85.0 | 6.31 / 3.69 | 19 / 21 | 4.2e-16 | 4.7e-4 |
+  | 16 | step 7 | 76.4 / 85.2 | 6.34 / 3.72 | 19 / 21 | 1.6e-16 | 8.0e-4 |
+
+  - **res 32: as expected.** The V-cycle is 31–37 % cheaper, the setup 4.9× cheaper, and the PCG count is up by at most 2.
+  - **res 16:** the dense 4h level is already small, so the fourth level costs 11–14 % per cycle.
+  - The V-cycle outputs differ by about 7e-4 because the coarse solve changed. The 2h operator is identical.
+- **Windows** (`cuda/run_it233.sh`, linbox01, tri_build25; one warm-up and two interleaved passes). Settings:
+  - d: default;
+  - k: three levels + `CAPS_AFTER_HOST`, as in iteration 231;
+  - f: k + four levels.
+
+  26 of 27 runs are `RUN_OK`.
+  - **The timings are INVALID and are not tabulated.** The host was not idle during the passes. The 1-minute load at the start of each run was 1.0–2.5 (`HOST` rows of `run_it233.out`), against about 1.0 in iteration 231. Another session's jobs held the GPU at times, which forced 9 waits. d on gyroid 1/32 took 20.70–22.78 s, against 17.62–17.69 s in iteration 231 on the same code, and k on gyroid 1/16 took 13.7–14.7 s against 8.0–8.1 s. The script gates only at the start of each run, so the load overlapped with runs.
+  - **Counts and audits do not depend on load,** so they stand:
+
+  | case | setting | pass | Newton | CG | accuracy COM / probes rms | min audit gap | penetrating | flag-4 |
+  |---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d | 1 / 2 | 368 / 389 | 151,218 / 166,468 | 3.266e-3 / 3.242e-3 | 3.5e-7 | 0 | 0 / 0 |
+  | gyroid 1/32 | k | 1 / 2 | 277 / 235 | 32,475 / 24,655 | 3.268e-3 / 3.242e-3 | 3.1e-7 | 0 | 1 / 1 |
+  | gyroid 1/32 | f | 1 / 2 | 342 / 296 | 43,922 / 35,185 | 3.268e-3 / 3.241e-3 | 4.2e-7 | 0 | 1 / 1 |
+  | bowl 1/32 | d | 1 / 2 | 319 / 327 | 44,773 / 47,255 | — | 6.51e-7 | 0 | 0 / 0 |
+  | bowl 1/32 | k | 1 / 2 | 289 / 275 | 2,051 / 1,821 | — | 2.55e-6 | 0 | 0 / 0 |
+  | bowl 1/32 | f | 1 / 2 | 286 / 282 | 1,982 / 1,972 | — | 7.56e-7 | 0 | 0 / 0 |
+  | gyroid 1/16 | d | 1 / 2 | 318 / 316 | 33,373 / 33,002 | 9.029e-3 / 1.001e-2 | 6.7e-7 | 0 | 0 / 0 |
+  | gyroid 1/16 | k | 1 / 2 | 342 / 317 | 19,954 / 18,364 | 9.03e-3 / 1.001e-2 | 1.15e-6 | 0 | 0 / 0 |
+  | gyroid 1/16 | f | 1 / 2 | FAILED / 345 | — / 20,927 | — / 9.030e-3, 1.001e-2 | 1.6e-8 | 0 | 1 / 0 |
+
+- **Result.**
+  - **The fourth level weakens the preconditioner inside the projected Newton solve.** On gyroid 1/32, f takes 23–26 % more Newton iterations and 35–43 % more CG than k. The benchmark's plain PCG at step starts showed only 0–6 % more iterations.
+  - **f failed once:**
+    - **Where:** `c233_f_gy16_1`, step 6.
+    - **What happened:** the device step returned flag 4, and the host fallback (the JAX reference `super().solve`, which does not use the V-cycle) then ran 500 Newton iterations at ratio 0.127 with zero line-search steps, so the run raised.
+    - **In pass 2:** the same step converged, but to a minimum audit gap of 1.6e-8.
+    - **Reading:** the device path, under the weaker preconditioner, may be reaching states the host fallback cannot recover from. This is not settled.
+  - **Physical accuracy:** every completed run has zero penetration and the reference accuracy.
+  - **Status:** four levels is not adopted. The flag stays off and the three-level default stays.
+- **Checks.**
+  - The benchmark table was recomputed from `cuda/results/bench233.jsonl`.
+  - The windows table was recomputed from `c233_*_{1,2}.jsonl` and `.log` against `win21_gy64.jsonl`, with `cuda/results/an233.py`, a durable copy of the analysis script; the scratchpad copies were lost. The `RUN_FAIL` row and traceback are from `run_it233.out` and `c233_f_gy16_1.log`.
+  - The loads and waits are from `run_it233.out`.
+- **Next step.** Rerun the d / k window timings only on a host that stays idle for the whole run, gated on load as well as GPU apps, with the load recorded after each run so contaminated runs are rejected. Until then the per-window verdict for k stays as in iteration 231: 1.2–1.4× slower than d on gyroid 1/32.
+  - **Cost model for multigrid in JAX:** within this framework, item (b) has reached the point where a fused CUDA V-cycle inside `tri_pcgp` is the only route left with a clear margin.
+  - **Before building it:** report to the user that linbox01 is shared with another session's GPU work, since the window timings depend on it.
+
+## Iteration 234 — d / k windows with whole-run contamination checks and compile time separated: the JAX V-cycle does not win per window, and k penetrates once on gyroid 1/32 (P2 (b), item b) (2026-12-20)
+
+- **Question.** Iteration 233's window timings were invalid because linbox01 was loaded during runs. On a host checked for the whole of each run, is the three-level V-cycle with capacity reset after host fallbacks (k: `MG` + `RESTORE` + `MG_LAG` + `CAPS_AFTER_HOST`) faster than block-Jacobi (d) per window?
+- **Method changes** (research scripts only; no solver change).
+  - **Whole-run guard:** `cuda/guard.py PID OUT` samples every second the CPU busy time not owned by the run's process tree (/proc/stat minus the tree's utime + stime + cutime + cstime) and any foreign GPU compute app.
+    - A run is rejected if any sample shows a foreign GPU app or the mean foreign load exceeds 0.5 cores. A rejected run is kept as `*_rejN` and repeated, up to 4 attempts.
+    - Two false positives were fixed before the passes: reaped children's time (cutime / cstime) was missing, and the last sample, taken as the tree exits, showed about 60 cores. Samples where the tree's jiffies fall or the root has exited are now skipped.
+    - Calibration on an idle host: 0.06–0.09 cores.
+  - **Start gate:** 120 s with no GPU apps and a 1-minute load below 2.0; the guard decides.
+  - **Compile time inside the solve:** `drop_gpu.py` records JAX's monitoring events during `prob.solve` (`solve_compile_events`).
+    - **Compile** = jaxpr trace + jaxpr-to-MLIR + backend compile. `/jax/compilation_cache/compile_time_saved_sec` is time saved, not spent, and is excluded.
+    - **Why:** a clean d run on gyroid 1/32 took 23.61 s against 17.6 s before (`c234_d_gy32_1_nocompile`, guard 0.076 cores, 0 GPU samples). Its steps 14, 16 and 18 took about 1.8 s against about 0.4 s: each new capacity combination of the device solver retraces, unless the persistent cache already has it.
+    - **So per-window totals in iterations 226–233 include a random compile cost.** The counts are unaffected.
+- **Runs** (`cuda/run_it234.sh`, linbox01, tri_build25; warm-ups per setting and case, then two passes in order d then k).
+  - The host was shared with another session's GPU jobs (`~/diff-mat-char`), so runs waited up to 3.4 h for the gate.
+  - Linbox01's weekly reboot (Sunday 04:57) killed one launch; it was restarted. Rejected attempts are kept in `cuda/results/c234_*_rej*`.
+  - **All 12 measured runs passed the guard:** 0 foreign GPU samples, mean foreign load 0.064–0.085 cores (`c234_{d,k}_*_{1,2}.guard.json`).
+
+  | case | setting | pass | total (s) | compile (s) | total − compile (s) | Newton | CG | accuracy COM / probes rms | min audit gap | penetrating | flag-4 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d | 1 / 2 | 17.98 / 16.81 | 2.17 / 2.04 | 15.81 / 14.76 | 362 / 350 | 152,746 / 138,001 | 3.266e-3 / 3.241e-3 | 4.77e-7 / 5.13e-7 | 0 / 0 | 0 / 0 |
+  | gyroid 1/32 | k | 1 / 2 | 20.90 / 27.44 | 6.61 / 6.36 | 14.29 / 21.08 | 242 / 305 | 28,721 / 36,362 | 3.266e-3, 3.268e-3 / 3.241e-3 | 4.55e-7 / **−1.59e-7** | 0 / **2** | 1 / 1 |
+  | bowl 1/32 | d | 1 / 2 | 9.89 / 10.76 | 1.83 / 1.91 | 8.06 / 8.85 | 322 / 331 | 45,701 / 48,512 | — | 6.51e-7 / 6.51e-7 | 0 / 0 | 0 / 0 |
+  | bowl 1/32 | k | 1 / 2 | 13.41 / 12.30 | 4.15 / 4.04 | 9.26 / 8.26 | 305 / 279 | 2,417 / 1,907 | — | 2.55e-6 / 2.55e-6 | 0 / 0 | 0 / 0 |
+  | gyroid 1/16 | d | 1 / 2 | 4.81 / 4.50 | 1.42 / 1.45 | 3.39 / 3.05 | 324 / 312 | 36,526 / 32,898 | 9.030e-3 / 1.001e-2 | 1.34e-6 / 6.30e-7 | 0 / 0 | 0 / 0 |
+  | gyroid 1/16 | k | 1 / 2 | 9.79 / 9.51 | 4.29 / 3.71 | 5.50 / 5.79 | 309 / 333 | 17,434 / 19,471 | 9.030e-3, 9.028e-3 / 1.001e-2 | 5.28e-7 / 3.45e-7 | 0 / 0 | 0 / 0 |
+
+- **Result.**
+  - **Per window, k is not faster than d.** Net of compile, k / d is:
+    - gyroid 1/32: 0.90 (pass 1) and 1.43 (pass 2);
+    - bowl: 1.15 and 0.93;
+    - gyroid 1/16: 1.62 and 1.90.
+
+    With compile included, k is slower in every run. k compiles 3.7–6.6 s per window against 1.4–2.2 s for d, because the V-cycle setup and apply add traced programs per capacity combination.
+  - **The CG reduction holds:** 3.8–5.3× (gyroid 1/32), 19–25× (bowl) and 1.7–2.1× (gyroid 1/16). Iteration 232's cost model explains why it does not pay: a JAX V-cycle iteration costs at least 160–180 µs against 31.4 µs for fused block-Jacobi.
+  - **k's gyroid 1/32 pass 2 was slow and penetrated.**
+    - **Timing:** steps 5–6 took 11.45 s and steps 7–20 took 15.09 s, against 9.65 and 10.35 s in pass 1.
+    - **Where it penetrated:** the audit counted 2 penetrating samples, summed over the window's steps. The minimum was −1.59e-7 at step 8 and −5.85e-8 at step 9; the gaps were positive again from step 10.
+    - **Why this is not iteration 227's mechanism:** the collider is the plane z = 0. A gap to a plane is affine in u, so a held pair cannot drift at second order.
+    - **Status:** k fails the zero-penetration rule in 1 of the 4 measured gyroid 1/32 runs of iterations 233–234. The cause is open; iteration 235 diagnoses it.
+  - **Accuracy:** d and k agree with `win21_gy64` within its uncertainty in every run.
+- **Checks.**
+  - The table was recomputed from `cuda/results/c234_{d,k}_*_{1,2}.jsonl` and `.log` against `win21_gy64.jsonl` with `cuda/results/an234.py` (an233 plus the compile columns).
+  - Guard values are from the `.guard.json` files. Step times and gaps of `c234_k_gy32_2` are from its log, and the rejections and waits from `run_it234.out`.
+- **Next step.** Iteration 235 asks whether k's penetration on gyroid 1/32 comes from infeasible constraint points (samples and guards) or from a certification gap between them. It runs `diag227.py` on k until a run penetrates.
+  - **Item (b) stays where iteration 233 left it:** in JAX the V-cycle cannot win per window, and a fused CUDA V-cycle inside `tri_pcgp` is the only route left. That route also needs k's penetration resolved first.
+
+## Iteration 235 — k's penetration on gyroid 1/32 is a solver feasibility failure: held pairs leak through dependent rows; a step cap on leaking held pairs restores zero penetration (P2 (b), items b and c) (2026-12-20)
+
+- **Question.** Iteration 234's `c234_k_gy32_2` penetrated the plane z = 0 (audit −1.59e-7 at step 8). Is that a feasibility failure of the solver's constraint points (samples and guards), or a certification gap between them (feasibility.md §6)?
+- **Method.** All runs: gyroid 1/32 (21 steps) unless noted, linbox01, tri_build25. These are diagnostic runs, not timings; each waited for no foreign GPU apps.
+  - `cuda/diag227.py` reports per step the minimum gap over the constraint points next to the dense audit. The settings are k and d as in iteration 234.
+  - **New opt-in trace** `DIFF_VBD_IMPLICIT_TRACE_HELD` (`gpu_device.py`). For each Newton iteration that leaves a pair below the separation and losing gap, it prints the excluded (held) and the free pairs: count below sep, minimum gap, worst gap change, and pairs newly below sep. It also prints the set size, the touched dofs, and the count and range of the nonzero targets.
+- **Runs and results** (scripts `cuda/results/run_it235{,d,h,t,r,s,g}.sh`; outputs `c235*_*.{jsonl,log}`; trace summaries from `cuda/results/held235.py`).
+
+  | run | setting | n | min constraint gap (per run) | held pairs newly below sep | worst held loss per iteration | free pairs below sep | penetrating |
+  |---|---|---|---|---|---|---|---|
+  | `c235` | k | 4 | 1.53e-7, 4.61e-7, 4.33e-7, 5.08e-7 | — | — | — | 0 |
+  | `c235` | d | 2 | 3.22e-7, 3.71e-7 | — | — | — | 0 |
+  | `c235h` (trace) | k / d | 2 / 1 | — | 9, 6 / 6 | 1.50e-6, 1.37e-6 / 1.19e-6 | 0 | 0 |
+  | `c235t` (PCHOL_TOL 1e-15) | k / d | 2 / 1 | — | 7, 11 / 6 | 1.46e-6, **6.71e-6** / 1.41e-6 | 0 | 0 |
+  | `c235r` (REORTH) | k / d | 2 / 1 | 2.96e-7, **−1.88e-7** / — | 5, 8 / 11 | 1.09e-6, 1.12e-6 / 1.50e-6 | 0 | 0, **2** / 0 |
+  | `c235s` (extended trace) | d / k | 1 / 1 | — | 4 / 0 | 1.31e-6 / — | 0 | 0 |
+
+  - **The separation is 4.69e-7.** Constraint points fall below it in 3 of 4 k runs and in both d runs. In d the minimum then stays frozen (3.23e-7 at steps 9–14), as a held pair's gap would.
+  - **Only held pairs go below the separation.** Free pairs never do (0 in every traced run). Against a plane a held pair's gap is affine in u, so with aᵀd = 0 it could not change at all. Yet held pairs lose up to 1.5e-6 per iteration, in d as in k.
+  - **Penetration inside a step.** In `c235t_k_gy32_2` a held pair reached −3.51e-6 after one Newton iteration (a loss of 6.71e-6; step0 1.07e-3; the step is not identified, because the trace lines are not ordered with the step rows). Later iterations of the same step recovered it, so the step-end audit stayed clean. The per-step audit cannot see violations within a step, and a single iteration can lose more than the whole separation. `c235s_k_gy32_1` had no qualifying iteration (no trace lines).
+  - **`c235r_k_gy32_2` penetrated.** The constraint minimum equals the audit minimum: −1.264e-7 at step 8 and −1.876e-7 at step 9 (u dumped in `c235r_k_gy32_2_step8.npz`). **So the penetration is a solver feasibility failure, not a certification gap.** Feasibility.md §6 holds.
+- **Causes ruled out.**
+  - **Inexact projection in the PCG:** both PCGs project every iterate.
+  - **The pivoted factor's rank tolerance:** 1e-15 instead of 1e-12, same losses.
+  - **Orthogonality of Q:** `tri_pchol` builds Q by one Cholesky-QR pass, and `PCHOL_LIB` is off by default. The opt-in `DIFF_VBD_IMPLICIT_REORTH` adds a second pass and rebuilds W from Q and the Gram; the losses stayed and one run penetrated.
+- **Mechanism** (from the extended trace; `c235s_d_gy32_1`, and the d run of `c235r`, which picked up the extended trace).
+  - **The rows are dependent.** At each leak the working set held 403–1,139 pairs on only 140–268 touched dofs. Against a plane only the z dofs count, so the rank is at most about a third of that.
+  - **The targets conflict with the held rows.** 10–931 pairs carried nonzero targets, all negative (−3.2e-3 to −2.1e-6): far pairs approaching to the separation.
+  - **So the solve can only satisfy them in the least-squares sense.** The particular solution W Wᵀ Aᵀ rhs meets the dependent targets only in that sense, and its residual gives held rows aᵀd < 0. The held pairs are excluded from `max_step` (iteration 227), so nothing limits the loss. This happens with any preconditioner. The V-cycle's directions spread the losses wider, and in 2 of 15 unguarded multigrid runs (iterations 233–235) they went below zero.
+- **Change** (opt-in, `DIFF_VBD_IMPLICIT_HELD_GUARD`, `gpu_device.py`). After `max_step`, the step is also capped at gap / (2 |aᵀd|) over the held pairs with aᵀd < 0, with aᵀd computed from the constraint points' sample values and normals.
+  - **Planes:** each such pair keeps at least half its gap, so by induction every constraint point stays at gap > 0. The argument and its limits are in feasibility.md §7.
+  - **No hard lock:** the cap scales with the pair's gap, so it never locks the step at the separation.
+- **Guarded runs** (`run_it235g.sh`, with TRACE_HELD):
+
+  | case | setting | Newton | CG | stalled | flag-4 | min constraint gap | min audit gap | penetrating | accuracy COM / probes rms |
+  |---|---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | k ×4 | 264 / 282 / 265 / 268 | 32,013 / 34,007 / 37,330 / 34,135 | 0 | 1 / 1 / 2 / 1 | 3.11e-7 / 4.67e-7 / 3.00e-7 / 2.24e-7 | 3.11e-7 / 5.23e-7 / 3.46e-7 / 2.24e-7 | 0 | 3.266e-3–3.267e-3 / 3.241e-3–3.242e-3 |
+  | gyroid 1/32 | d | 371 | 160,179 | 0 | 0 | 9.44e-8 | 9.44e-8 | 0 | 3.266e-3 / 3.241e-3 |
+  | bowl 1/32 | k | 275 | 1,780 | 2 | 0 | 6.43e-7 | 2.55e-6 | 0 | — |
+  | bowl 1/32 | d | 316 | 43,948 | 1 | 0 | 4.52e-7 | 6.51e-7 | 0 | — |
+  | gyroid 1/16 | k | 321 | 17,999 | 0 | 0 | 2.17e-7 | 5.27e-7 | 0 | 9.030e-3 / 1.001e-2 |
+
+  - Zero penetration in 8 of 8 runs, and every constraint minimum is positive.
+  - Newton, CG, stall and flag-4 counts are within the spread of iterations 233–234, and accuracy is unchanged.
+  - Held pairs still lose gap within an iteration, up to 1.55e-6 in d. The cap bounds each loss at half the pair's gap.
+- **Checks.**
+  - Tables recomputed from `c235*_*.jsonl` and the DIAG and `held it` lines of the logs, with `held235.py` and an inline script against `win21_gy64.jsonl`.
+  - The run count 2 of 15 covers the unguarded k gyroid 1/32 runs: 2 in iteration 233, 2 in iteration 234, and 4 + 2 + 2 + 2 + 1 in iteration 235.
+  - **Delay:** the REORTH runs started 25 minutes late. Their queueing loop's `pgrep -f` matched its own command line; the waiter was killed and the runs launched directly.
+- **Next step.**
+  - **Feasibility (item c):** check the host fallback path for the same exclusion. Consider consistent targets instead of the cap (the far targets as inequalities, or the held rows weighted), so that aᵀd = 0 holds exactly.
+  - **Item (b):** HELD_GUARD makes k feasible, so the fused CUDA V-cycle inside `tri_pcgp` is no longer blocked by the penetration. Any per-window timing of k from now on runs with HELD_GUARD.
+
+## Iteration 236 — the fused CUDA V-cycle PCG (`tri_pcgp_mg`): one cooperative kernel, exact against the JAX cycle and equal in the solver; no timings (linbox01 shared with another user) (P2 (b), item b) (2026-12-21)
+
+- **Halted first: the HELD_GUARD timing (planned as iteration 236).** `run_it236.sh` (d / g / h, iteration 234's whole-run guards) finished 2 of 9 warm-ups and 0 of 18 timed runs. At 01:39 host time, two GPU processes of another user (`bukhars`, about 8 GB each) appeared next to the other session's job. The loop stopped as its rules require, and I killed the queued runner (my own, waiting, nothing on the GPU). On the user's instruction (2026-12-21) work moved to the fused V-cycle, whose development and correctness checks do not need an idle GPU. The guard's cost is still unmeasured.
+- **Question.** Iterations 230–234 left the JAX V-cycle at about 150 µs per application, with 30-odd XLA kernels per PCG iteration, and slower per window than block-Jacobi. Can the projected PCG and its whole three-level V-cycle run as one cooperative kernel, newton_mk-style, with the same iterates as the JAX `pcg_mg`? This is the first piece of a megakernel solver for the implicit path.
+- **Change** (all opt-in; the default path is unchanged).
+  - **`cuda/tri.cu`:**
+    - `pcgp_kernel` became the template `pcgp_kernel_t<MG>`. `pcgp_kernel` is the `<false>` instance, the same code as before. `pcgp_mg_kernel` is `<true>`, whose preconditioner is P V P.
+    - **New `vcycle()` device function:** the operations of `multigrid.make_device_vcycle`'s apply (3 levels, explicit 4h inverse), up to summation order.
+      - Transfers are padded rows (ELL from `multigrid._ell`), so every level is a gather, with no atomics.
+      - The 4h inverse is applied as a dense product, a warp per row.
+      - The unfused cycle takes 11 grid syncs. `DIFF_VBD_PCGP_MG_FUSE=3` takes 7: the pre-smoothings and the coarse corrections are formed inline for every neighbour in the row products that need them.
+    - **New FFI target `tri_pcgp_mg`:**
+      - It takes the projected PCG's inputs plus the 2h operator (values, pattern, block-Jacobi), the four transfers and A₄⁻¹.
+      - It uses the PCG as `tri_pcgp` has it by default (noap; `DIFF_VBD_PCGP_FULLAP=1` projects H p).
+      - `DIFF_VBD_PCGP_MG_PROF=1` turns on an in-kernel phase timer: thread 0 of block 0 reads `%globaltimer` after each grid sync.
+  - **`multigrid.py`:** for 3 levels with the explicit inverse, `apply.fused_args(data)` gives the kernel's coarse inputs, with `apply.omega` and `apply.sizes`.
+  - **`gpu_device.py`:** `DIFF_VBD_IMPLICIT_MG_FUSED=1` (with MG) replaces `pcg_mg` by `pcg_mg_fused`, in both the projected and the unconstrained branch.
+  - **`gpu.py`:** registers `tri_pcgp_mg`.
+  - **Builds:** `tri_build26` (first version) and `tri_build27` (switchable fusions, phase timer), with sources in `~/nedo-runs/suite/implicit/src6` so that `src5`'s hash for `tri_build25` stays valid.
+- **Kernel check** (`cuda/bench236.py`, linbox01, gyroid at the start of step 5, and at res 32 also steps 6–7). Each state is solved with b random, against `pcg_mg` copied verbatim:
+  - with maxiter 1, which checks the V-cycle itself: x₁ = α P V P b;
+  - to rtol 1e-6, unprojected;
+  - to rtol 1e-6, projected on a random working set: T = 256 random dofs, R = 128 orthonormal columns.
+
+  | run | res | state | one iteration rel. diff (free / projected) | iterations unprojected, fused / JAX | iterations projected, fused / JAX | solution rel. diff projected |
+  |---|---|---|---|---|---|---|
+  | `b236_16` (first build, 7 syncs) | 16 | step 5 | 4.1e-16 / 1.6e-16 | 19 / 19 | 313 / 287 | 1.7e-9 |
+  | `b236_16_fullap` | 16 | step 5 | 1.1e-15 / 2.8e-16 | 19 / 19 | 287 / 284 | 1.3e-9 |
+  | `b236_32` (7 syncs) | 32 | step 5 / 6 / 7 | ≤ 9.3e-16 / ≤ 1.2e-15 | 34 / 34, 35 / 35, 36 / 36 | 1,161 / 1,058, 852 / 761, 1,032 / 932 | ≤ 8.1e-10 |
+  | `b236_32_f0` (11 syncs) | 32 | step 5 | 5.5e-16 / 3.5e-16 | 34 / 34 | 1,157 / 1,056 | 5.3e-10 |
+  | `b236_32_f3` (7 syncs) | 32 | step 5 | 3.9e-16 / 6.6e-16 | 34 / 34 | 1,169 / 1,061 | 2.5e-9 |
+
+  (The very first build had 9 syncs and gave 310 / 284 projected at res 16. The `b236_16` row is its rerun on the 7-sync build.)
+  - **The kernel's V-cycle equals the JAX one to rounding**, in both sync variants. Unprojected solves take identical counts.
+  - **The random working set is a hard case:** half its rows are independent random directions on 256 dofs. There the default noap PCG takes 9–12 % more iterations than JAX; with `FULLAP` the gap closes to 1 %. In noap the residual is kept unprojected and only P r enters, so rounding drifts differently. Every fused solution meets the tolerance (true projected residual ≤ 9.9e-7) and stays in the null space (≤ 6.2e-17).
+- **Solver windows** (`cuda/run_it236f.sh`, linbox01 shared, `tri_build27`, CUDA graphs off). Setting f is k + HELD_GUARD + `MG_FUSED` (noap, 11-sync cycle); fa is f + `FULLAP`. Counts, audits and accuracy against `win21_gy64` only:
+
+  | case | setting | Newton | CG | stalled | flag-4 | min audit gap | penetrating | accuracy COM / probes rms |
+  |---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | f | 280 | 34,638 | 0 | 1 | 3.16e-7 | 0 | 3.265e-3 / 3.241e-3 |
+  | gyroid 1/32 | fa | FAILED (device out of memory, step 6) | — | — | — | — | — | — |
+  | bowl 1/32 | f | 288 | 1,950 | 4 | 0 | 2.55e-6 | 0 | — |
+  | bowl 1/32 | fa | 308 | 2,525 | 4 | 0 | 2.55e-6 | 0 | — |
+  | gyroid 1/16 | f | 322 | 18,019 | 0 | 0 | 4.88e-7 | 0 | 9.029e-3 / 1.001e-2 |
+  | gyroid 1/16 | fa | 311 | 18,399 | 0 | 0 | 1.36e-6 | 0 | 9.029e-3 / 1.001e-2 |
+
+  - **f reproduces the JAX V-cycle with the guard (iteration 235).** Gyroid 1/32: 280 Newton / 34,638 CG against 264–282 / 32,013–37,330. Bowl: 288 / 1,950 against 275 / 1,780. Gyroid 1/16: 322 / 18,019 against 321 / 17,999.
+  - **Every completed run has zero penetration and the reference accuracy.**
+  - **fa brings nothing on the real working sets** (bowl 2,525 CG against f's 1,950), so noap stays the kernel's default.
+  - **Device memory failures** (other users held about 18 GB of the 24.5 GB card):
+    - The first launch's f gyroid 1/32 failed at step 2 instantiating a CUDA graph (`rej236f/`). Graphs were then turned off.
+    - fa gyroid 1/32 failed at step 6 loading a module.
+    - Neither is a kernel fault: f gyroid 1/32 completed on the relaunch.
+- **Timing: none valid.** In-process numbers from the benchmark (`b236_32_f0` / `f3`, µs per PCG iteration at res 32, with 1 / 2 foreign GPU apps):
+
+  | run | fused MG | JAX MG | block-Jacobi `tri_pcgp` |
+  |---|---|---|---|
+  | `b236_32_f0` | 490.1 | 2,047.9 | 86.2 |
+  | `b236_32_f3` | 314.8 | 257.3 | 43.1 |
+
+  Block-Jacobi itself is 31.4 µs on an idle GPU (iteration 229). The phase timer shows the noise: the two projections took 49.7 + 27.5 µs in one run and 3.7 + 4.1 µs in the other, for identical work. The device is time-sliced between contexts, and a cooperative kernel that waits at grid syncs absorbs every slice taken by another context. One phase is consistent across both runs: the dense 4h product, at 54.6 and 52.7 µs. That is the 47 MB of A₄⁻¹ read from DRAM once per cycle.
+- **Checks.** Both tables were recomputed from `cuda/results/b236_*.jsonl` and `c236f_*.jsonl` / `.log` against `win21_gy64.jsonl`. The flag-4 count is the `flag 4` lines of the logs. The failures are from `run_it236f.out` and the tracebacks in `c236f_fa_gy32.log` and `rej236f/`. The iteration 235 comparison is from its table.
+- **Next step.**
+  - **Timing:** per-iteration and per-window timings of f against d and the JAX k, on an idle GPU only (iteration 234's guards). Rerun fa gyroid 1/32 at the same time.
+  - **Without an idle GPU** (megakernel direction), cut the cycle's memory traffic and syncs:
+    1. Store A₄⁻¹ in float32: 24 MB, which fits the 72 MB L2. A preconditioner tolerates the rounding, and the kernel reads it into a double accumulator.
+    2. Skip the projection before the V-cycle when r is already projected, as noap gives P r: 2 syncs fewer.
+    3. Move the per-step coarse setup (2h assembly, contact restriction, 4h Galerkin product and its inverse, 59 ms at res 32) onto device kernels.
+    4. Then fuse the direction round (factor, PCG, multipliers) into one kernel, as newton_mk does for the tet side.
+
+## Iteration 237 — the fused V-cycle, steps 1–3: float32 4h inverse, 4-lane row products, the contact restriction as a kernel; setup 84 → 6 ms and the iteration's phase sum 289 → 119 µs at res 32 (shared GPU); timing script armed for an idle GPU (P2 (b), item b) (2026-12-21)
+
+- **Question.** Iteration 236's kernel was exact but slow, about 7× a block-Jacobi iteration on the shared GPU. Following the user's plan for 2026-12-21 (build steps 1–4, time them when linbox01 frees up), which parts of the iteration and the setup can be cut without changing what the preconditioner does? The in-kernel phase timer (iteration 236) is the measure. Its absolute values are inflated by the other contexts on the GPU, but the V-cycle's phase values repeat to within about 1 µs between runs without a time-slice spike.
+- **Changes** (all opt-in; the default path is unchanged).
+  - **Step 1, `DIFF_VBD_IMPLICIT_MG_INV32` (`multigrid.py`):**
+    - The 4h inverse is formed in float32: Cholesky and a solve against the identity. It falls back to float64 if the float32 factor is not finite, and the result is symmetrised.
+    - It is stored with rows padded to a multiple of 32 floats.
+    - The fused kernel reads it into double sums with float4 loads and four accumulators.
+    - The JAX cycle's product is float32.
+  - **Step 2, attempted: `DIFF_VBD_PCGP_MG_SYNC5`.** The V-cycle in `pcgp5`'s skeleton, whose projections are fused per node: 3 syncs fewer per iteration. Its Qᵀv phases were serial over T with one thread per column, so they were made warp-per-column (for `pcgp5`'s block-Jacobi use as well).
+  - **Removed: iteration 236's inline fusions** (`DIFF_VBD_PCGP_MG_FUSE`), after the result below. The V-cycle is now `vcycle_t<G>`.
+  - **`DIFF_VBD_PCGP_GRP=4` (`tri.cu`, both PCG handlers):**
+    - Every block-sparse row product runs on 4 lanes per row: the fine and 2h products in the V-cycle, and the PCG's own product in both skeletons, so also in block-Jacobi `tri_pcgp`.
+    - `for_rows<G>` keeps warp-uniform trip counts, and `row_product_g<G>` reduces by shuffles.
+  - **Step 3, `DIFF_VBD_IMPLICIT_MG_CCONTACT` (`multigrid.py`, new FFI `tri_ccontact`):**
+    - The 2h operator's contact part is now one thread per sample. Each sample computes the PSD Hessian with the same device code as `contact_kernel` (refactored into `contact_sample` / `contact_psd`, same arithmetic) and scatters cb_a cb_b Hp into the coarse blocks with atomics, only if within a collider band.
+    - Before, a `vmap(jax.hessian)` over every sample filled a dense (S, kc, kc, 3, 3) array.
+  - **`DIFF_VBD_PCGP_MG_L2PIN`:** the launch by `cudaLaunchKernelEx` with the cooperative attribute and an access-policy window persisting A₄⁻¹ in L2. The RTX 4090 reports 51.9 MB persisting and a 134 MB window (queried on linbox01).
+  - **`multigrid.py` also:**
+    - the setup is split into `stage_2h`, `stage_4h` and `stage_inv` (exposed as `setup.stages`, same operations);
+    - the kernel gets the 4h size as an attribute (`n4`), for the padded rows.
+  - **Builds:** tri_build28–31, with sources in `src7`–`src10` so that each build's source hash stays valid.
+- **Benchmarks** (`cuda/bench237.py` from bench236, plus setup stages and a same-process comparison of the 2h contact restriction both ways; `cuda/run_b237*.sh`; linbox01 with 1–3 foreign GPU apps; gyroid, start of step 5, random working set T = 256, R = 128).
+  - Times are µs per PCG iteration. "V-cycle" and "PCG" are the in-kernel phase sums (V-cycle slots 0–10, PCG slots 20+).
+  - The SYNC5 runs have no PCG slots, so their PCG work falls into V-cycle slot 0: their split is not comparable.
+  - Round 1 is tri_build28, r2 tri_build29, r3 tri_build30, r4 tri_build31.
+
+  | run | projected iterations, fused / JAX | unprojected | one iteration rel. diff | setup (ms) | setup stages 2h / 4h Galerkin / inverse (ms) | dense 4h phase | V-cycle | PCG | sum | foreign apps |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | `32_base` (float64, 1 lane) | 1,166 / 1,047 | 34 / 34 | 2.2e-16 | 83.7 | — | 53.8 | 242.5 | 46.3 | 288.8 | 3 |
+  | `32_i32` | 1,164 / 1,685 | 34 / 34 | 8.8e-9 | 11.8 | — | 26.9 | 131.1 | 39.2 | 170.3 | 2 |
+  | `32_s5i32` | 1,185 / 1,675 | 34 / 34 | 8.8e-9 | 11.4 | — | 26.8 | 210.1 | (in slot 0) | 210.1 | 1 |
+  | `32_s5i32f3` (inline fusions) | 1,188 / 1,665 | 34 / 34 | 8.8e-9 | 11.7 | — | 27.1 | 318.3 | (in slot 0) | 318.3 | 3 |
+  | `r2_32_i32g4` | 1,166 / 1,677 | 34 / 34 | 8.8e-9 | 11.6 | 7.9 / 0.48 / 3.7 | 26.4 | 92.5 | 32.8 | 125.3 | 3 |
+  | `r2_32_s5i32g4` | 1,165 / 1,676 | 34 / 34 | 8.8e-9 | 14.0 | 9.8 / 1.04 / 4.4 | 31.1 | 150.5 | (in slot 0) | 150.5 | 3 |
+  | `r3_32_i32g4` (+ ccontact) | 1,160 / 1,691 | 34 / 34 | 8.8e-9 | 6.4 | 3.1 / 0.46 / 3.7 | 26.4 | 93.1 | 32.5 | 125.7 | 3 |
+  | `r3_32_i32g4pin` (+ L2 pin) | 1,164 / 1,682 | 34 / 34 | 8.8e-9 | 9.7 | 2.5 / 0.73 / 4.8 | 27.0 | 152.0 | 53.8 | 205.8 | 3 |
+  | `r4_32_g4` (float64, float4 n/a) | 1,170 / 1,055 | 34 / 34 | 1.5e-15 | 53.6 | 2.2 / 0.47 / 51.4 | 84.0 | 163.2 | 30.6 | 193.8 | 1 |
+  | `r4_32_i32g4` (float4 rows) | 1,163 / 1,680 | 34 / 34 | 8.8e-9 | 6.0 | 2.2 / 0.48 / 3.6 | 27.0 | 89.2 | 29.4 | 118.6 | 1 |
+  | `r4_16_i32g4` (res 16) | 309 / 448 | 19 / 19 | 7.0e-8 | 1.4 | 0.8 / 0.17 / 0.7 | 3.5 | 54.0 | 21.2 | 75.2 | 1 |
+
+  - **`tri_ccontact` against the JAX restriction** (`op2h_ccontact`, the same state, one process): equal to ≤ 1.5e-15. The stage takes 2.2–7.2 ms against 7.7–18.6 ms, in all r3/r4 rows.
+  - **Correctness.** Every fused solve meets the tolerance, with true projected residual ≤ 1.0e-6.
+    - Unprojected counts match JAX in every run at step 5. At step 6, JAX takes one more (35 / 36), from the float32 product.
+    - With INV32 the JAX cycle accumulates the product in float32. Its projected count rises from about 1,050 to about 1,680, while the fused kernel's stays at 1,160–1,170. The kernel accumulates in double.
+  - **Per-phase effects** (same-build pairs, phases free of spikes):
+    - **4 lanes per row:** fine products 23.6 / 24.1 → 14.5 / 15.7 µs, 2h products 18.3 / 18.9 → 6.6 / 7.6, the PCG's product 24.4 → 15.7 (`32_i32` → `r2_32_i32g4`). At res 16 the gains are about 3×.
+    - **float32 inverse:** the dense phase 53.8 → 26.9 µs, and the setup's inverse 51.4 → 3.6 ms.
+    - **float4 rows and the L2 pin:** no change, 26.4–27.0 µs. 24 MB in 27 µs is about the card's DRAM bandwidth, so the matrix comes from DRAM every cycle. With other contexts time-sliced on the card the L2 is not ours, so the pin is re-tested on an idle GPU (`run_it237t.sh` keeps the flag available; it is off in F).
+    - **SYNC5: FAILED.** Its non-V work is 37.6 µs (slot 0 of `r2_32_s5i32g4`) against 32.8 µs in the standard skeleton. It stays off.
+    - **Inline fusions (iteration 236): FAILED and removed.** The fine residual phase is 120 µs fused against 25 µs plain (slots 0 + 1 of `32_i32`).
+  - **Where an iteration's 119 µs goes** (`r4_32_i32g4`, step 5):
+    - row products: 14.6 + 6.2 + 6.9 + 15.8 + 15.0 µs, about 59 µs or half;
+    - the dense 4h product: 27 µs;
+    - transfers: about 14 µs;
+    - projections, reductions and syncs: the rest.
+- **Solver windows of F** (`cuda/run_it237f.sh`, shared GPU, CUDA graphs off; correctness only). F is k + HELD_GUARD + MG_FUSED + INV32 + GRP 4 + CCONTACT:
+
+  | case | Newton | CG | stalled | flag-4 | min audit gap | penetrating | accuracy COM / probes rms |
+  |---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | 292 | 38,488 | 0 | 1 | 4.64e-7 | 0 | 3.267e-3 / 3.241e-3 |
+  | bowl 1/32 | 307 | 2,523 | 3 | 0 | 2.55e-6 | 0 | — |
+  | gyroid 1/16 | 330 | 17,561 | 1 | 0 | 7.09e-7 | 0 | 9.029e-3 / 1.001e-2 |
+
+  - **Zero penetration and the reference accuracy.**
+  - **Counts** are within the spread of the JAX k with guard and of iteration 236's f. Gyroid 1/32 is 38,488 CG against 32,013–37,330: just above, with one host fallback, as in those runs. Gyroid 1/16 is 17,561 against 17,999–18,019. The bowl's 2,523 is above k's 1,780 and f's 1,950, at fa's level (2,525).
+- **Timing armed** (`cuda/run_it237t.sh`, launched 06:57 host time; it waits for 2 minutes with no GPU apps and load < 2, with whole-run guards as in iteration 234, up to 4 attempts, on src10 / tri_build31 with CUDA graphs on as in the earlier windows):
+  - idle per-iteration benchmarks: F at res 32 (steps 5–7) and 16; F with 1 lane per row;
+  - windows for d, g (d + HELD_GUARD: the halted guard-cost measurement), gq (g + 4-lane products), h (JAX k + guard) and F, on gyroid 1/32, bowl 1/32 and gyroid 1/16, with one warm-up and two passes.
+- **Checks.** Both tables were recomputed from `cuda/results/b237_*.jsonl` and `c237f_*.jsonl` / `.log` against `win21_gy64.jsonl`. The L2 attributes are from a query program run on linbox01. The outcomes are from `run_b237*.out` and `run_it237f.out`.
+- **Next step.**
+  - The timings, when they come.
+  - Meanwhile, step 4. A direction round on the device is about 30 XLA kernels plus `tri_pchol`'s per-panel kernels plus the PCG (iteration 217: about 4.6 ms of kernels per landing round, 45 % PCG). Count them per round with F, then fold the round's dense steps (Gram assembly, pivoted factor, particular solution, multipliers) into cooperative kernels around the PCG, as newton_mk does for the tet side.
+  - The dense 4h product (27 µs) is the largest single phase left. Options: half the storage through symmetry, or a smaller coarse level once a stronger 4h smoother is found (iteration 233's four levels weakened the Newton windows).
+
+## Iteration 238 — idle timing: the fused V-cycle F is the fastest setting on gyroid 1/32 net of compile (−11 % / −39 % against block-Jacobi), and the bowl −34 % / −2 %; HELD_GUARD costs 0–10 %; but the V-cycle's host fallback fails 1 run in 6 (P2 (b), item b) (2026-12-21)
+
+- **Question.**
+  - On an idle GPU, is the fused V-cycle (iteration 237's F) faster per window than block-Jacobi (d), at equal accuracy and zero penetration?
+  - What do HELD_GUARD (g) and the 4-lane row products (gq) cost or save on the block-Jacobi path?
+- **Method** (`cuda/run_it237t.sh`, linbox01, src10 / tri_build31, CUDA graphs on).
+  - linbox01's GPU went idle; the script waited from 06:57 and started 08:59 host time.
+  - Every run started after 2 minutes with no GPU apps and load < 2, and every timed run passed the whole-run guard: no foreign GPU sample, foreign CPU 0.06–0.24 cores.
+  - **Idle per-iteration benchmarks** (`b237t_*`): bench237 as in iteration 237.
+  - **Windows** (`c237_*`): one warm-up per setting and case, then two interleaved passes. Settings:
+    - d: default;
+    - g: d + HELD_GUARD;
+    - gq: g + `DIFF_VBD_PCGP_GRP=4`;
+    - h: JAX V-cycle k + HELD_GUARD;
+    - F: h + MG_FUSED + INV32 + GRP 4 + CCONTACT.
+  - Analysed with `an234.py c237 d,g,gq,h,F`: net = total − compile events inside the solve.
+- **Per-iteration costs, idle** (µs per PCG iteration, gyroid, random working set T = 256, R = 128; block-Jacobi is `tri_pcgp` with the same settings):
+
+  | run | res | state | fused | JAX V-cycle | block-Jacobi | setup (ms): 2h / 4h / inverse | projected iterations, fused / JAX |
+  |---|---|---|---|---|---|---|---|
+  | `F32` | 32 | step 5 / 6 / 7 | 121.6 / 121.4 / 121.7 | 163.4 / 160.7 / 158.1 | 44.9 / 45.3 / 45.3 | 2.2–2.3 / 0.44–0.46 / 3.6–3.7 | 1,169 / 1,680, 851 / 1,274, 1,039 / 1,550 |
+  | `F32g1` (1 lane per row) | 32 | step 5 | 172.5 | 164.3 | 42.9 | 2.19 / 0.46 / 3.66 | 1,165 / 1,676 |
+  | `F16` | 16 | step 5 / 6 / 7 | 74.9 / 74.6 / 74.5 | 149.1–149.4 | 24.3–24.7 | 0.75–0.79 / 0.17–0.19 / 0.67–0.69 | 312 / 451, 385 / 569, 405 / 553 |
+
+  - **The phase profile matches iteration 237's shared-GPU numbers to within 0.1 µs per V-cycle phase** (fine products 14.6 / 15.7, 2h 6.2 / 6.8, dense 26.9 µs at res 32). So the in-kernel timer's V-cycle values were not inflated by contention there.
+  - **At res 32, a fused iteration costs 2.7× a block-Jacobi one.** 4 lanes per row save 30 % of the fused iteration (172.5 → 121.6 µs). On `tri_pcgp` they do not help here: 44.9 against 42.9 µs, with this random set's projections.
+- **Windows** (seconds; net of compile, then total; passes 1 / 2):
+
+  | case | setting | net (s) | total (s) | compile (s) | Newton | CG | flag-4 | min audit gap | penetrating | accuracy COM / probes rms |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | gyroid 1/32 | d | 15.25 / 15.24 | 17.02 / 17.20 | 1.77 / 1.96 | 363 / 359 | 145,721 / 143,899 | 0 / 0 | 4.83e-7 / 5.83e-7 | 0 | 3.265e-3 / 3.241e-3, 3.242e-3 |
+  | gyroid 1/32 | g | 16.56 / 16.80 | 18.72 / 18.91 | 2.15 / 2.11 | 384 / 384 | 156,557 / 156,677 | 0 / 0 | 5.10e-7 / 3.88e-7 | 0 | 3.266e-3, 3.265e-3 / 3.241e-3 |
+  | gyroid 1/32 | gq | 15.65 / 16.36 | 17.79 / 18.42 | 2.13 / 2.07 | 360 / 376 | 144,456 / 149,431 | 0 / 0 | 5.97e-7 / 2.56e-7 | 0 | 3.266e-3 / 3.241e-3 |
+  | gyroid 1/32 | h | FAILED / 21.28 | — / 30.67 | — / 9.38 | — / 299 | — / 37,752 | — / 1 | — / 3.70e-7 | 0 | — / 3.268e-3, 3.241e-3 |
+  | gyroid 1/32 | F | **13.56 / 9.26** | 19.30 / 14.86 | 5.73 / 5.60 | 253 / 227 | 36,281 / 26,242 | 2 / 1 | 5.72e-7 / 1.85e-7 | 0 | 3.267e-3, 3.265e-3 / 3.242e-3 |
+  | bowl 1/32 | d | 7.94 / 8.29 | 9.85 / 10.29 | 1.91 / 2.00 | 320 / 327 | 45,165 / 47,116 | 0 / 0 | 6.51e-7 | 0 | — |
+  | bowl 1/32 | g | 7.40 / 7.63 | 9.37 / 9.54 | 1.97 / 1.90 | 312 / 315 | 42,699 / 43,525 | 0 / 0 | 6.51e-7 | 0 | — |
+  | bowl 1/32 | gq | 6.25 / 6.58 | 8.27 / 8.55 | 2.02 / 1.97 | 313 / 318 | 43,008 / 44,463 | 0 / 0 | 6.51e-7 | 0 | — |
+  | bowl 1/32 | h | 7.43 / 8.53 | 11.54 / 12.93 | 4.11 / 4.39 | 272 / 291 | 1,781 / 2,133 | 0 / 0 | 2.55e-6 | 0 | — |
+  | bowl 1/32 | F | **5.22** / 8.15 | 7.82 / 10.92 | 2.59 / 2.77 | 288 / 386 | 2,009 / 3,166 | 0 / 0 | 2.55e-6 | 0 | — |
+  | gyroid 1/16 | d | 3.70 / 3.37 | 5.24 / 4.88 | 1.54 / 1.51 | 325 / 320 | 39,751 / 35,867 | 0 / 0 | 1.50e-7 / 1.80e-6 | 0 | 9.029e-3, 9.030e-3 / 1.001e-2 |
+  | gyroid 1/16 | g | 3.79 / 3.38 | 5.39 / 6.36 | 1.59 / 2.99 | 334 / 318 | 39,376 / 33,912 | 0 / 0 | 4.67e-7 / 1.04e-6 | 0 | 9.030e-3 / 1.001e-2 |
+  | gyroid 1/16 | gq | 3.37 / **2.97** | 4.95 / 4.52 | 1.58 / 1.56 | 327 / 324 | 43,686 / 35,450 | 0 / 0 | 1.11e-6 / 1.34e-6 | 0 | 9.029e-3 / 1.001e-2 |
+  | gyroid 1/16 | h | 5.80 / 4.53 | 9.32 / 8.28 | 3.52 / 3.75 | 321 / 287 | 18,003 / 14,745 | 0 / 0 | 8.15e-7 / 5.78e-7 | 0 | 9.029e-3, 9.030e-3 / 1.001e-2 |
+  | gyroid 1/16 | F | 3.62 / FAILED | 8.03 / — | 4.41 / — | 288 / — | 18,267 / — | 0 / — | 1.66e-6 / — | 0 | 9.029e-3 / 1.001e-2 |
+
+- **Result.**
+  - **F, net of compile.**
+    - Gyroid 1/32: F/d = 0.89 / 0.61. That is 4.0–5.5× less CG and 30–37 % fewer Newton iterations.
+    - Bowl: F/d = 0.66 / 0.98. Pass 2 ran 386 Newton iterations against 288.
+    - Gyroid 1/16: F/d = 0.98 in the one completed pass; gq is fastest there.
+    - **This is the first V-cycle setting that beats block-Jacobi per window.** The JAX V-cycle h stays slower than d on both gyroids, as in iterations 230–234.
+  - **Compile:** F compiles 2.6–5.7 s against d's 1.5–2.0. Totals including compile: F/d = 1.13 / 0.86 on gyroid 1/32 and 0.79 / 1.06 on the bowl. The cause is the multigrid index arrays captured as constants (iteration 230); passing them as arguments is the fix.
+  - **HELD_GUARD (g/d, net):** gyroid 1/32 +9 % / +10 % (384 Newton against 361), bowl −7 % / −8 %, gyroid 1/16 +2 % / +0 %. Its cost is moderate and it makes zero penetration provable on planes (iteration 235). It stays opt-in until the decision on the default (below).
+  - **4 lanes per row on block-Jacobi (gq/g, net):** gyroid 1/32 −5 % / −3 %, bowl −16 % / −14 %, gyroid 1/16 −11 % / −12 %. gq is the fastest block-Jacobi setting in every case.
+  - **Accuracy and audits:** all completed runs have zero penetration and the reference accuracy.
+- **Failures: the V-cycle's host fallback.**
+  - `c237_h_gy32_1` (JAX V-cycle) and `c237_F_gy16_2` (fused) failed the same way. At step 5 the device working set overflowed twice (flag 3: caps raised to [16384, 16384, 128] and [32768, 32768, 2048] for h; [4096, 4096, 128] and [8192, 8192, 512] for F). The step returned flag 4, and its host solve (`GpuProblem`, the JAX reference) did not converge at step 6: ratios 8.4e-2 and 7.9e-1.
+  - Iteration 233's f run failed the same way (ratio 0.127, zero line-search steps).
+  - **Reading:**
+    - The host path has none of the device path's feasibility fixes: no RESTORE, and the held-pair rules differ. It starts from states that the V-cycle's long directions leave near the separation, and its max_step can then be zero.
+    - Block-Jacobi's shorter directions rarely reach flag 4: 0 of 18 d, g and gq runs here.
+    - **Count:** 1 of 2 timed F gyroid 1/16 runs failed. Over all F-like windows today the count is 1 of 9: iteration 237's three correctness windows, and here 5 of 6 completed.
+  - This blocks F as a default until the fallback is fixed. It is a robustness item of track (b).
+- **Step 4 measurement** (`cuda/run_prof237.sh`, traces of solve call 7 = step 6 and calls 15–16, gyroid 1/32, F and d with HELD_GUARD + GRP 4; `cuda/results/tr237.py`, `tr237.out`; counts exact):
+
+  | trace | kernels | GPU kernel time (ms) | factorisations | pivoted-factor panel kernels (`pchol_gpanel` + `pchol_update`) | their time (ms) |
+  |---|---|---|---|---|---|
+  | F, step 6 | 239,190 | 4,465 | 1,319 | 101,056 | 1,150 |
+  | d, step 6 | 191,010 | 6,392 | 1,221 | 35,968 | 727 |
+  | F, steps 14–15 | 20,371 | 535 | 93 | 5,888 | 62 |
+  | d, steps 14–15 | 26,219 | 859 | 94 | 7,520 | 79 |
+
+  - Per factorisation, F launches 38 panel pairs at step 6 against d's 15. F's step-6 factor capacity is larger, set from step 5, which overflowed to tcap 128 then 512 and resumed.
+  - The pivoted factor is the largest launch count and the largest non-PCG kernel time of a landing round. It is the first target of the fused round: one cooperative factorisation kernel with in-kernel panel loops, scaled to the rank instead of the capacity.
+- **Checks.** The tables were recomputed from `cuda/results/b237t_*.jsonl`, `c237_*_{1,2}.jsonl` / `.log` (an234.py) against `win21_gy64.jsonl`. The guard verdicts and failures are from `run_it237t.out` and the logs. The trace counts are from `tr237.out`, computed on linbox01 (the traces are 22–250 MB and stay there).
+- **Next step.**
+  1. **The V-cycle fallback (robustness):** reproduce a flag-4 host solve from a saved state, and give the host path the device's feasibility rules (RESTORE, HELD_GUARD), or resolve flag 4 on the device with block-Jacobi before going to the host.
+  2. **Compile:** pass the multigrid index arrays as arguments, to remove F's extra 1–4 s.
+  3. **Step 4:** a cooperative pivoted-factor kernel.

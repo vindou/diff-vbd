@@ -49,8 +49,23 @@ CAPS_LAST = int(os.environ.get("DIFF_VBD_IMPLICIT_CAPS_LAST", "3"))
 #: does not skip), and after the landing the set capacity halves every few steps. Default since iteration 203 (gyroid
 #: 1/16 -13 %, bowl 32 -4 %, gyroid 1/32 within the spread); DIFF_VBD_IMPLICIT_CAPS_HYST=0 restores the plain rule.
 CAPS_HYST = os.environ.get("DIFF_VBD_IMPLICIT_CAPS_HYST", "1") != "0"
+#: opt-in (iteration 231): after a host-solve fallback, size the next step's capacities from the host solve's final
+#: active set instead of keeping the overflow-raised ones. Kept, they made every factorisation of the next step run at
+#: T = 2048 (tri_pchol launches T / 32 panels whatever the rank): the V-cycle's landing step 6, 105,920 panel launches
+CAPS_AFTER_HOST = os.environ.get("DIFF_VBD_IMPLICIT_CAPS_AFTER_HOST", "0") != "0"
 #: per-Newton-iteration device trace (iteration 204): ratio, feasible and accepted step, slope, set size, rounds, CG
 TRACE_ITER = os.environ.get("DIFF_VBD_IMPLICIT_TRACE_ITER", "0") != "0"
+#: iteration 235: per Newton iteration that leaves a constraint pair below the separation, which class it was in
+#: (excluded from max_step as held, or limited by it), its gap before and after, and the steps
+TRACE_HELD = os.environ.get("DIFF_VBD_IMPLICIT_TRACE_HELD", "0") != "0"
+#: opt-in (iteration 235): a held pair is excluded from max_step because its row is in the projection, but when the
+#: set's rows are dependent (many points per element; on a plane only the z dofs count) the targets are met in the
+#: least-squares sense and a held pair can get a^T d < 0 (gap losses up to 1.5e-6 per iteration on gyroid 1/32,
+#: below zero in some runs). With HELD_GUARD the step is also capped so every held pair with a^T d < 0 keeps at
+#: least half its gap: never below zero, and no hard lock at the separation
+HELD_GUARD = os.environ.get("DIFF_VBD_IMPLICIT_HELD_GUARD", "0") != "0"
+#: per-direction-round device trace (iteration 219): set size before and after, add or release, touched dofs, CG
+TRACE_ROUNDS = os.environ.get("DIFF_VBD_IMPLICIT_TRACE_ROUNDS", "0") != "0"
 #: near band of the direction rounds only (iteration 206): points with gap < DIR_NEAR_MULT * sep that would cross are
 #: added held at their gap instead of as targets, so they no longer truncate the redone direction (the landing's mode
 #: A, iteration 204), while the active set and its pruned multipliers keep the NEAR_MULT band (a wide band there costs
@@ -68,6 +83,25 @@ PRUNE_SLACK = float(os.environ.get("DIFF_VBD_IMPLICIT_PRUNE_SLACK", "0"))
 REDO_FRAC = float(os.environ.get("DIFF_VBD_IMPLICIT_REDO_FRAC", "0"))
 USE_PCHOL = os.environ.get("DIFF_VBD_IMPLICIT_PCHOL", "1") != "0"  #: tri_pchol instead of jnp.linalg.eigh
 PCHOL_TOL = float(os.environ.get("DIFF_VBD_IMPLICIT_PCHOL_TOL", "1e-12"))
+#: opt-in (iteration 235): re-orthogonalise tri_pchol's Q (a second Cholesky-QR pass) and rebuild W from it. tri_pchol
+#: forms Q by one Cholesky-QR pass, which loses orthogonality as eps cond(L)^2; I - Q Q^T is then not a projector
+REORTH = os.environ.get("DIFF_VBD_IMPLICIT_REORTH", "0") != "0"
+#: opt-in (iteration 226): the PCG preconditioned by the three-level per-piece V-cycle of ``multigrid`` (JAX, not yet a
+#: kernel), after ``DeviceProblem.enable_multigrid``
+MG = os.environ.get("DIFF_VBD_IMPLICIT_MG", "0") != "0"
+#: with MG: build the V-cycle's coarse operators once per step, at the step's start, instead of every Newton iteration
+#: (iteration 230: the setup was 15.7 ms per Newton iteration at h = 1/32)
+MG_LAG = os.environ.get("DIFF_VBD_IMPLICIT_MG_LAG", "0") != "0"
+#: opt-in (iteration 227): held constraints that start a direction below the separation get the target sep - gap
+#: instead of 0. A^T d = 0 keeps a gap only to first order; on a curved collider sliding drifts inward at second
+#: order, and a held pair never recovers the drift (bowl 32 with the V-cycle: constraint gaps -1.3e-5 from step 4).
+RESTORE = os.environ.get("DIFF_VBD_IMPLICIT_RESTORE", "0") != "0"
+#: restore only below RESTORE_BELOW * sep (iteration 228): pairs held at the separation sit a rounding below it, and
+#: targets for those churn the rounds (gyroid 1/32 with the V-cycle: 7 host-solve fallbacks at RESTORE_BELOW = 1)
+RESTORE_BELOW = float(os.environ.get("DIFF_VBD_IMPLICIT_RESTORE_BELOW", "1.0"))
+#: with MG (iteration 236, opt-in): the PCG and its V-cycle as one cooperative CUDA kernel (tri_pcgp_mg) instead of the
+#: JAX loop around ``multigrid``'s apply; three levels with the explicit 4h inverse only
+MG_FUSED = os.environ.get("DIFF_VBD_IMPLICIT_MG_FUSED", "0") != "0"
 
 
 def _pow2(x, lo=64):
@@ -105,6 +139,53 @@ def make_device_problem():
             kdev = self._kdev
             pcgp = self._pcgp
             pcg = op.pcg
+            mg_holder = self._mg_holder = {}
+
+            def pcg_mg(vals, mgd, dinv, b, rtol, project, maxiter):
+                """The projected PCG of ``newton.pcg_projected`` with the V-cycle as the preconditioner (Pi M Pi)."""
+                apply = mg_holder["apply"]
+
+                def precond(r):
+                    return project(apply(mgd, vals, dinv, project(r)) * free3)
+
+                r0 = project(b)
+                z0 = precond(r0)
+                bnorm = jnp.linalg.norm(r0)
+
+                def cond(st):
+                    _, r, _, _, rz, k = st
+                    return (jnp.linalg.norm(r) > rtol * bnorm) & (k < maxiter) & (rz > 0)
+
+                def body(st):
+                    x, r, z, p_, rz, k = st
+                    ap = project(op.matvec(vals, p_) * free3)
+                    pap = jnp.sum(p_ * ap)
+                    alpha = jnp.where(pap > 0, rz / jnp.where(pap > 0, pap, 1.0), 0.0)
+                    x = x + alpha * p_
+                    r = r - alpha * ap
+                    z = precond(r)
+                    rz_new = jnp.where(pap > 0, jnp.sum(r * z), 0.0)
+                    beta = jnp.where(rz > 0, rz_new / jnp.where(rz > 0, rz, 1.0), 0.0)
+                    return x, r, z, z + beta * p_, rz_new, k + 1
+
+                x, *_, k = jax.lax.while_loop(cond, body, (jnp.zeros_like(b), r0, z0, z0, jnp.sum(r0 * z0),
+                                                           jnp.int32(0)))
+                return x, k
+
+            def pcg_mg_fused(vals, mgd, dinv, b, rtol, maxiter, idx=None, q=None, counts=None):
+                """``pcg_mg`` as tri_pcgp_mg: the projected PCG with the fused V-cycle; no projection when idx is None."""
+                apply = mg_holder["apply"]
+                if idx is None:
+                    idx, q = jnp.zeros((1,), jnp.int32), jnp.zeros((1, 1))
+                    counts = jnp.zeros((2,), jnp.int32)
+                n2_, n4_ = apply.sizes[1], apply.sizes[2]
+                shapes = (jax.ShapeDtypeStruct((n, 3), jnp.float64), jax.ShapeDtypeStruct((1,), jnp.int32),
+                          jax.ShapeDtypeStruct((20 * n + 16 + 2 * q.shape[1],), jnp.float64),
+                          jax.ShapeDtypeStruct((6 * n + 12 * n2_ + 6 * n4_ + 64,), jnp.float64))
+                x, k, _, _ = jax.ffi.ffi_call("tri_pcgp_mg", shapes)(
+                    jnp.reshape(rtol, (1,)).astype(jnp.float64), counts, b, vals, op.rowptr, op.cols, dinv, op.free,
+                    idx, q, *apply.fused_args(mgd), maxiter=np.int32(maxiter), omega=np.float64(apply.omega), n4=np.int32(n4_))
+                return x, k[0]
 
             def set_arrays(pair, m, normals_all, ncol, threshold):
                 """Rows (M, 24), values (M, 24) of a_s = J_s^T n_s for the first m entries (zero beyond)."""
@@ -156,6 +237,12 @@ def make_device_problem():
                         jax.ShapeDtypeStruct((tcap, tcap), jnp.float64), jax.ShapeDtypeStruct((tcap, tcap), jnp.float64),
                         jax.ShapeDtypeStruct((1,), jnp.int32), jax.ShapeDtypeStruct((3 * tcap * tcap,), jnp.float64)))(
                         gram, tol=np.float64(PCHOL_TOL))
+                    if REORTH:
+                        pad = jnp.diag((jnp.arange(tcap) >= rank[0]).astype(jnp.float64))
+                        r2 = jnp.linalg.cholesky(qm.T @ qm + pad)                          # Q1 = Q R2^T
+                        qm = jax.scipy.linalg.solve_triangular(r2, qm.T, lower=True).T
+                        cc = jnp.linalg.cholesky(qm.T @ (gram @ qm) + pad)                  # W W^T = Q (Q^T G Q)^-1 Q^T
+                        wm = jax.scipy.linalg.solve_triangular(cc, qm.T, lower=True).T
                     return nt, rows_l, idx, qm, wm, rank[0]
                 w, v = jnp.linalg.eigh(gram)
                 w, v = w[::-1], v[:, ::-1]
@@ -171,16 +258,25 @@ def make_device_problem():
 
             @functools.partial(jax.jit, static_argnums=(8, 9, 10))
             def direction(c, dinv, g, rtol, gaps, normals_all, pair0, m0, mcap, tcap, maxiter, targets):
+                c, mgd = c if isinstance(c, tuple) else (c, None)
                 dir_near = DIR_NEAR_MULT or newton.NEAR_MULT
                 ncol = gaps.shape[1]
                 npairs = gaps.size
                 gnorm = jnp.maximum(jnp.linalg.norm(g), 1e-300)
-                rhs0 = jnp.zeros(mcap)
                 pair_init = jnp.full(mcap, -1, jnp.int32).at[:pair0.shape[0]].set(pair0)
+                rhs0 = jnp.zeros(mcap)
+                if RESTORE:
+                    g_init = gaps.reshape(-1)[jnp.maximum(pair_init, 0)]
+                    # first attempt only: the target-free redo (a non-descent direction) must stay target-free, or the
+                    # redo repeats the failure (gyroid 1/32, iteration 228: 500 Newton iterations with 490 redos)
+                    live = (jnp.arange(mcap) < m0) & (pair_init >= 0) & (g_init < RESTORE_BELOW * sep) & (targets > 0)
+                    rhs0 = jnp.where(live, sep - g_init, 0.0)
 
                 def solve(pair, rhs, m, d_prev, warm):
                     rows, vals = set_arrays(pair, m, normals_all, ncol, True)
                     nt, rows_l, idx, q, wf, rank = factors(rows, vals, tcap)
+                    if TRACE_ROUNDS:
+                        jax.debug.print("      fx m {m} nt {nt} rank {r}", m=m, nt=nt, r=rank)
                     tmask = jnp.arange(tcap) < nt
                     y = wf @ (wf.T @ a_r(rows_l, vals, rhs, tcap))
                     d_p = jnp.zeros(n3).at[idx].add(jnp.where(tmask, y, 0.0)).reshape(n, 3) * free3
@@ -195,6 +291,12 @@ def make_device_problem():
                         return x - jnp.zeros(n3).at[idx].add(jnp.where(tmask, q @ (q.T @ xt), 0.0)).reshape(n, 3)
 
                     def projected(_):
+                        if mgd is not None and MG_FUSED:
+                            dd, k = pcg_mg_fused(c, mgd, dinv, b, rtol, maxiter, idx, q, counts)
+                            return dd + d_p, k
+                        if mgd is not None:
+                            dd, k = pcg_mg(c, mgd, dinv, b, rtol, project, maxiter)
+                            return dd + d_p, k
                         if not WARM_ROUNDS:
                             dd, k = pcgp(c, dinv, b, rtol, idx, q, counts, maxiter)
                             return dd + d_p, k
@@ -209,6 +311,10 @@ def make_device_problem():
                         return dd + x0 + d_p, k
 
                     def plain(_):
+                        if mgd is not None and MG_FUSED:
+                            return pcg_mg_fused(c, mgd, dinv, -g, rtol, maxiter)
+                        if mgd is not None:
+                            return pcg_mg(c, mgd, dinv, -g, rtol, lambda x: x, maxiter)
                         dd, k = pcg(c, dinv, -g, rtol, maxiter)
                         return dd, k
 
@@ -276,7 +382,11 @@ def make_device_problem():
                     # on an overflow report the size the set needed (m + n_add), not the capped one, so the caller
                     # sizes the capacities from it instead of doubling (iteration 188)
                     attempted = jnp.where(over, m + n_add, 0)
+                    m_before = m
                     pair, rhs, m, stop = jax.lax.cond(adding, do_add, do_release, None)
+                    if TRACE_ROUNDS:
+                        jax.debug.print("      rd {r} m {m0} -> {m1} add {a} nt {nt} cg {k} stop {s}", r=rounds, m0=m_before,
+                                        m1=m, a=adding, nt=nt, k=k, s=stop | over)
                     done = stop | over
                     umax = jnp.maximum(umax, jnp.stack([jnp.maximum(m, attempted), nt]))
                     return pair, rhs, m, rounds, cg, hashes, sizes, d, done, over, n_add, umax
@@ -287,6 +397,8 @@ def make_device_problem():
                 st = jax.lax.while_loop(lambda s: ~s[8], body, st)
                 pair, rhs, m, rounds, cg, _, _, d, _, over, _, umax = st
                 held = (jnp.arange(mcap) < m) & (rhs == 0.0)
+                if RESTORE:  # restoring pairs stay held: in max_step they would lock sliding on a curved collider
+                    held = held | ((jnp.arange(mcap) < m) & (gaps.reshape(-1)[jnp.maximum(pair, 0)] < RESTORE_BELOW * sep))
                 exclude = jnp.zeros(npairs, bool).at[jnp.where(held, pair, npairs)].set(True, mode="drop")
                 info = jnp.stack([cg, over.astype(jnp.int32), jnp.sum(held).astype(jnp.int32), rounds, m, umax[0],
                                   umax[1]])
@@ -367,6 +479,7 @@ def make_device_problem():
                 (tol, max_newton, cg_max, armijo, max_bt, rounding, forcing_max, stall_passes, stall_ratio,
                  prune_rounds) = opts
                 g0w = prm[0]
+                mgd_step = mg_holder["setup"](u0, up) if (MG and MG_LAG and mg_holder) else None
                 g = gradient_f(u0, ut, up)
                 e = energy_f(u0, ut, up)
                 # prm[1] > 0: resuming an overflowed step (iteration 188) keeps the step's original normaliser
@@ -393,10 +506,12 @@ def make_device_problem():
                     (u, g, e, gaps, normals_all, pairs, m, ratio, nw, cgt, trunc, conv, stalled, best, since, lowest,
                      flag, usage, work, dropped) = s
                     c, dinv = hessian_data(u, up)
+                    if MG and mg_holder:
+                        c = (c, mgd_step if MG_LAG else mg_holder["setup"](u, up))
                     rtol = jnp.minimum(forcing_max, ratio ** newton.FORCING_POW)
                     p0 = pairs[:mcap] if ncap >= mcap else jnp.full(mcap, -1, jnp.int32).at[:ncap].set(pairs)
-                    d, ex, info, _, _ = direction(c, dinv, g, rtol, gaps, normals_all, p0, m, mcap, tcap, cg_max,
-                                                  newton.TARGET_FRAC)
+                    d, ex, info, pset, rset = direction(c, dinv, g, rtol, gaps, normals_all, p0, m, mcap, tcap, cg_max,
+                                                        newton.TARGET_FRAC)
                     slope = jnp.sum(g * d)
 
                     def redo_at(frac, prev):
@@ -420,6 +535,13 @@ def make_device_problem():
                     slope = jnp.sum(g * d)
                     dover = (info[1] > 0) | (m > mcap)
                     step0 = op.max_step(u, d, ex)
+                    if HELD_GUARD:
+                        ds_h = contact_lib.sample_values(kdev, d * free3)
+                        rate = jnp.einsum("si,sci->sc", ds_h, normals_all)
+                        leak = ex.astype(bool) & (rate < 0.0)
+                        t_h = jnp.min(jnp.where(leak, 0.5 * jnp.maximum(gaps, 0.0) / jnp.where(leak, -rate, 1.0),
+                                                jnp.inf))
+                        step0 = jnp.minimum(step0, t_h)
                     gnorm = jnp.linalg.norm(g)
 
                     def ls_body(ls):
@@ -440,6 +562,30 @@ def make_device_problem():
                     u_new = u + step_used * d
                     g_new = jax.lax.cond(have_g, lambda _: g_t, lambda _: gradient_f(u_new, ut, up), None)
                     gaps2, normals2 = constraints(u_new)
+                    if TRACE_HELD:
+                        exb = ex.astype(bool)
+                        low = gaps2 < sep
+                        newlow = low & (gaps >= sep)
+                        big = jnp.float64(jnp.inf)
+
+                        def show(_):
+                            jax.debug.print(
+                                "    held it {nw} step0 {s0:.3e} step {s:.3e} | ex n {ne} low {le} min {me:.3e} "
+                                "drop {de:.3e} newlow {ne2} | free low {lf} min {mf:.3e} drop {df:.3e} newlow {nf2} "
+                                "| worst ex before {wb:.3e} | set m {sm} dofs {sr} targets {nt_} min {tmin:.3e} max {tmax:.3e} "
+                                "redone {rd}",
+                                nw=nw, s0=step0, s=step_used, ne=jnp.sum(exb), le=jnp.sum(low & exb),
+                                me=jnp.min(jnp.where(exb, gaps2, big)),
+                                de=jnp.min(jnp.where(exb, gaps2 - gaps, big)), ne2=jnp.sum(newlow & exb),
+                                lf=jnp.sum(low & ~exb), mf=jnp.min(jnp.where(~exb, gaps2, big)),
+                                df=jnp.min(jnp.where(~exb & low, gaps2 - gaps, big)), nf2=jnp.sum(newlow & ~exb),
+                                wb=jnp.min(jnp.where(exb & low, gaps, big)),
+                                sm=info[4], sr=info[6], nt_=jnp.sum((jnp.arange(mcap) < info[4]) & (rset != 0.0)),
+                                tmin=jnp.min(jnp.where((jnp.arange(mcap) < info[4]) & (rset != 0.0), rset, big)),
+                                tmax=jnp.max(jnp.where((jnp.arange(mcap) < info[4]) & (rset != 0.0), rset, -big)),
+                                rd=redone)
+
+                        jax.lax.cond(jnp.any(low & (gaps2 < gaps)), show, lambda _: None, None)
                     if PRUNE_WARM:
                         aw = active_set(g_new, gaps2, normals2, ncap, tcap, prune_rounds, dropped)
 
@@ -503,6 +649,16 @@ def make_device_problem():
 
             self._newton_step = newton_step
 
+        def enable_multigrid(self, coarse_model, lo, h, omega=0.6):
+            """Opt-in (with DIFF_VBD_IMPLICIT_MG=1, before the first solve): the V-cycle of ``multigrid`` as the PCG
+            preconditioner. ``coarse_model``: the body's model built directly at ``2 h`` (grid origin ``lo``)."""
+            from diff_vbd.solver.implicit.multigrid import make_device_vcycle
+
+            self.gpu._mg_model = self._model
+            setup, apply = make_device_vcycle(self.gpu, coarse_model, lo, h, self.material, np.asarray(self.gravity),
+                                              self.dt, self.contact, omega)
+            self._mg_holder.update(setup=setup, apply=apply)
+
         def solve(self, u0, u_tilde=None, options=None, *, warm_up=True, u_prev=None):
             """Stage 5b: the whole step on the device (``newton_step``), one read at the end. Capacities only grow:
             on an overflow the step is solved again from u0 with doubled capacities; when the multipliers' pruning
@@ -557,7 +713,14 @@ def make_device_problem():
                 self.device_fallbacks += 1
                 if os.environ.get("DIFF_VBD_IMPLICIT_TRACE"):
                     print(f"    device step flag {flag}: host solve", file=sys.stderr, flush=True)
-                return super().solve(u0, u_tilde, options, warm_up=False, u_prev=u_prev)
+                report = super().solve(u0, u_tilde, options, warm_up=False, u_prev=u_prev)
+                if CAPS_AFTER_HOST:
+                    a = int(report.active)
+                    size = _pow2(1.5 * a + 32, 128)
+                    self._step_caps = [size, size, min(_pow2(1.5 * a + 32, 64), TCAP_MAX)]
+                    if os.environ.get("DIFF_VBD_IMPLICIT_TRACE"):
+                        print(f"    caps after host solve: {self._step_caps}", file=sys.stderr, flush=True)
+                return report
             if prof and self._solve_calls == int(last):
                 jax.profiler.stop_trace()
             ratio, e, nw, cgt, trunc, conv, stalled, m = st[:8]

@@ -125,3 +125,43 @@ continuous step from u to u + α d (α ∈ [0, ᾱ]) keeps all material in K, pr
 **Measured** (iteration 158): with per-sample feasibility alone, the dense audit of the bowl found penetrations up to
 3.7e-3 (h = 0.075) and 1.7e-3 (h = 0.0375). The cause is the marching-tetrahedra chamfer, which leaves the samples a
 fraction of δ inside the cube's corners. With guards it found zero.
+
+## 7. The solver's side of the certificate: held pairs must not leave the step rule (found in P2, iteration 235)
+
+§6 certifies the audit from the constraint points (samples and guards): if every constraint point has gap ≥ 0, every
+material point of the boundary does. The certificate therefore needs the solver to keep every constraint point at
+gap ≥ 0. That is the job of the feasible-step rule, and it holds only for the points the rule sees.
+
+**Held pairs are excluded from the rule.**
+- A working-set pair with target 0 is *held*: its row is in the projection, so its gap rate aᵀd is meant to be 0.
+- It is excluded from `max_step`. Otherwise a point at the separation that slides along a curved container wall
+  would lock the step (iteration 227).
+
+**Dependent rows break aᵀd = 0.**
+- The rows of the working set are dependent when many points share an element. Against a plane only the normal
+  dofs count, so the rank is at most about the touched dofs / 3: for example, 654 pairs on 213 touched dofs.
+- The far pairs carry negative equality targets (sep − gap). With dependent rows those targets can only be met in
+  the least-squares sense (W Wᵀ Aᵀ rhs), and the residual lands on the held rows.
+- Measured on gyroid 1/32: held pairs lost up to 1.5e-6 of gap per Newton iteration, against a separation of
+  4.69e-7. The minimum constraint gap went below zero (−1.88e-7) in 2 of 15 unguarded multigrid runs (iterations 233–235), so the audit
+  penetrated with it.
+- Not the cause: the rank tolerance of the pivoted factor (1e-15 against 1e-12) and the orthogonality of Q (a second
+  Cholesky-QR pass). Neither change removed the losses.
+
+**Rule that restores the invariant** (`DIFF_VBD_IMPLICIT_HELD_GUARD`). For every held pair with aᵀd < 0, cap the
+step at α ≤ gap / (2 |aᵀd|).
+- **Planes:** the gap is affine along the update, so the pair keeps at least half its gap. A pair that starts the
+  iteration at gap > 0 ends it at gap > 0, and by induction over the iterations every constraint point stays at
+  gap > 0.
+- **Container spheres:** a held pair also drifts at second order along a chord. aᵀd is only the first-order rate, so
+  the cap does not bound that drift. For container spheres the argument still rests on the restoration of iteration
+  227, which is not a proof.
+- **Within-step violations:** without the cap, one Newton iteration lost up to 6.7e-6 (an iterate at −3.5e-6), invisible to the step-end audit.
+- **Cost:** a held pair the cap binds on can shrink the step. With the cap active, 8 of 8 runs (gyroid 1/32 and
+  1/16, bowl 1/32; block-Jacobi and V-cycle) kept zero penetration at unchanged accuracy, with no added stalls.
+
+**Open for P4.**
+- The cap keeps gap > 0, but not gap ≥ separation. The guard argument of §6 needs gap ≥ 0 only, so this suffices.
+- The host fallback (the JAX reference solve after flag 4) has the same exclusion. It is not yet checked.
+- A cleaner fix is to make the targets consistent: the far targets as inequalities, or the held rows weighted in the
+  least-squares solve. Then aᵀd = 0 would hold exactly and the cap would never bind.

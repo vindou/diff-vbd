@@ -862,28 +862,10 @@ __device__ __forceinline__ void tangent_basis3(const double* n, double* t1, doub
   t2[2] = n[0] * t1[1] - n[1] * t1[0];
 }
 
-// One thread per sample. flags: 1 gradient, 2 blocks.
-__global__ void contact_kernel(const double* prm, int nc, int flags, const double* col, const double* u, const double* uprev,
-                               const int* snodes, const double* sbasis, const double* spoints, const double* sweight,
-                               const int* selem, const int* slots, int ns, double* energy, double* grad,
-                               double* vals) {
-  const int s = blockIdx.x * blockDim.x + threadIdx.x;
-  if (s >= ns) return;
-  const CParams P{prm[0], prm[1], prm[2], prm[3], nc, prm[4] != 0.0};
-  double b[8];
-  int nd[8];
-  double x[3], xp[3];
-  for (int i = 0; i < 3; ++i) { x[i] = spoints[3 * s + i]; xp[i] = x[i]; }
-  for (int k = 0; k < 8; ++k) {
-    b[k] = sbasis[8 * s + k];
-    nd[k] = snodes[8 * s + k];
-    for (int i = 0; i < 3; ++i) {
-      x[i] += b[k] * u[3 * nd[k] + i];
-      xp[i] += b[k] * uprev[3 * nd[k] + i];
-    }
-  }
-  const double w = sweight[s];
-  double e = 0.0, g[3] = {0, 0, 0}, H[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+// Energy, gradient and Hessian (summed over colliders) of one contact sample at x (x_prev: step start); false when
+// the sample touches no collider band (iteration 237: shared by contact_kernel and the coarse contact blocks).
+__device__ __forceinline__ bool contact_sample(const CParams& P, const double* col, const double* x, const double* xp,
+                                               double w, double& e, double* g, double* H) {
   bool any = false;
   for (int c = 0; c < P.nc; ++c) {
     const double* cc = col + 10 * c;
@@ -934,6 +916,46 @@ __global__ void contact_kernel(const double* prm, int nc, int flags, const doubl
       }
     }
   }
+  return any;
+}
+
+// The 3x3 PSD projection of a sample Hessian (symmetrised, eigenvalues clamped at zero), as contact.hessians does.
+__device__ __forceinline__ void contact_psd(const double* H, double* Hp) {
+  double A[3][3], V[3][3];
+  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < 3; ++j) A[i][j] = 0.5 * (H[3 * i + j] + H[3 * j + i]);
+  eig3(A, V);
+  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < 3; ++j) {
+      double v = 0.0;
+      for (int k = 0; k < 3; ++k) v += V[i][k] * fmax(A[k][k], 0.0) * V[j][k];
+      Hp[3 * i + j] = v;
+    }
+}
+
+// One thread per sample. flags: 1 gradient, 2 blocks.
+__global__ void contact_kernel(const double* prm, int nc, int flags, const double* col, const double* u, const double* uprev,
+                               const int* snodes, const double* sbasis, const double* spoints, const double* sweight,
+                               const int* selem, const int* slots, int ns, double* energy, double* grad,
+                               double* vals) {
+  const int s = blockIdx.x * blockDim.x + threadIdx.x;
+  if (s >= ns) return;
+  const CParams P{prm[0], prm[1], prm[2], prm[3], nc, prm[4] != 0.0};
+  double b[8];
+  int nd[8];
+  double x[3], xp[3];
+  for (int i = 0; i < 3; ++i) { x[i] = spoints[3 * s + i]; xp[i] = x[i]; }
+  for (int k = 0; k < 8; ++k) {
+    b[k] = sbasis[8 * s + k];
+    nd[k] = snodes[8 * s + k];
+    for (int i = 0; i < 3; ++i) {
+      x[i] += b[k] * u[3 * nd[k] + i];
+      xp[i] += b[k] * uprev[3 * nd[k] + i];
+    }
+  }
+  const double w = sweight[s];
+  double e = 0.0, g[3] = {0, 0, 0}, H[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+  const bool any = contact_sample(P, col, x, xp, w, e, g, H);
   energy[s] = e;
   if (!any) return;
   if (flags & 1)
@@ -941,17 +963,8 @@ __global__ void contact_kernel(const double* prm, int nc, int flags, const doubl
       for (int i = 0; i < 3; ++i)
         if (b[k] * g[i] != 0.0) atomicAdd(grad + 3 * nd[k] + i, b[k] * g[i]);
   if (flags & 2) {
-    double A[3][3], V[3][3];
-    for (int i = 0; i < 3; ++i)
-      for (int j = 0; j < 3; ++j) A[i][j] = 0.5 * (H[3 * i + j] + H[3 * j + i]);
-    eig3(A, V);
     double Hp[9];
-    for (int i = 0; i < 3; ++i)
-      for (int j = 0; j < 3; ++j) {
-        double v = 0.0;
-        for (int k = 0; k < 3; ++k) v += V[i][k] * fmax(A[k][k], 0.0) * V[j][k];
-        Hp[3 * i + j] = v;
-      }
+    contact_psd(H, Hp);
     const int e8 = 64 * selem[s];
     for (int a = 0; a < 8; ++a)
       for (int c = 0; c < 8; ++c) {
@@ -963,6 +976,80 @@ __global__ void contact_kernel(const double* prm, int nc, int flags, const doubl
       }
   }
 }
+
+// The contact Hessians restricted to the 2h operator of the V-cycle (iteration 237): per sample, the PSD Hessian at
+// the fine position (as contact_kernel's flag 2), scattered as cb_a cb_b Hp into the coarse blocks cslots[s, a, b];
+// only samples within a collider band do any work. multigrid.make_device_vcycle did this with a dense
+// (S, kc, kc, 3, 3) array from a vmapped jax.hessian over every sample.
+__global__ void ccontact_kernel(const double* prm, int nc, const double* col, const double* u, const double* uprev,
+                                const int* snodes, const double* sbasis, const double* spoints, const double* sweight,
+                                const double* cb, const int* cslots, int kc, int ns, double* vals2) {
+  const int s = blockIdx.x * blockDim.x + threadIdx.x;
+  if (s >= ns) return;
+  const CParams P{prm[0], prm[1], prm[2], prm[3], nc, prm[4] != 0.0};
+  double x[3], xp[3];
+  for (int i = 0; i < 3; ++i) { x[i] = spoints[3 * s + i]; xp[i] = x[i]; }
+  for (int k = 0; k < 8; ++k) {
+    const double b = sbasis[8 * s + k];
+    const int nd = snodes[8 * s + k];
+    for (int i = 0; i < 3; ++i) {
+      x[i] += b * u[3 * nd + i];
+      xp[i] += b * uprev[3 * nd + i];
+    }
+  }
+  double e = 0.0, g[3] = {0, 0, 0}, H[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+  if (!contact_sample(P, col, x, xp, sweight[s], e, g, H)) return;
+  double Hp[9];
+  contact_psd(H, Hp);
+  for (int a = 0; a < kc; ++a) {
+    const double ba = cb[(long long)s * kc + a];
+    if (ba == 0.0) continue;
+    for (int c = 0; c < kc; ++c) {
+      const double bb = ba * cb[(long long)s * kc + c];
+      if (bb == 0.0) continue;
+      double* out = vals2 + 9LL * cslots[((long long)s * kc + a) * kc + c];
+      for (int i = 0; i < 9; ++i)
+        if (Hp[i] != 0.0) atomicAdd(out + i, bb * Hp[i]);
+    }
+  }
+}
+
+static ffi::Error CcontactImpl(cudaStream_t stream, ffi::Buffer<ffi::F64> prm, ffi::Buffer<ffi::F64> col,
+                               ffi::Buffer<ffi::F64> u, ffi::Buffer<ffi::F64> uprev, ffi::Buffer<ffi::S32> snodes,
+                               ffi::Buffer<ffi::F64> sbasis, ffi::Buffer<ffi::F64> spoints,
+                               ffi::Buffer<ffi::F64> sweight, ffi::Buffer<ffi::F64> cb, ffi::Buffer<ffi::S32> cslots,
+                               ffi::Buffer<ffi::F64> vals2_in, ffi::ResultBuffer<ffi::F64> vals2) {
+  const int nc = (int)(col.element_count() / 10);
+  const int ns = (int)sweight.element_count();
+  const int kc = ns > 0 ? (int)(cb.element_count() / ns) : 0;
+  cudaMemcpyAsync(vals2->typed_data(), vals2_in.typed_data(), sizeof(double) * vals2->element_count(),
+                  cudaMemcpyDeviceToDevice, stream);
+  if (ns > 0)
+    ccontact_kernel<<<(ns + 127) / 128, 128, 0, stream>>>(prm.typed_data(), nc, col.typed_data(), u.typed_data(),
+                                                          uprev.typed_data(), snodes.typed_data(), sbasis.typed_data(),
+                                                          spoints.typed_data(), sweight.typed_data(), cb.typed_data(),
+                                                          cslots.typed_data(), kc, ns, vals2->typed_data());
+  cudaError_t err = cudaGetLastError();
+  if (err != cudaSuccess) return ffi::Error(ffi::ErrorCode::kInternal, cudaGetErrorString(err));
+  return ffi::Error::Success();
+}
+
+XLA_FFI_DEFINE_HANDLER_SYMBOL(TriCcontact, CcontactImpl,
+                              ffi::Ffi::Bind()
+                                  .Ctx<ffi::PlatformStream<cudaStream_t>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Ret<ffi::Buffer<ffi::F64>>(),
+                              {ffi::Traits::kCmdBufferCompatible});
 
 // Largest alpha keeping every constraint point >= sep from every collider along x + alpha dx (contact.max_step),
 // as a min over points; ``exclude`` (points x colliders, 0/1) as there. alpha >= 0, so the bit patterns order.
@@ -1093,6 +1180,32 @@ XLA_FFI_DEFINE_HANDLER_SYMBOL(TriMaxStep, MaxStepImpl,
                                   .Ret<ffi::Buffer<ffi::F64>>(),
                               {ffi::Traits::kCmdBufferCompatible});
 
+// The three-level per-piece V(1,1) cycle of implicit/multigrid.py (make_device_vcycle, 3 levels, explicit 4h
+// inverse) as data for the fused PCG (iteration 236). Transfers are padded rows (ELL, multigrid._ell): out[i] =
+// sum_k w[i, k] x[idx[i, k]], so every level is a gather without atomics. All nodes are free (the JAX cycle raises
+// on fixed nodes); the coarse operator has no free mask.
+struct MgArgs {
+  int n2, n4, wp, wpt, wt, wtt;
+  long long ld;  // row stride of the dense inverse (>= 3 n4; float32 rows padded to a multiple of 32, iteration 237)
+  double omega;
+  const double *vals2, *jinv2, *a4inv;
+  const float* a4inv32;  // non-null: A4^-1 in float32 (24 MB at h = 1/32: fits the L2), read into double sums
+  const int *rowptr2, *cols2;
+  const int *p_i, *pt_i, *t_i, *tt_i;  // P (n x wp: fine <- 2h), P^T (n2), T (n2: 2h <- 4h), T^T (n4)
+  const double *p_w, *pt_w, *t_w, *tt_w;
+  double *xs, *t, *rc, *y, *y2, *t2, *r4, *z4;  // scratch: 3n, 3n, 3n2 x 4, 3n4 x 2
+  unsigned long long* prof;  // DIFF_VBD_PCGP_MG_PROF: ns between grid syncs, by phase (slot 63: last stamp)
+};
+
+// phase timer of the fused PCG (opt-in): thread 0 of block 0 adds the time since the previous stamp to slot k
+__device__ __forceinline__ void mg_stamp(unsigned long long* prof, int k) {
+  if (prof == nullptr || blockIdx.x != 0 || threadIdx.x != 0) return;
+  unsigned long long t;
+  asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t));
+  if (prof[63] != 0ULL) prof[k] += t - prof[63];
+  prof[63] = t;
+}
+
 // ---- projected PCG (newton.py pcg_projected): H d = b on {d : A^T d = 0} -------------------------------
 // q (Tp x Rp, row-major): an orthonormal basis of range(A) on the touched flattened dofs idx (Tp,); only the first
 // T rows and R columns are real (counts[0], counts[1]); the rest is padding. project(v) = v - Q (Q^T v[idx]).
@@ -1113,6 +1226,8 @@ struct PcgpArgs {
   const float* vals32;  // non-null: the CG products read these float32 block values (iteration 211)
   int wproj;            // 1: w = Q^T v[idx] warp-per-column (lanes over t, shuffle-reduced) instead of a serial
                         // thread-per-column loop over T (iteration 212)
+  int grp;              // DIFF_VBD_PCGP_GRP=4: block-sparse row products by 4 lanes per row (iteration 237)
+  MgArgs mg;            // pcgp_kernel<true> (tri_pcgp_mg): the three-level V-cycle as the preconditioner (iteration 236)
 };
 
 __device__ __forceinline__ void pcg_product(const PcgpArgs& a, const double* x, int v, double* out) {
@@ -1155,8 +1270,202 @@ __device__ __forceinline__ void precond_v(const PcgpArgs& a, long long v, const 
   for (int i = 0; i < 3; ++i) out[3 * v + i] = f * (M[3 * i] * r0 + M[3 * i + 1] * r1 + M[3 * i + 2] * r2);
 }
 
+
+
+// 3x3 block times vector, scaled: o = s M x
+__device__ __forceinline__ void mv3(const double* M, const double* x, double s, double* o) {
+  const double x0 = x[0], x1 = x[1], x2 = x[2];
+  o[0] = s * (M[0] * x0 + M[1] * x1 + M[2] * x2);
+  o[1] = s * (M[3] * x0 + M[4] * x1 + M[5] * x2);
+  o[2] = s * (M[6] * x0 + M[7] * x1 + M[8] * x2);
+}
+
+// out[i] = sum_k w[i, k] x[idx[i, k]] for row i (3 components)
+__device__ __forceinline__ void ell_row(const int* idx, const double* w, int width, const double* x, long long i,
+                                        double* o) {
+  double s0 = 0.0, s1 = 0.0, s2 = 0.0;
+  for (int k = 0; k < width; ++k) {
+    const double wk = w[i * width + k];
+    const int c = idx[i * width + k];
+    s0 += wk * x[3 * c]; s1 += wk * x[3 * c + 1]; s2 += wk * x[3 * c + 2];
+  }
+  o[0] = s0; o[1] = s1; o[2] = s2;
+}
+
+// Rows [0, nrows) with G lanes per row (G divides 32): body(v, ok, sub) runs on every lane with warp-uniform trip counts,
+// so the lanes of a row may shuffle. G = 1 is the plain thread-per-row loop.
+template <int G, typename F>
+__device__ __forceinline__ void for_rows(long long nrows, long long tid, long long stride, F body) {
+  const int lane = threadIdx.x & 31;
+  const long long per = 32 / G;
+  for (long long b = (tid >> 5) * per; b < nrows; b += (stride >> 5) * per) {
+    const long long v = b + lane / G;
+    body(v, v < nrows, lane % G);
+  }
+}
+
+// Row v of a block-sparse product by the G lanes of its group (sub = lane in group): each lane sums every G-th block,
+// then the group reduces by shuffles; every lane of the group gets the row. free may be null (all free).
+template <int G>
+__device__ __forceinline__ void row_product_g(const double* vals, const int* rowptr, const int* cols, const double* free,
+                                              const double* x, long long v, bool ok, int sub, double* out) {
+  double s0 = 0.0, s1 = 0.0, s2 = 0.0;
+  if (ok) {
+    const int k1 = rowptr[v + 1];
+    for (int k = rowptr[v] + sub; k < k1; k += G) {
+      const int c = cols[k];
+      const double fc = free ? free[c] : 1.0;
+      const double x0 = fc * x[3 * c], x1 = fc * x[3 * c + 1], x2 = fc * x[3 * c + 2];
+      const double* M = vals + 9LL * k;
+      s0 += M[0] * x0 + M[1] * x1 + M[2] * x2;
+      s1 += M[3] * x0 + M[4] * x1 + M[5] * x2;
+      s2 += M[6] * x0 + M[7] * x1 + M[8] * x2;
+    }
+  }
+  for (int o = G / 2; o > 0; o >>= 1) {
+    s0 += __shfl_xor_sync(0xffffffffu, s0, o);
+    s1 += __shfl_xor_sync(0xffffffffu, s1, o);
+    s2 += __shfl_xor_sync(0xffffffffu, s2, o);
+  }
+  const double f = (ok && free) ? free[v] : 1.0;
+  out[0] = f * s0; out[1] = f * s1; out[2] = f * s2;
+}
+
+// One V(1,1) cycle on ``in`` (fine, 3n) into ``out``: the operations of multigrid.make_device_vcycle's apply (3
+// levels, explicit 4h inverse) up to summation order; 11 grid syncs, the last at the end. Row products with G lanes
+// per row. (Iteration 236 also tried forming the smoothings and corrections inline in the neighbours' row products,
+// 7 syncs: 2-5x slower per phase, from the repeated gathers; removed in iteration 237.)
+template <int G>
+__device__ void vcycle_t(const PcgpArgs& a, cg::grid_group& grid, const double* in, double* out, long long tid,
+                         long long stride) {
+  const MgArgs& m = a.mg;
+  const double om = m.omega;
+  const long long warp = tid >> 5, nwarps = stride >> 5;
+  const int lane = threadIdx.x & 31;
+  // 1. xs = omega D^-1 in;  t = in - H xs
+  for (long long v = tid; v < a.n; v += stride) mv3(a.jinv + 9 * v, in + 3 * v, om, m.xs + 3 * v);
+  grid.sync();
+  mg_stamp(m.prof, 0);
+  for_rows<G>(a.n, tid, stride, [&](long long v, bool ok, int sub) {
+    double hx[3];
+    row_product_g<G>(a.vals, a.rowptr, a.cols, a.free, m.xs, v, ok, sub, hx);
+    if (ok && sub == 0)
+      for (int i = 0; i < 3; ++i) m.t[3 * v + i] = in[3 * v + i] - hx[i];
+  });
+  grid.sync();
+  mg_stamp(m.prof, 1);
+  // 2. rc = P^T t
+  for (long long v = tid; v < m.n2; v += stride) ell_row(m.pt_i, m.pt_w, m.wpt, m.t, v, m.rc + 3 * v);
+  grid.sync();
+  mg_stamp(m.prof, 2);
+  // 3. y = omega D2^-1 rc;  t2 = rc - H2 y
+  for (long long v = tid; v < m.n2; v += stride) mv3(m.jinv2 + 9 * v, m.rc + 3 * v, om, m.y + 3 * v);
+  grid.sync();
+  mg_stamp(m.prof, 3);
+  for_rows<G>(m.n2, tid, stride, [&](long long v, bool ok, int sub) {
+    double hy[3];
+    row_product_g<G>(m.vals2, m.rowptr2, m.cols2, nullptr, m.y, v, ok, sub, hy);
+    if (ok && sub == 0)
+      for (int i = 0; i < 3; ++i) m.t2[3 * v + i] = m.rc[3 * v + i] - hy[i];
+  });
+  grid.sync();
+  mg_stamp(m.prof, 4);
+  // 4. r4 = T^T t2
+  for (long long v = tid; v < m.n4; v += stride) ell_row(m.tt_i, m.tt_w, m.wtt, m.t2, v, m.r4 + 3 * v);
+  grid.sync();
+  mg_stamp(m.prof, 5);
+  // 5. z4 = A4^-1 r4 (dense, warp per row, coalesced)
+  const long long n43 = 3LL * m.n4;
+  for (long long row = warp; row < n43; row += nwarps) {
+    double s = 0.0;
+    if (m.a4inv32 && (m.ld & 3) == 0) {
+      // float4 loads, four independent sums (the scalar loop was latency-bound: 76 dependent loads per lane)
+      const float4* arow = reinterpret_cast<const float4*>(m.a4inv32 + row * m.ld);
+      const long long q4 = n43 >> 2;
+      double s1 = 0.0, s2 = 0.0, s3 = 0.0;
+      for (long long j = lane; j < q4; j += 32) {
+        const float4 v = arow[j];
+        const double* r = m.r4 + 4 * j;
+        s += (double)v.x * r[0]; s1 += (double)v.y * r[1]; s2 += (double)v.z * r[2]; s3 += (double)v.w * r[3];
+      }
+      for (long long j = 4 * q4 + lane; j < n43; j += 32) s += (double)m.a4inv32[row * m.ld + j] * m.r4[j];
+      s += s1 + s2 + s3;
+    } else if (m.a4inv32) {
+      const float* arow = m.a4inv32 + row * m.ld;
+      for (long long j = lane; j < n43; j += 32) s += (double)arow[j] * m.r4[j];
+    } else {
+      const double* arow = m.a4inv + row * m.ld;
+      for (long long j = lane; j < n43; j += 32) s += arow[j] * m.r4[j];
+    }
+    for (int o = 16; o > 0; o >>= 1) s += __shfl_down_sync(0xffffffff, s, o);
+    if (lane == 0) m.z4[row] = s;
+  }
+  grid.sync();
+  mg_stamp(m.prof, 6);
+  // 6. y += T z4;  y2 = y + omega D2^-1 (rc - H2 y)
+  for (long long v = tid; v < m.n2; v += stride) {
+    double o[3];
+    ell_row(m.t_i, m.t_w, m.wt, m.z4, v, o);
+    for (int i = 0; i < 3; ++i) m.y[3 * v + i] += o[i];
+  }
+  grid.sync();
+  mg_stamp(m.prof, 7);
+  for_rows<G>(m.n2, tid, stride, [&](long long v, bool ok, int sub) {
+    double hy[3];
+    row_product_g<G>(m.vals2, m.rowptr2, m.cols2, nullptr, m.y, v, ok, sub, hy);
+    if (ok && sub == 0) {
+      double e[3], c[3];
+      for (int i = 0; i < 3; ++i) e[i] = m.rc[3 * v + i] - hy[i];
+      mv3(m.jinv2 + 9 * v, e, om, c);
+      for (int i = 0; i < 3; ++i) m.y2[3 * v + i] = m.y[3 * v + i] + c[i];
+    }
+  });
+  grid.sync();
+  mg_stamp(m.prof, 8);
+  // 7. xs += P y2;  out = xs + omega D^-1 (in - H xs)
+  for (long long v = tid; v < a.n; v += stride) {
+    double o[3];
+    ell_row(m.p_i, m.p_w, m.wp, m.y2, v, o);
+    for (int i = 0; i < 3; ++i) m.xs[3 * v + i] += o[i];
+  }
+  grid.sync();
+  mg_stamp(m.prof, 9);
+  for_rows<G>(a.n, tid, stride, [&](long long v, bool ok, int sub) {
+    double hx[3];
+    row_product_g<G>(a.vals, a.rowptr, a.cols, a.free, m.xs, v, ok, sub, hx);
+    if (ok && sub == 0) {
+      double e[3], c[3];
+      for (int i = 0; i < 3; ++i) e[i] = in[3 * v + i] - hx[i];
+      mv3(a.jinv + 9 * v, e, om, c);
+      for (int i = 0; i < 3; ++i) out[3 * v + i] = m.xs[3 * v + i] + c[i];
+    }
+  });
+  grid.sync();
+  mg_stamp(m.prof, 10);
+}
+
+__device__ __forceinline__ void vcycle(const PcgpArgs& a, cg::grid_group& grid, const double* in, double* out,
+                                       long long tid, long long stride) {
+  if (a.grp == 4) vcycle_t<4>(a, grid, in, out, tid, stride);
+  else vcycle_t<1>(a, grid, in, out, tid, stride);
+}
+
+// the preconditioner of pcgp_kernel: z = M in (block-Jacobi, pointwise) or one V-cycle; ends with a grid sync
+template <bool MG>
+__device__ __forceinline__ void precondition(const PcgpArgs& a, cg::grid_group& grid, const double* in, double* out,
+                                             long long tid, long long stride) {
+  if (MG) {
+    vcycle(a, grid, in, out, tid, stride);
+  } else {
+    for (long long v = tid; v < a.n; v += stride) precond_v(a, v, in, out);
+    grid.sync();
+  }
+}
+
 // S: [0..3] set 0, [4..7] set 1, [8] |r0|^2, [9] r0.z0
-__global__ void pcgp_kernel(PcgpArgs a) {
+// MG (tri_pcgp_mg, iteration 236): needs fullproj; the preconditioner is P V P
+template <bool MG>
+__device__ __forceinline__ void pcgp_kernel_t(PcgpArgs a) {
   cg::grid_group grid = cg::this_grid();
   a.T = a.counts[0];
   a.R = a.counts[1];
@@ -1173,8 +1482,7 @@ __global__ void pcgp_kernel(PcgpArgs a) {
     for (int i = 0; i < 3; ++i) a.tmp[3 * v + i] = a.r[3 * v + i];
   grid.sync();
   project_v(a, grid, a.tmp, tid, stride);
-  for (long long v = tid; v < a.n; v += stride) precond_v(a, v, a.tmp, a.z);
-  grid.sync();
+  precondition<MG>(a, grid, a.tmp, a.z, tid, stride);
   project_v(a, grid, a.z, tid, stride);  // z0 = P M P r0
   double bb = 0.0, rz0 = 0.0;
   for (long long v = tid; v < a.n; v += stride)
@@ -1199,7 +1507,17 @@ __global__ void pcgp_kernel(PcgpArgs a) {
       o[0] = o[1] = o[2] = 0.0;
     }
     double pap = 0.0;
-    if (a.noap) {
+    if (a.noap && a.grp == 4 && !a.vals32) {
+      for_rows<4>(a.n, tid, stride, [&](long long v, bool ok, int sub) {
+        double hp[3];
+        row_product_g<4>(a.vals, a.rowptr, a.cols, a.free, a.p, v, ok, sub, hp);
+        if (ok && sub == 0)
+          for (int i = 0; i < 3; ++i) {
+            a.ap[3 * v + i] = hp[i];
+            pap += a.p[3 * v + i] * hp[i];
+          }
+      });
+    } else if (a.noap) {
       for (long long v = tid; v < a.n; v += stride) {
         pcg_product(a, a.p, (int)v, a.ap + 3 * v);
         for (int i = 0; i < 3; ++i) pap += a.p[3 * v + i] * a.ap[3 * v + i];
@@ -1207,12 +1525,14 @@ __global__ void pcgp_kernel(PcgpArgs a) {
     } else {
       for (long long v = tid; v < a.n; v += stride) pcg_product(a, a.p, (int)v, a.ap + 3 * v);
       grid.sync();
+      if (MG) mg_stamp(a.mg.prof, 20);
       project_v(a, grid, a.ap, tid, stride);
       for (long long v = tid; v < a.n; v += stride)
         for (int i = 0; i < 3; ++i) pap += a.p[3 * v + i] * a.ap[3 * v + i];
     }
     grid_sum(pap, s);
     grid.sync();
+    if (MG) mg_stamp(a.mg.prof, 21);
     pap = s[0];
     const double alpha = pap > 0.0 ? rz / pap : 0.0;
     for (long long v = tid; v < a.n; v += stride) {
@@ -1224,15 +1544,17 @@ __global__ void pcgp_kernel(PcgpArgs a) {
       }
       // r = r - alpha P(H p) stays in the null space: the projection before the preconditioner is the identity
       // in exact arithmetic, and each one costs two grid syncs (iteration 193)
-      if (!a.fullproj && !a.noap) precond_v(a, v, a.r, a.z);
+      if (!MG && !a.fullproj && !a.noap) precond_v(a, v, a.r, a.z);
     }
     grid.sync();
+    if (MG) mg_stamp(a.mg.prof, 22);
     if (a.fullproj || a.noap) {
       project_v(a, grid, a.tmp, tid, stride);
-      for (long long v = tid; v < a.n; v += stride) precond_v(a, v, a.tmp, a.z);
-      grid.sync();
+      if (MG) mg_stamp(a.mg.prof, 30);
+      precondition<MG>(a, grid, a.tmp, a.z, tid, stride);
     }
     project_v(a, grid, a.z, tid, stride);
+    if (MG) mg_stamp(a.mg.prof, 31);
     double rzn = 0.0, rr = 0.0;
     for (long long v = tid; v < a.n; v += stride)
       for (int i = 0; i < 3; ++i) {
@@ -1244,6 +1566,7 @@ __global__ void pcgp_kernel(PcgpArgs a) {
     grid_sum(rzn, s + 1);
     grid_sum(rr, s + 2);
     grid.sync();
+    if (MG) mg_stamp(a.mg.prof, 23);
     const double rz_new = pap > 0.0 ? s[1] : 0.0;
     rnorm = sqrt(s[2]);
     const double beta = rz_new / (rz > 0.0 ? rz : 1.0);
@@ -1252,9 +1575,13 @@ __global__ void pcgp_kernel(PcgpArgs a) {
     rz = rz_new;
     ++k;
     grid.sync();
+    if (MG) mg_stamp(a.mg.prof, 24);
   }
   if (tid == 0) a.iters[0] = k;
 }
+
+__global__ void pcgp_kernel(PcgpArgs a) { pcgp_kernel_t<false>(a); }
+__global__ void pcgp_mg_kernel(PcgpArgs a) { pcgp_kernel_t<true>(a); }
 
 
 // ---- projected PCG with 5 grid syncs per iteration (iteration 210, opt-in DIFF_VBD_PCGP_SYNC5) -----------------
@@ -1283,7 +1610,8 @@ __device__ __forceinline__ double warp_corr(const PcgpArgs& a, int j, bool ok, c
   return mine;
 }
 
-__global__ void pcgp5_kernel(PcgpArgs a) {
+template <bool MG>
+__device__ __forceinline__ void pcgp5_kernel_t(PcgpArgs a) {
   cg::grid_group grid = cg::this_grid();
   a.T = a.counts[0];
   a.R = a.counts[1];
@@ -1298,8 +1626,7 @@ __global__ void pcgp5_kernel(PcgpArgs a) {
   grid.sync();
   for (long long t = tid; t < a.T; t += stride) a.tinv[a.idx[t]] = (int)t;
   project_v(a, grid, a.r, tid, stride);  // r0 = P b (its first sync also orders the tinv writes)
-  for (long long v = tid; v < a.n; v += stride) precond_v(a, v, a.r, a.z);
-  grid.sync();
+  precondition<MG>(a, grid, a.r, a.z, tid, stride);
   project_v(a, grid, a.z, tid, stride);  // z0 = P M P r0 (r0 is projected)
   double bb = 0.0, rz0 = 0.0;
   for (long long v = tid; v < a.n; v += stride)
@@ -1341,13 +1668,26 @@ __global__ void pcgp5_kernel(PcgpArgs a) {
         a.x[3 * v + i] += alpha * a.p[3 * v + i];
         rn[3 * v + i] = rc[3 * v + i] - alpha * a.ap[3 * v + i];
       }
-    for (long long r = tid; r < a.R; r += stride) {
-      double s = 0.0;
-      for (int t = 0; t < a.T; ++t) {
-        const int j = a.idx[t];
-        s += a.q[(long long)t * a.Rp + r] * (rc[j] - alpha * a.ap[j]);
+    if (a.wproj) {  // warp per column, lanes over t (iteration 237; serial over t: 128 threads busy at R = 128)
+      const int ln = threadIdx.x & 31;
+      for (long long r = tid >> 5; r < a.R; r += stride >> 5) {
+        double s = 0.0;
+        for (int t = ln; t < a.T; t += 32) {
+          const int j = a.idx[t];
+          s += a.q[(long long)t * a.Rp + r] * (rc[j] - alpha * a.ap[j]);
+        }
+        for (int o = 16; o > 0; o >>= 1) s += __shfl_down_sync(0xffffffffu, s, o);
+        if (ln == 0) a.w[r] = s;
       }
-      a.w[r] = s;
+    } else {
+      for (long long r = tid; r < a.R; r += stride) {
+        double s = 0.0;
+        for (int t = 0; t < a.T; ++t) {
+          const int j = a.idx[t];
+          s += a.q[(long long)t * a.Rp + r] * (rc[j] - alpha * a.ap[j]);
+        }
+        a.w[r] = s;
+      }
     }
     grid.sync();
     // B: tmp = P rn per node, |P rn|^2, z = M tmp (before its projection)
@@ -1365,14 +1705,25 @@ __global__ void pcgp5_kernel(PcgpArgs a) {
           rr += t * t;
         }
       }
-      if (ok) precond_v(a, v, a.tmp, a.z);
+      if (!MG && ok) precond_v(a, v, a.tmp, a.z);
     }
     grid.sync();
+    if (MG) vcycle(a, grid, a.tmp, a.z, tid, stride);  // z = V P rn (ends with a sync)
     // C: w2 = Q^T z[idx]
-    for (long long r = tid; r < a.R; r += stride) {
-      double s = 0.0;
-      for (int t = 0; t < a.T; ++t) s += a.q[(long long)t * a.Rp + r] * a.z[a.idx[t]];
-      a.w2[r] = s;
+    if (a.wproj) {
+      const int ln = threadIdx.x & 31;
+      for (long long r = tid >> 5; r < a.R; r += stride >> 5) {
+        double s = 0.0;
+        for (int t = ln; t < a.T; t += 32) s += a.q[(long long)t * a.Rp + r] * a.z[a.idx[t]];
+        for (int o = 16; o > 0; o >>= 1) s += __shfl_down_sync(0xffffffffu, s, o);
+        if (ln == 0) a.w2[r] = s;
+      }
+    } else {
+      for (long long r = tid; r < a.R; r += stride) {
+        double s = 0.0;
+        for (int t = 0; t < a.T; ++t) s += a.q[(long long)t * a.Rp + r] * a.z[a.idx[t]];
+        a.w2[r] = s;
+      }
     }
     if (a.R > 0) grid.sync();
     // D: z = P z, r.z
@@ -1402,9 +1753,7 @@ __global__ void pcgp5_kernel(PcgpArgs a) {
     if (!(rnorm > rtol * bnorm && k < a.maxiter && rz > 0.0)) break;
     // E: Hz, then p = z + beta p, Hp = Hz + beta Hp, p.Hp
     double papn = 0.0;
-    for (long long v = tid; v < a.n; v += stride) {
-      double hz[3];
-      pcg_product(a, a.z, (int)v, hz);
+    auto upd = [&](long long v, const double* hz) {
       for (int i = 0; i < 3; ++i) {
         const double pn = a.z[3 * v + i] + beta * a.p[3 * v + i];
         const double apn = hz[i] + beta * a.ap[3 * v + i];
@@ -1412,12 +1761,28 @@ __global__ void pcgp5_kernel(PcgpArgs a) {
         a.ap[3 * v + i] = apn;
         papn += pn * apn;
       }
+    };
+    if (a.grp == 4 && !a.vals32) {
+      for_rows<4>(a.n, tid, stride, [&](long long v, bool ok, int sub) {
+        double hz[3];
+        row_product_g<4>(a.vals, a.rowptr, a.cols, a.free, a.z, v, ok, sub, hz);
+        if (ok && sub == 0) upd(v, hz);
+      });
+    } else {
+      for (long long v = tid; v < a.n; v += stride) {
+        double hz[3];
+        pcg_product(a, a.z, (int)v, hz);
+        upd(v, hz);
+      }
     }
     grid_sum(papn, sk + 2);
     grid.sync();
   }
   if (tid == 0) a.iters[0] = k;
 }
+
+__global__ void pcgp5_kernel(PcgpArgs a) { pcgp5_kernel_t<false>(a); }
+__global__ void pcgp5_mg_kernel(PcgpArgs a) { pcgp5_kernel_t<true>(a); }
 
 static ffi::Error PcgpImpl(cudaStream_t stream, int32_t maxiter, ffi::Buffer<ffi::F64> rtol, ffi::Buffer<ffi::S32> counts,
                            ffi::Buffer<ffi::F64> b, ffi::Buffer<ffi::F64> vals, ffi::Buffer<ffi::S32> rowptr,
@@ -1433,6 +1798,8 @@ static ffi::Error PcgpImpl(cudaStream_t stream, int32_t maxiter, ffi::Buffer<ffi
   a.wproj = wproj ? 1 : 0;
   a.n = (int)free.element_count();
   a.maxiter = maxiter;
+  static const int grp = getenv("DIFF_VBD_PCGP_GRP") ? atoi(getenv("DIFF_VBD_PCGP_GRP")) : 1;  // opt-in (iteration 237)
+  a.grp = grp;
   // opt-in (DIFF_VBD_PCGP_LEAN=1): not faster beyond the run-to-run spread in the window (iteration 193)
   static const bool lean = getenv("DIFF_VBD_PCGP_LEAN") != nullptr;
   a.fullproj = lean ? 0 : 1;
@@ -1497,6 +1864,171 @@ XLA_FFI_DEFINE_HANDLER_SYMBOL(TriPcgp, PcgpImpl,
                                   .Ret<ffi::Buffer<ffi::S32>>()
                                   .Ret<ffi::Buffer<ffi::F64>>(),
                               {ffi::Traits::kCmdBufferCompatible});
+
+// tri_pcgp_mg (iteration 236): tri_pcgp's projected PCG (fullproj, noap as the default) preconditioned by one fused
+// V-cycle per iteration (pcgp_mg_kernel). Extra inputs: the 2h operator (vals2, rowptr2, cols2, jinv2), the four
+// transfers as padded rows (index, weight) and the dense 4h inverse. ``mgwork``: 6n + 12 n2 + 6 n4 doubles, + 64 for
+// the phase timer.
+static ffi::Error PcgpMgImpl(cudaStream_t stream, int32_t maxiter, double omega, int32_t n4, ffi::Buffer<ffi::F64> rtol,
+                             ffi::Buffer<ffi::S32> counts, ffi::Buffer<ffi::F64> b, ffi::Buffer<ffi::F64> vals,
+                             ffi::Buffer<ffi::S32> rowptr, ffi::Buffer<ffi::S32> cols, ffi::Buffer<ffi::F64> jinv,
+                             ffi::Buffer<ffi::F64> free, ffi::Buffer<ffi::S32> idx, ffi::Buffer<ffi::F64> q,
+                             ffi::Buffer<ffi::F64> vals2, ffi::Buffer<ffi::S32> rowptr2, ffi::Buffer<ffi::S32> cols2,
+                             ffi::Buffer<ffi::F64> jinv2, ffi::Buffer<ffi::S32> p_i, ffi::Buffer<ffi::F64> p_w,
+                             ffi::Buffer<ffi::S32> pt_i, ffi::Buffer<ffi::F64> pt_w, ffi::Buffer<ffi::S32> t_i,
+                             ffi::Buffer<ffi::F64> t_w, ffi::Buffer<ffi::S32> tt_i, ffi::Buffer<ffi::F64> tt_w,
+                             ffi::Buffer<ffi::F64> a4inv, ffi::Buffer<ffi::F32> a4inv32, ffi::ResultBuffer<ffi::F64> x,
+                             ffi::ResultBuffer<ffi::S32> iters, ffi::ResultBuffer<ffi::F64> work,
+                             ffi::ResultBuffer<ffi::F64> mgwork) {
+  PcgpArgs a;
+  a.vals32 = nullptr;
+  a.wproj = 1;
+  a.n = (int)free.element_count();
+  a.maxiter = maxiter;
+  static const int grp = getenv("DIFF_VBD_PCGP_GRP") ? atoi(getenv("DIFF_VBD_PCGP_GRP")) : 1;
+  a.grp = grp;
+  a.fullproj = 1;
+  static const bool fullap = getenv("DIFF_VBD_PCGP_FULLAP") != nullptr;
+  a.noap = fullap ? 0 : 1;
+  a.rtol = rtol.typed_data();
+  a.counts = counts.typed_data();
+  a.T = a.R = 0;
+  const long long tp = (long long)idx.element_count();
+  a.Rp = tp > 0 ? (int)(q.element_count() / tp) : 0;
+  a.b = b.typed_data(); a.vals = vals.typed_data(); a.jinv = jinv.typed_data(); a.free = free.typed_data();
+  a.q = q.typed_data(); a.rowptr = rowptr.typed_data(); a.cols = cols.typed_data(); a.idx = idx.typed_data();
+  a.x = x->typed_data();
+  double* wk = work->typed_data();
+  const long long n3 = 3LL * a.n;
+  a.r = wk; a.z = wk + n3; a.p = wk + 2 * n3; a.ap = wk + 3 * n3; a.tmp = wk + 4 * n3; a.S = wk + 5 * n3;
+  a.w = wk + 5 * n3 + 16;
+  a.w2 = a.w + a.Rp; a.r2 = a.w2 + a.Rp; a.tinv = reinterpret_cast<int*>(a.r2 + n3);
+  a.iters = iters->typed_data();
+  MgArgs& m = a.mg;
+  m.n2 = (int)(jinv2.element_count() / 9);
+  const bool inv32 = a4inv32.element_count() > 0;
+  const long long ninv = inv32 ? (long long)a4inv32.element_count() : (long long)a4inv.element_count();
+  const long long n43 = 3LL * n4;
+  if (n4 <= 0 || ninv % n43 != 0 || ninv / n43 < n43 || m.n2 == 0 || a.n == 0)
+    return ffi::Error(ffi::ErrorCode::kInvalidArgument, "tri_pcgp_mg: bad multigrid shapes");
+  m.n4 = n4;
+  m.ld = ninv / n43;
+  m.wp = (int)(p_i.element_count() / a.n);
+  m.wpt = (int)(pt_i.element_count() / m.n2);
+  m.wt = (int)(t_i.element_count() / m.n2);
+  m.wtt = (int)(tt_i.element_count() / m.n4);
+  m.omega = omega;
+  m.vals2 = vals2.typed_data(); m.jinv2 = jinv2.typed_data(); m.a4inv = a4inv.typed_data();
+  m.a4inv32 = inv32 ? a4inv32.typed_data() : nullptr;
+  m.rowptr2 = rowptr2.typed_data(); m.cols2 = cols2.typed_data();
+  m.p_i = p_i.typed_data(); m.pt_i = pt_i.typed_data(); m.t_i = t_i.typed_data(); m.tt_i = tt_i.typed_data();
+  m.p_w = p_w.typed_data(); m.pt_w = pt_w.typed_data(); m.t_w = t_w.typed_data(); m.tt_w = tt_w.typed_data();
+  double* mw = mgwork->typed_data();
+  const long long c3 = 3LL * m.n2, f3 = 3LL * m.n4;
+  m.xs = mw; m.t = mw + n3; m.rc = mw + 2 * n3; m.y = m.rc + c3; m.y2 = m.y + c3; m.t2 = m.y2 + c3;
+  m.r4 = m.t2 + c3; m.z4 = m.r4 + f3;
+  static const bool prof = getenv("DIFF_VBD_PCGP_MG_PROF") != nullptr;
+  m.prof = nullptr;
+  if (prof && (long long)mgwork->element_count() >= 2 * n3 + 4 * c3 + 2 * f3 + 64) {
+    m.prof = reinterpret_cast<unsigned long long*>(m.z4 + f3);
+    cudaMemsetAsync(m.prof, 0, 64 * sizeof(unsigned long long), stream);
+  }
+  cudaMemsetAsync(a.S, 0, 16 * sizeof(double), stream);
+  int device, sms, per_sm;
+  cudaGetDevice(&device);
+  cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, device);
+  const int tpb = 256;
+  // DIFF_VBD_PCGP_MG_SYNC5: the 5-sync skeleton of pcgp5 (projections fused per node; 3 syncs fewer per iteration)
+  static const bool sync5 = getenv("DIFF_VBD_PCGP_MG_SYNC5") != nullptr;
+  const void* kern = sync5 ? (const void*)pcgp5_mg_kernel : (const void*)pcgp_mg_kernel;
+  cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, kern, tpb, 0);
+  int blocks = sms * per_sm;
+  const long long need = (a.n + tpb - 1) / tpb;
+  const long long need_t = (32LL * tp + tpb - 1) / tpb;
+  const long long need_4 = (32LL * n43 + tpb - 1) / tpb;  // a warp per row of the dense 4h inverse
+  long long want = need > need_t ? need : need_t;
+  if (need_4 > want) want = need_4;
+  if (want < blocks) blocks = want > 0 ? (int)want : 1;
+  void* params[] = {&a};
+  // DIFF_VBD_PCGP_MG_L2PIN (opt-in, iteration 237): keep A4^-1 in L2 with an access-policy window on the launch. The
+  // dense 4h product read it from DRAM every cycle (26 us at h = 1/32 for 24 MB in float32): the fine and coarse
+  // values and vectors evict it between cycles. Launched by cudaLaunchKernelEx so the window and the cooperative
+  // attribute are kernel-node attributes (kept by CUDA-graph capture).
+  static const bool l2pin = getenv("DIFF_VBD_PCGP_MG_L2PIN") != nullptr;
+  cudaError_t err;
+  if (l2pin) {
+    static size_t persist = 0, maxwin = 0;
+    if (persist == 0) {
+      int p_ = 0, w_ = 0;
+      cudaDeviceGetAttribute(&p_, cudaDevAttrMaxPersistingL2CacheSize, device);
+      cudaDeviceGetAttribute(&w_, cudaDevAttrMaxAccessPolicyWindowSize, device);
+      persist = (size_t)p_;
+      maxwin = (size_t)w_;
+      cudaDeviceSetLimit(cudaLimitPersistingL2CacheSize, persist);
+    }
+    const size_t bytes = (size_t)ninv * (inv32 ? sizeof(float) : sizeof(double));
+    const size_t win = bytes < maxwin ? bytes : maxwin;
+    cudaLaunchAttribute attrs[2];
+    attrs[0].id = cudaLaunchAttributeCooperative;
+    attrs[0].val.cooperative = 1;
+    attrs[1].id = cudaLaunchAttributeAccessPolicyWindow;
+    attrs[1].val.accessPolicyWindow.base_ptr = inv32 ? (void*)m.a4inv32 : (void*)m.a4inv;
+    attrs[1].val.accessPolicyWindow.num_bytes = win;
+    attrs[1].val.accessPolicyWindow.hitRatio = win > 0 ? (float)(persist < win ? (double)persist / win : 1.0) : 0.0f;
+    attrs[1].val.accessPolicyWindow.hitProp = cudaAccessPropertyPersisting;
+    attrs[1].val.accessPolicyWindow.missProp = cudaAccessPropertyStreaming;
+    cudaLaunchConfig_t cfg = {};
+    cfg.gridDim = dim3(blocks);
+    cfg.blockDim = dim3(tpb);
+    cfg.dynamicSmemBytes = 0;
+    cfg.stream = stream;
+    cfg.attrs = attrs;
+    cfg.numAttrs = 2;
+    err = cudaLaunchKernelExC(&cfg, kern, params);
+  } else {
+    err = cudaLaunchCooperativeKernel((void*)kern, blocks, tpb, params, 0, stream);
+  }
+  if (err == cudaSuccess) err = cudaGetLastError();
+  if (err != cudaSuccess) return ffi::Error(ffi::ErrorCode::kInternal, cudaGetErrorString(err));
+  return ffi::Error::Success();
+}
+
+XLA_FFI_DEFINE_HANDLER_SYMBOL(TriPcgpMg, PcgpMgImpl,
+                              ffi::Ffi::Bind()
+                                  .Ctx<ffi::PlatformStream<cudaStream_t>>()
+                                  .Attr<int32_t>("maxiter")
+                                  .Attr<double>("omega")
+                                  .Attr<int32_t>("n4")
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::S32>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F64>>()
+                                  .Arg<ffi::Buffer<ffi::F32>>()
+                                  .Ret<ffi::Buffer<ffi::F64>>()
+                                  .Ret<ffi::Buffer<ffi::S32>>()
+                                  .Ret<ffi::Buffer<ffi::F64>>()
+                                  .Ret<ffi::Buffer<ffi::F64>>(),
+                              {ffi::Traits::kCmdBufferCompatible});
+
 
 // ---- constraint blocks: sum_m w_m (J_m^T n_m)(n_m^T J_m) for listed constraint points (padded with w = 0) -------
 __global__ void cblocks_kernel(const int* pts, const double* nrm, const double* wgt, int m, const int* knodes,

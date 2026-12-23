@@ -160,3 +160,12 @@ Stop and report:
   - On the gyroid, equal physical accuracy is now measured over steps 0–20 (t ≤ 20 dt = 1/3 s). Iteration 180 found that the nested 16/32/64 series converges there, with ratios ~1.7–2 per halving, but not after step ~30, where the contact sequence changes with h.
   - The reference is h = 1/64 (`rob_gyroid64`). The quantities are the COM trajectory over steps 0–20 and the probe field at step 20; the step-60 probes are dropped. Its uncertainty is the Richardson estimate from the 16/32/64 series over the same window.
   - Every gyroid comparison uses the same window, the `newton_mk` tet side included. The bowl and drop scenes keep their full-length yardsticks.
+- 2026-12-19 (user, earlier the same day, after iteration 196): "linbox01 is free right now." The user chose "Yes, while it stays idle". All compute and timings run on linbox01 while it stays idle: never linbox03, avoid linbox02. If another user's job appears on linbox01, stop launching and report. Timings never mix hosts in one table.
+- 2026-12-19 (user, loop prompt after iteration 218): **priority order within P2 track (b) and the later phases.**
+  a. Incremental working-set factorisation (P2 (b), next): reuse the pivoted factor across pure-add rounds instead of refactoring. First measure the share of pure-add rounds and the factorisation work they would avoid (iteration 219).
+  b. Geometric multigrid preconditioning (P2 (b)): a coarse correction in the PCG from the nested trilinear spaces. The transfer operators are defined per material piece, so duplicated nodes are never coupled across pieces. Compare against block-Jacobi per CG iteration and per window.
+  c. Adaptive continuous feasibility certification (P2 (b), feeding P4): subdivide material patches only where their current or swept convex hulls cannot be separated from the collider, instead of generating guards uniformly. The dense audit must stay at zero penetration, and the argument goes into `feasibility.md` for the P4 proof.
+  d. Deformable–deformable contact and self-contact (P3): continuous DAT between two deforming bodies and within one, forward maps only, never χ⁻¹.
+  e. Differentiable gyroid design (P5): optimise wall thickness, period or spatial grading through the mechanics, without remeshing.
+  - No phase gate is skipped to reach a later item. Items of later phases are noted and wait for their phase.
+  - Every change must keep the bowl and gyroid audits at zero penetration.
