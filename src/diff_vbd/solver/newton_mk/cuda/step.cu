@@ -696,6 +696,10 @@ __global__ void step_kernel(SA a) {
   // margin = d_hat it also stays outside the contact energy's range, so the energy the line search
   // compares misses no term. margin = prm[24] (0: the cap is half the radius).
   const double cap_limit = 0.5 * relax * fmax(qr - prm[24], 0.0);
+  // prm[25] != 0: the cap shortens an update as a whole (every vertex by the factor the furthest
+  // one needs), which keeps the update on the line the search tested and moves a body in flight
+  // without distorting it. 0: each vertex is clipped by itself.
+  const bool cap_uniform = prm[25] != 0.0 && a.has_pairs && P.enabled;
 
   pbc::Args pa;
   pa.n = a.n; pa.nt = a.nt; pa.np = 0; pa.k = a.k; pa.m = a.m; pa.max_cg = a.max_cg; pa.nnz = a.nnz;
@@ -811,6 +815,7 @@ __global__ void step_kernel(SA a) {
     if (tid == 0) {
       for (int i = 0; i < 6; ++i) a.S[i] = 0.0;
       for (int i = 8; i < 16; ++i) a.S[i] = 0.0;
+      a.S[6] = 0.0;  // furthest truncated move of the pass (cap_uniform), as a bit pattern
       a.u64[3] = bits(inf_d());
     }
     for (long long i = sid; i < 2LL * a.m; i += stride) a.rc[i] = 0.0;
@@ -1195,6 +1200,19 @@ __global__ void step_kernel(SA a) {
       grid.sync();
       MARK(11);
     }
+    double shrink = 1.0;
+    if (cap_uniform) {
+      double furthest = 0.0;
+      for (long long v = sid; v < a.n; v += stride) {
+        const double* dp = a.disp + 3 * v;
+        const double r = fmin(fmax(a.ratios[v], 0.0), 1.0);
+        furthest = fmax(furthest, r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]));
+      }
+      if (furthest > 0.0) atomicMax(reinterpret_cast<unsigned long long*>(a.S + 6), bits(furthest));
+      grid.sync();
+      const double reached = a.S[6];
+      shrink = reached > cap_limit ? cap_limit / reached : 1.0;
+    }
     {
       // ``cut`` splits into two disjoint counts: vertices DAT held back from a collider or a pair
       // (whatever the travel cap did after that), and vertices only the travel cap held back, which
@@ -1205,7 +1223,9 @@ __global__ void step_kernel(SA a) {
         double r = fmin(fmax(a.ratios[v], 0.0), 1.0);
         if (!P.enabled) r = 1.0;
         const bool by_contact = r < 1.0;
-        if (a.has_pairs) {
+        if (cap_uniform) {
+          r *= shrink;
+        } else if (a.has_pairs) {
           double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
           double scale = len > cap_limit ? cap_limit / (len > 0.0 ? len : 1.0) : 1.0;
           if (!P.enabled) scale = 1.0;
@@ -1318,7 +1338,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
     if (info->element_count() != 8) return ffi::Error::InvalidArgument("step: info must hold 8 values");
   }
   a.law_kind = law_kind; a.tstride = law_kind ? LAW_STATE : SNH_STATE; a.law = law.typed_data();
-  if (prm.element_count() != 25) return ffi::Error::InvalidArgument("step: 25 parameters expected");
+  if (prm.element_count() != 26) return ffi::Error::InvalidArgument("step: 26 parameters expected");
   if (guess.element_count() != x0.element_count()) return ffi::Error::InvalidArgument("step: guess must have x0's shape");
   if (has_pairs && (table <= 0 || (table & (table - 1)))) return ffi::Error::InvalidArgument("step: table must be a power of two");
   if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != 16LL * a.nt ||

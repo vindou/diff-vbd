@@ -226,7 +226,8 @@ class NewtonMkSolver:
                                      probe_separations=o.probe_separations, forcing=o.forcing, max_cg=o.max_cg,
                                      max_backtracks=o.max_backtracks, stall_passes=o.stall_passes,
                                      stop_ratio=o.stop_ratio, round_off_ratio=o.round_off_ratio,
-                                     stop_absolute=o.stop_absolute, cap_margin_factor=o.cap_margin_factor)
+                                     stop_absolute=o.stop_absolute, cap_margin_factor=o.cap_margin_factor,
+                                     cap_uniform=o.cap_mode == "uniform")
 
     def _device(self, problem, dtype) -> dict:
         d_hat = float(problem.contact.params.d_hat)

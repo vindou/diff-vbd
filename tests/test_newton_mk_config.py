@@ -68,6 +68,7 @@ class SelectionTests(unittest.TestCase):
             ({"adaptive_radius_passes": -1.0}, "adaptive_radius_passes"),
             ({"adaptive_radius_passes": 4.0, "query_radius_max_factor": 1.0}, "query_radius_max_factor"),
             ({"cap_margin_factor": 1.5}, "cap_margin_factor"),
+            ({"cap_mode": "body"}, "cap_mode"),
         ):
             with self.assertRaisesRegex(ValueError, pattern, msg=str(block)):
                 _parse_solver_config({**BASE, "type": "newton_mk", "newton_mk": block})

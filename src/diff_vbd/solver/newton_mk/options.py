@@ -15,6 +15,7 @@ Three of them were chosen per scene there:
 from dataclasses import dataclass, fields
 
 INITIAL_GUESSES = ("previous", "adaptive")
+CAP_MODES = ("vertex", "uniform")
 ON_NOT_CONVERGED = ("raise", "accept")
 
 #: Free-residual ratio below which the implicit step gradient is trusted.
@@ -42,6 +43,11 @@ class NewtonMkOptions:
     #: during an update whose line search did not hold its term. With 1 such a pair also stays outside
     #: ``d_hat``, so the energy of every accepted update is complete, at the price of a shorter cap.
     cap_margin_factor: float = 0.0
+    #: How the travel cap shortens an update (experimental). ``"vertex"``: every vertex that would
+    #: travel further than the cap is clipped by itself, so vertices of one body can be shortened by
+    #: different factors. ``"uniform"``: the whole update is shortened by the factor its furthest
+    #: vertex needs, which stays on the line the line search tested.
+    cap_mode: str = "vertex"
     #: Room, in separations, within which a vertex counts as resting on an analytic collider
     #: (the "tight" contact frame of the table).
     near_separations: float = 0.1
@@ -120,6 +126,8 @@ class NewtonMkOptions:
                 f"query_radius_factor ({self.query_radius_factor})")
         if not 0.0 < self.gap_fraction < 1.0:
             raise ValueError("solver.newton_mk.gap_fraction must satisfy 0 < gap_fraction < 1")
+        if self.cap_mode not in CAP_MODES:
+            raise ValueError(f"solver.newton_mk.cap_mode must be one of {CAP_MODES}, got {self.cap_mode!r}")
         if self.initial_guess not in INITIAL_GUESSES:
             raise ValueError(f"solver.newton_mk.initial_guess must be one of {INITIAL_GUESSES}, got {self.initial_guess!r}")
         if self.on_not_converged not in ON_NOT_CONVERGED:

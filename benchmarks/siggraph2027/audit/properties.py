@@ -8,10 +8,15 @@ are measured separately:
 
 - feasibility: ``collision.audit_swept`` (the auditor);
 - descent: ``energies`` evaluates the step's incremental potential at both ends of an update with
-  the complete pair set of each end (every pair within ``d_hat`` there), and at the end with the
-  pair set of the update's start within the solver's radius, which is what the line search could see;
-- convergence: ``residuals`` measures the gradient at a step's final state with a pair set detected
-  there, to compare with the residual and threshold the kernel reported.
+  one complete pair set, and at the end with the pair set of the update's start within the solver's
+  radius, which is what the line search could see;
+- convergence: ``residuals`` measures the gradient at a step's final state with a complete pair set,
+  to compare with the residual and threshold the kernel reported.
+
+A pair set is complete for a position when it holds every pair whose term can be non-zero there:
+the pairs within ``d_hat`` at the position (the contact energy) and the pairs within ``d_hat`` at the
+step's start (lagged friction acts through the normal force a pair had there, however far apart the
+pair is now). The complete set of an update is the union over its two ends and the step's start.
 
 ``activation_entries`` counts, with the auditor's own distance code, the pairs within ``d_hat`` at an
 update's end and those among them that were beyond the solver's radius at its start.
@@ -84,25 +89,53 @@ class Evaluator:
 
         self._residual = residual
 
-    def pairs(self, positions, radius):
-        detected = self.detect(self.problem, positions, radius, self.capacity)
-        count = int(np.asarray(detected.contact.state.pair_valid).sum())
-        if count >= self.capacity:
-            raise RuntimeError(f"properties: host detection filled its buffer ({count} pairs)")
-        return detected, count
+    def pairs(self, queries):
+        """The problem with the union of the pairs within ``radius`` of ``positions`` over ``queries``."""
+        import dataclasses
+
+        import jax.numpy as jnp
+
+        from diff_vbd.model import ContactState
+
+        found = []
+        for positions, radius in queries:
+            state = self.detect(self.problem, positions, radius, self.capacity).contact.state
+            valid = np.asarray(state.pair_valid)
+            if int(valid.sum()) >= self.capacity:
+                raise RuntimeError(f"properties: host detection filled its buffer ({int(valid.sum())} pairs)")
+            found.append(np.concatenate([np.asarray(state.pair_type)[valid, None], np.asarray(state.pair_vertices)[valid]], axis=1))
+        rows = np.unique(np.concatenate(found, axis=0), axis=0)
+        if len(rows) > self.capacity:
+            raise RuntimeError(f"properties: the union of pair sets ({len(rows)}) exceeds the buffer")
+        vertices = np.zeros((self.capacity, 4), dtype=np.int32)
+        kinds = np.zeros((self.capacity,), dtype=np.int32)
+        valid = np.zeros((self.capacity,), dtype=bool)
+        vertices[:len(rows)], kinds[:len(rows)], valid[:len(rows)] = rows[:, 1:], rows[:, 0], True
+        old = self.problem.contact.state
+        state = ContactState(pair_vertices=jnp.asarray(vertices), pair_type=jnp.asarray(kinds), pair_valid=jnp.asarray(valid),
+                             incident_contacts=jnp.zeros_like(old.incident_contacts),
+                             incident_contact_mask=jnp.zeros_like(old.incident_contact_mask))
+        radius = max(radius for _, radius in queries)
+        ccd = dataclasses.replace(self.problem.contact.ccd,
+                                  detection_band=jnp.asarray(radius, dtype=self.problem.contact.ccd.slack.dtype))
+        contact = dataclasses.replace(self.problem.contact, state=state, ccd=ccd)
+        return dataclasses.replace(self.problem, contact=contact), len(rows)
 
     def energies(self, before, after, target, start, radius) -> dict:
         """Energies of one update. ``radius``: the solver's query radius in that step."""
-        at_before, _ = self.pairs(before, self.d_hat)
-        at_after, _ = self.pairs(after, self.d_hat)
-        seen, _ = self.pairs(before, radius)
-        e0 = float(self.energy(at_before, before, target, start))
-        e1 = float(self.energy(at_after, after, target, start))
+        complete, count = self.pairs([(before, self.d_hat), (after, self.d_hat), (start, self.d_hat)])
+        seen, _ = self.pairs([(before, radius)])
+        e0 = float(self.energy(complete, before, target, start))
+        e1 = float(self.energy(complete, after, target, start))
         e1_seen = float(self.energy(seen, after, target, start))
-        return dict(energy_before=e0, energy_after=e1, energy_after_seen=e1_seen)
+        return dict(energy_before=e0, energy_after=e1, energy_after_seen=e1_seen, complete_pairs=count)
 
     def residuals(self, position, target, start, radius) -> dict:
-        detected, count = self.pairs(position, radius)
-        gradient_rms, free = self._residual(detected, position, target, start, radius)
+        """The reference residual at a step's end with a complete pair set, and with the pair set a
+        detection at the solver's radius gives there (what the kernel's last stop test held)."""
+        complete, count = self.pairs([(position, max(radius, self.d_hat)), (start, self.d_hat)])
+        gradient_rms, free = self._residual(complete, position, target, start, radius)
+        local, _ = self.pairs([(position, radius)])
+        _, free_local = self._residual(local, position, target, start, radius)
         return dict(reference_gradient_rms=float(gradient_rms), reference_free_residual=float(free),
-                    reference_pairs=count)
+                    reference_free_residual_local_pairs=float(free_local), reference_pairs=count)

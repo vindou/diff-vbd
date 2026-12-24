@@ -66,6 +66,8 @@ class KernelSettings:
     #: Length, in units of ``contact.d_hat``, taken off the query radius before the travel cap is
     #: made from it (``NewtonMkOptions.cap_margin_factor``).
     cap_margin_factor: float = 0.0
+    #: The travel cap shortens the whole update by one factor (``NewtonMkOptions.cap_mode: uniform``).
+    cap_uniform: bool = False
 
 
 class KernelResult(NamedTuple):
@@ -152,7 +154,7 @@ def make_step(detector, settings: KernelSettings):
             problem.solver.eps, settings.near_separations, settings.probe_separations,
             LINE_SEARCH_ARMIJO, LINE_SEARCH_ROUNDING_ULP, STALL_IMPROVEMENT, STALL_RESOLUTION_ULP,
             settings.stop_ratio, settings.round_off_ratio, settings.stop_absolute,
-            settings.cap_margin_factor * p.d_hat)])
+            settings.cap_margin_factor * p.d_hat, 1.0 if settings.cap_uniform else 0.0)])
         free = jnp.logical_not(problem.boundary_conditions.dirichlet_component_mask)
         free = jnp.broadcast_to(free if free.ndim == 2 else free[:, None], (n, 3)).astype(f64)
         m = space["C"].shape[0]
