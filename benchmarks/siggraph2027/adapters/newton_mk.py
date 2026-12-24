@@ -85,7 +85,7 @@ def _status(report, options) -> str:
     return "error"
 
 
-def free_rollout(scene: CanonicalScene, config: dict, run_id: str, emit, trajectory=None) -> dict:
+def free_rollout(scene: CanonicalScene, config: dict, run_id: str, emit, trajectory=None, workdir=None) -> dict:
     """Run the protocol; ``emit(record)`` receives every timestep record. Returns per-repetition setup facts."""
     import jax
 

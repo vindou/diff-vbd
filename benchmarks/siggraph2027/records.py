@@ -28,12 +28,15 @@ STATUSES = (
     "contact_buffer_overflow",
     "invalid_geometry",
     "inactive",
+    "not_reported",         # the solver (an external baseline) does not say why its step ended
     "error",                # anything else; the record's ``error`` field has the message
 )
 
 #: Statuses that count as a successful step for timing to tolerance. ``roundoff_floor`` is not one
 #: (§2.3: it must not automatically count as successful for differentiation either).
 SUCCESS = ("converged", "converged_absolute", "inactive")
+#: Neither a success nor a failure: counted apart in the summaries.
+UNKNOWN = ("not_reported",)
 
 
 def timestep(**values) -> dict:

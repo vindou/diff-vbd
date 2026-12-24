@@ -10,13 +10,14 @@ is set anywhere else. One result package is written per scene, ``DIR/<run id>/``
     scene.json               the canonical scene's summary (the arrays are reproducible from its provenance)
     timestep_metrics.jsonl   one record per step and repetition (records.TIMESTEP_FIELDS)
     trajectory.npz           positions of the warm-up rollout, when ``save_trajectory``
+    work/                    an external baseline's exported scene and logs
     summary.json             termination status, per-repetition and aggregate figures
 
 Packages are written once and not edited; tables come from ``analysis/``. JSON lines are used
 instead of ``final.md``'s Parquet to avoid a dependency; the field set is the same.
 
 Configuration keys: ``name``; ``protocol`` (``free_rollout``); ``scenes`` (ids of ``scene.BUILDERS``);
-``solver.id`` (``newton_mk``), ``solver.variant`` (a label), ``solver.scene_options`` (``tuned`` for
+``solver.id`` (``newton_mk``, ``stiffgipc``), ``solver.variant`` (a label), ``solver.scene_options`` (``tuned`` for
 the December table's per-scene options, ``none``), ``solver.options`` (``NewtonMkOptions`` fields);
 ``steps``; ``repetitions`` (timed; 5 for headline tables, 3 for sweeps); ``diagnostics``;
 ``save_trajectory``; ``seed``.
@@ -43,6 +44,9 @@ def _adapter(solver_id: str):
     if solver_id == "newton_mk":
         from benchmarks.siggraph2027.adapters import newton_mk
         return newton_mk
+    if solver_id == "stiffgipc":
+        from benchmarks.siggraph2027.adapters import stiffgipc
+        return stiffgipc
     raise SystemExit(f"no adapter for solver {solver_id!r}")
 
 
@@ -54,6 +58,9 @@ def summarise(rows: list[dict], facts: dict) -> dict:
         by_repetition.setdefault(row["repetition"], []).append(row)
     per_repetition = []
     for repetition, steps in sorted(by_repetition.items()):
+        steps = [row for row in steps if row["wall_time_ms"] is not None]  # a failure marker row has no time of its own
+        if not steps:
+            continue
         times = [row["wall_time_ms"] for row in steps]
         active = [row["wall_time_ms"] for row in steps if row["status"] != "inactive"]
         per_repetition.append(dict(
@@ -65,7 +72,8 @@ def summarise(rows: list[dict], facts: dict) -> dict:
             statuses={status: sum(row["status"] == status for row in steps) for status in records.STATUSES
                       if any(row["status"] == status for row in steps)}))
     means = [item["mean_step_ms"] for item in per_repetition]
-    failed = sum(row["status"] not in records.SUCCESS for row in timed)
+    failed = sum(row["status"] not in records.SUCCESS + records.UNKNOWN for row in timed)
+    unknown = sum(row["status"] in records.UNKNOWN for row in timed)
     warmup = [row for row in rows if row["repetition"] < 0]
     jacobians = [row["minimum_jacobian"] for row in warmup if row["minimum_jacobian"] is not None]
     counts = lambda steps: [(row["step"], row["newton_iterations"]) for row in steps]  # noqa: E731
@@ -78,6 +86,7 @@ def summarise(rows: list[dict], facts: dict) -> dict:
         repetitions=per_repetition, repetition_ends=facts["repetitions"],
         mean_step_ms=dict(median=statistics.median(means), minimum=min(means), maximum=max(means)) if means else None,
         timed_steps=len(timed), unsuccessful_steps=failed, failure_rate=failed / len(timed) if timed else None,
+        steps_with_unreported_status=unknown,
         warmup=dict(steps=len(warmup), minimum_jacobian=min(jacobians) if jacobians else None,
                     inverted_tets_worst=max((row["inverted_tet_count"] or 0 for row in warmup), default=None),
                     statuses={status: sum(row["status"] == status for row in warmup) for status in records.STATUSES
@@ -96,7 +105,8 @@ def run_scene(config: dict, scene_id: str, out: Path) -> Path:
     package = out / run_id
     package.mkdir(parents=True, exist_ok=False)
     scene = scene_module.build(scene_id)
-    info = manifest.collect(precision="float64", seed=int(config.get("seed", 0)))
+    baseline = adapter.baseline_info(config) if hasattr(adapter, "baseline_info") else None
+    info = manifest.collect(precision="float64", seed=int(config.get("seed", 0)), baseline=baseline)
     info.update(run_id=run_id, protocol=config["protocol"], scene=scene.summary())
     (package / "manifest.json").write_text(json.dumps(info, indent=1, default=str) + "\n")
     (package / "scene.json").write_text(json.dumps(scene.summary(), indent=1, default=str) + "\n")
@@ -107,13 +117,16 @@ def run_scene(config: dict, scene_id: str, out: Path) -> Path:
             rows.append(record)
             handle.write(json.dumps(record) + "\n")
             handle.flush()
-        facts = adapter.free_rollout(scene, config, run_id, emit, trajectory)
+        facts = adapter.free_rollout(scene, config, run_id, emit, trajectory, workdir=package / "work")
     if trajectory:
         np.savez_compressed(package / "trajectory.npz", positions=np.stack(trajectory), dt=scene.dt)
     resolved = dict(config, scenes=[scene_id])
     resolved["solver"] = dict(config["solver"], resolved_options=facts["resolved_options"])
     (package / "resolved_config.yaml").write_text(yaml.safe_dump(resolved, sort_keys=True))
-    summary = dict(run_id=run_id, scene_id=scene_id, solver_id=solver_id, variant=variant, **summarise(rows, facts))
+    resolved["declared_differences"] = facts.get("declared_differences", [])
+    (package / "resolved_config.yaml").write_text(yaml.safe_dump(resolved, sort_keys=True))
+    summary = dict(run_id=run_id, scene_id=scene_id, solver_id=solver_id, variant=variant,
+                   declared_differences=facts.get("declared_differences", []), **summarise(rows, facts))
     (package / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     median = summary["mean_step_ms"]
     print(f"RUN {run_id} termination {summary['termination']} mean_step_ms "

@@ -1,0 +1,17 @@
+# Smoke test of the StiffGIPC adapter: not a timing configuration.
+name: smoke
+protocol: free_rollout
+scenes: [stack3, drop1k, bar5k]
+solver:
+  id: stiffgipc
+  variant: authors-default
+  binary: $HOME/nedo-runs/sig27/baselines/Stiff-GIPC-upstream/headless/build/gipc_headless
+  options:
+    newton_tol: 1.0e-2   # the authors' Newton_solver_threshold
+    pcg_tol: 1.0e-4      # the authors' pcg_threshold
+    contact_width: match_scene
+steps: 6
+repetitions: 2
+diagnostics: true
+save_trajectory: true
+seed: 0
