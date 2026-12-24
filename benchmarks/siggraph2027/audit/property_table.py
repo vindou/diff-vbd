@@ -11,7 +11,12 @@ from pathlib import Path
 
 import numpy as np
 
-ROUNDING = 64.0 * np.finfo(float).eps  # the rounding allowance of the solver's own line search
+#: An update counts as raising the energy when the rise exceeds this fraction of the energy before
+#: it and of the largest energy of the run. The energies are evaluated by the JAX reference, not by
+#: the kernel whose line search accepted the update; the two differ in the last digits, and updates
+#: of a converged step (moves of 1e-12 m) or of a step that starts at an energy of 1e-13 would
+#: otherwise be counted on rounding alone.
+TOLERANCE = 1.0e-9
 
 
 def cause(row) -> str:
@@ -26,7 +31,8 @@ def summarise(path: Path) -> dict:
     updates = [row for row in rows if row.get("mode") == "pair"]
     measured = [row for row in updates if "energy_before" in row]
     rise = lambda row: (row["energy_after"] - row["energy_before"]) / max(abs(row["energy_before"]), 1e-300)
-    rose = [row for row in measured if rise(row) > ROUNDING]
+    scale = max((abs(row["energy_before"]) for row in measured), default=0.0)
+    rose = [row for row in measured if rise(row) > TOLERANCE and row["energy_after"] - row["energy_before"] > TOLERANCE * scale]
     by_cause = {name: [sum(cause(row) == name for row in measured), sum(cause(row) == name for row in rose)]
                 for name in ("none", "contact", "radius", "both")}
     converged = [row for row in ends if row["converged"] and row["passes"] > 0 and row.get("threshold", 0.0) > 0.0
