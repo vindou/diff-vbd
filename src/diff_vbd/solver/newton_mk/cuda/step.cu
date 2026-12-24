@@ -731,7 +731,10 @@ __global__ void step_kernel(SA a) {
   // stopped some vertices short of where the update meant to take them, the kernel detects again at
   // the position reached and moves on along what is left of the same update, DAT and cap applied
   // against the new pair set, without another Newton solve; again until no vertex is held back by
-  // the cap alone, or until DAT decides some vertex's move at a collider or pair (the pass ends there). Each such move is
+  // the cap alone. A vertex whose move DAT decided, at a collider or pair, stops for the pass. After
+  // every such move the energy is evaluated at the position reached, with the pair set just detected;
+  // a move that raises it is undone and ends the pass (the update has run into contacts its line
+  // search did not hold, or past the minimum along its path). Each kept move is
   // as safe as an update (fresh detection, same bounds), and a body in flight reaches the point the
   // line search tested. prm[29] > 0 (validation): the call ends after that many moves in all.
   const int advance_max = (a.has_pairs && !local && !cap_uniform) ? (int)prm[28] : 0;
@@ -1309,6 +1312,7 @@ __global__ void step_kernel(SA a) {
       pbc::block_add(cut_contact, a.S + 15);
       pbc::block_add(cut_radius, a.S + 1);
       if (least < 1.0) atomicMin(a.u64 + 3, bits(least > 0.0 ? least : 0.0));
+      if (tid == 0 && advance_max > 0) a.S[13] = 0.0;  // the energy after this move, if advancing follows
     }
     grid.sync();
     MARK(12);
@@ -1316,14 +1320,17 @@ __global__ void step_kernel(SA a) {
     // ---- advancing along the rest of the update ----
     // The count of vertices the cap alone held back alternates between S[1] and S[6], so that thread 0
     // can clear the slot of the next move while nobody reads it; S[15] collects the contact stops.
-    int subs = 0;
+    int subs = 0, undone = 0;
     bool overflow = false;
+    double reached_energy = 0.0;
+    if (advance_max > 0 && a.S[1] > 0.0 && !(move_budget > 0 && moves >= move_budget)) {
+      energy_phase(a, P, a.x, np, a.S + 13, sid, stride);  // the energy the first move ended at
+      grid.sync();
+      reached_energy = a.S[13];
+    }
     while (subs < advance_max && !(move_budget > 0 && moves >= move_budget)) {
       const double pending = a.S[(subs & 1) ? 6 : 1];
       if (pending <= 0.0) break;
-      // A contact decided some vertex's move: the update has reached something the line search's
-      // energy may not have held (pairs come into range on the way), so the next Newton pass takes over.
-      if (a.S[15] > 0.0) break;
       double* slot = a.S + ((subs & 1) ? 1 : 6);
       ++subs;
       ++moves;
@@ -1373,6 +1380,7 @@ __global__ void step_kernel(SA a) {
       if (tid == 0) {
         a.cnt[0] = 0; a.u64[0] = bits(inf_d()); a.u64[1] = 0ull; a.u64[2] = 0ull;
         a.S[(subs & 1) ? 1 : 6] = 0.0;  // the slot the move after this one counts into
+        a.S[12] = 0.0;                  // the energy this move ends at
       }
       {
         double stopped = 0.0, capped = 0.0;
@@ -1398,10 +1406,22 @@ __global__ void step_kernel(SA a) {
         pbc::block_add(capped, slot);
       }
       grid.sync();
+      energy_phase(a, P, a.x, np, a.S + 12, sid, stride);
+      grid.sync();
+      const double energy = a.S[12];
+      if (!(energy <= reached_energy + round_scale * fabs(reached_energy))) {
+        // Undo the move (xt holds where it started) and leave the rest to the next Newton pass.
+        for (long long i = sid; i < n3; i += stride) a.x[i] = a.xt[i];
+        grid.sync();
+        --moves;
+        undone = 1;
+        break;
+      }
+      reached_energy = energy;
     }
     if (overflow) break;
     // What the pass ended with: contact stops in all its moves, and vertices the cap still held back.
-    const double cut_radius_end = advance_max > 0 ? a.S[(subs & 1) ? 6 : 1] : a.S[1];
+    const double cut_radius_end = advance_max > 0 ? a.S[((subs - undone) & 1) ? 6 : 1] : a.S[1];
     const double cut_end = advance_max > 0 ? a.S[15] + cut_radius_end : a.S[14];
     if (tid == 0) {
       double* row = a.rows + ROW_WIDTH * (size_t)k;
@@ -1409,7 +1429,7 @@ __global__ void step_kernel(SA a) {
       row[0] = free_rms; row[1] = grad_rms; row[2] = (double)kc; row[3] = alpha; row[4] = (double)backtracks;
       row[5] = cut_end / (double)a.n; row[6] = least < 1.0 ? least : 1.0; row[7] = blocked_count / (double)a.n;
       row[8] = (double)np; row[9] = (bad ? 1.0 : 0.0) + (descent ? 0.0 : 2.0);
-      row[10] = a.S[15] / (double)a.n; row[11] = cut_radius_end / (double)a.n; row[12] = (double)subs;
+      row[10] = a.S[15] / (double)a.n; row[11] = cut_radius_end / (double)a.n; row[12] = (double)(subs - undone);
       if (a.stall > 0) {
         // A pass counts when it does not improve the best residual by a tenth, DAT did not cut the step
         // (creeping up to a contact is slow progress, not a stall), and the step the line search took
