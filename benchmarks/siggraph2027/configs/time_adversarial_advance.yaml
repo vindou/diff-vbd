@@ -1,0 +1,14 @@
+# Timing pilot (3 repetitions, guarded): adversarial scenes, advance.
+name: time-adversarial-advance
+protocol: free_rollout
+scenes: [adv_impact_v10, adv_impact_v30, adv_headon_v20, adv_graze, adv_edge_cross, adv_corner_face, adv_crush_g10, adv_ball_v30, adv_thin_plate]
+solver:
+  id: newton_mk
+  variant: advance
+  scene_options: none
+  options: {advance_moves: 200}
+steps: 60
+repetitions: 3
+diagnostics: false
+save_trajectory: false
+seed: 0

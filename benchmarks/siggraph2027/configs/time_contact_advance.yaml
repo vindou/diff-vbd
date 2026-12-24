@@ -1,0 +1,14 @@
+# Timing pilot (3 repetitions, guarded): the table's contact scenes at untuned settings, advance.
+name: time-contact-advance
+protocol: free_rollout
+scenes: [stack3, pile20, bowl, drop8k, stack10]
+solver:
+  id: newton_mk
+  variant: advance
+  scene_options: none
+  options: {advance_moves: 200}
+steps: 100
+repetitions: 3
+diagnostics: false
+save_trajectory: false
+seed: 0
