@@ -1,0 +1,16 @@
+# Diagnostic: is the 2-4 % bar difference between StiffGIPC and newton_mk a tolerance effect? Not a timing.
+name: diagbar
+protocol: free_rollout
+scenes: [bar5k]
+solver:
+  id: stiffgipc
+  variant: tight
+  binary: $HOME/nedo-runs/sig27/baselines/Stiff-GIPC-upstream/headless/build/gipc_headless
+  options:
+    newton_tol: 1.0e-6
+    pcg_tol: 1.0e-8
+steps: 6
+repetitions: 0
+diagnostics: true
+save_trajectory: true
+seed: 0

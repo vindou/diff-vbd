@@ -1,0 +1,170 @@
+"""Swept audit of the solver's accepted Newton updates: ``python -m benchmarks.siggraph2027.audit.newton_sweep CONFIG --out DIR``.
+
+A validation run (``final.md`` §3.1), not a timing: it checks that the solver stays feasible along
+the path it actually takes inside a step, not only at step ends.
+
+The megakernel runs a step's whole Newton loop on the device and returns the last iterate only. Its
+pass budget is an argument, though. For every step of a free rollout this script first takes the
+step normally (P passes), then runs the same kernel call again from the same inputs with budgets
+1, 2, ..., P, which gives the iterates x_1 ... x_P; x_0 is the step's start. Each move
+x_(b-1) -> x_b is one accepted update: a straight line per vertex, already truncated by DAT and
+scaled by the line search. Every move is audited with ``collision.audit_swept`` and every iterate's
+analytic-collider distance is recorded.
+
+Caveat, measured and reported: the kernel is not repeatable to the last bit (its assembly adds with
+floating-point atomics in thread-arrival order), so the budget-b run is not bit-for-bit the first b
+passes of the normal step. ``replay_gap`` is the largest difference between the budget-P replay and
+the normal step's result; the audit's conclusions hold for moves perturbed by that much, which has to
+be far below the separations observed for the audit to mean anything.
+
+Two additions deal with that caveat where it bites (a step whose replays drift apart by more than the
+separations, as on a collapsing stack). ``repeat_gap`` is the difference between two runs with the same
+budget, recorded per update: a contact reported between x_(b-1) and x_b means nothing when the two came
+from runs that had already drifted apart, because that pair is then not one move of any run. And with
+``chain: true`` the script also audits a chained sequence y_0 = x_0, y_b = one kernel pass started at
+y_(b-1): each of those moves is exactly one accepted update from the state the audit holds, whatever
+the repeatability, though the sequence is not the normal step's path (each pass starts a fresh kernel
+call). Rows carry ``mode``: ``replay`` or ``chain``.
+
+Only ``initial_guess: previous`` is supported: there the first iterate is the step's start, so the
+moves audited are all the moves made. Configuration: the runner's format (``scenes``, ``steps``,
+``solver.options``, ``solver.scene_options``).
+"""
+
+import argparse
+import dataclasses
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from benchmarks.siggraph2027 import manifest, scene as scene_module
+from benchmarks.siggraph2027.adapters import newton_mk
+from benchmarks.siggraph2027.audit import collision
+
+
+def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
+    import jax
+
+    jax.config.update("jax_enable_x64", True)
+    from diff_vbd.solver.newton_mk import NewtonMkOptions, NewtonMkSolver
+
+    scene = scene_module.build(scene_id)
+    values = {}
+    if config["solver"].get("scene_options", "none") == "tuned":
+        values.update(newton_mk.tuned_options(scene_id))
+    values.update(config["solver"].get("options") or {})
+    values["on_not_converged"] = "accept"
+    options = NewtonMkOptions.from_mapping(values)
+    if options.initial_guess != "previous":
+        raise SystemExit("newton_sweep: only initial_guess 'previous' is supported (the first iterate must be the step's start)")
+    solver = NewtonMkSolver(options)
+    problem, state = newton_mk.build_problem(scene)
+    carry = solver.init_carry(problem, state)
+    mesh = collision.Surface(scene.tets)
+    d_hat = float(scene.contact["d_hat"])
+    radius = float(config.get("sweep_radius_dhat", 1.0)) * d_hat
+    steps = int(config.get("steps", scene.steps))
+    repeat, chain = bool(config.get("repeat", False)), bool(config.get("chain", False))
+    out.mkdir(parents=True, exist_ok=True)
+    info = manifest.collect(precision="float64", seed=int(config.get("seed", 0)))
+    info.update(scene=scene.summary(), kind="newton_sweep", resolved_options={name: getattr(options, name) for name in options.__dataclass_fields__})
+    (out / f"{scene_id}.manifest.json").write_text(json.dumps(info, indent=1, default=str) + "\n")
+    rows, started = [], time.time()
+    with open(out / f"{scene_id}.updates.jsonl", "w") as handle:
+        for step in range(steps):
+            result = solver.step(problem, state, carry)
+            report = result.carry.report
+            # The calls of the carry the step ended with (a grown pair buffer replaces them mid-step).
+            used = dataclasses.replace(carry, detector=result.carry.detector, step_function=result.carry.step_function,
+                                       detect_rebuild_function=result.carry.detect_rebuild_function,
+                                       finish_function=result.carry.finish_function)
+            setup = solver.prepare(problem, state, used)
+
+            def kernel(first, start, budget):
+                return np.asarray(used.step_function(setup.problem, setup.space, first, setup.target, start,
+                                                     setup.prescribed_position, 0.0, budget=budget, guess=setup.guess,
+                                                     law=used.law, **setup.device).position)
+
+            iterates, repeat_gaps = [np.asarray(state.position)], [None]
+            for budget in range(1, report.passes + 1):
+                iterates.append(kernel(setup.first, state.position, budget))
+                repeat_gaps.append(float(np.abs(kernel(setup.first, state.position, budget) - iterates[-1]).max()) if repeat else None)
+            final = np.asarray(result.state.position)
+            replay_gap = float(np.abs(iterates[-1] - final).max()) if report.passes else 0.0
+            moves = [("replay", index, iterates[index - 1], iterates[index]) for index in range(1, len(iterates))]
+            if chain:
+                current = iterates[0]
+                for index in range(1, report.passes + 1):
+                    following = kernel(current, current, 1)
+                    moves.append(("chain", index, current, following))
+                    current = following
+            for mode, index, before, after in moves:
+                swept = collision.audit_swept(before, after, scene.tets, colliders=scene.colliders,
+                                              radius=radius, surface_data=mesh)
+                row = dict(scene_id=scene_id, step=step, mode=mode, update=index, passes=int(report.passes), converged=bool(report.converged),
+                           replay_gap=replay_gap if mode == "replay" and index == len(iterates) - 1 else None,
+                           repeat_gap=repeat_gaps[index] if mode == "replay" else None,
+                           collider_start=[c["start"] for c in swept["colliders"]], collider_end=[c["end"] for c in swept["colliders"]],
+                           **{key: swept[key] for key in ("largest_vertex_move", "vertex_triangle_pairs", "edge_edge_pairs", "contacts",
+                                                          "first_contact_time", "uncertified_pairs", "minimum_distance_observed",
+                                                          "minimum_distance_certified", "iterations")})
+                rows.append(row)
+                handle.write(json.dumps(row) + "\n")
+                handle.flush()
+            # The step's own result, as a static check of the state the rollout continues from.
+            static = collision.audit_static(final, scene.tets, rest_positions=scene.rest_positions, colliders=scene.colliders,
+                                            radius=radius, surface_data=mesh)
+            rows.append(dict(scene_id=scene_id, step=step, update=None, static_intersections=static["intersections"],
+                             static_inverted=static["inverted_tets"]))
+            state, carry = result.state, result.carry
+
+    chained = [row for row in rows if row.get("mode") == "chain"]
+    updates = [row for row in rows if row.get("mode") == "replay"]
+    observed = [row["minimum_distance_observed"] for row in updates if row["minimum_distance_observed"] is not None]
+    collider = [value for row in updates for value in row["collider_start"] + row["collider_end"]]
+    gaps = [row["replay_gap"] for row in updates if row["replay_gap"] is not None]
+    summary = dict(
+        scene_id=scene_id, solver_commit=info["repository"]["commit"], steps=steps, updates=len(updates), d_hat=d_hat, sweep_radius=radius,
+        updates_with_contact=sum(row["contacts"] > 0 for row in updates), contacts=sum(row["contacts"] for row in updates),
+        uncertified_pairs=sum(row["uncertified_pairs"] for row in updates),
+        minimum_distance_observed=min(observed) if observed else None,
+        minimum_distance_certified=0.5 * min(observed) if observed else None,
+        collider_minimum_signed_distance=min(collider) if collider else None,
+        updates_with_collider_penetration=sum(any(v < 0.0 for v in row["collider_start"] + row["collider_end"]) for row in updates),
+        largest_vertex_move=max((row["largest_vertex_move"] for row in updates), default=None),
+        replay_gap_max=max(gaps) if gaps else None,
+        repeat_gap_max=max((row["repeat_gap"] for row in updates if row["repeat_gap"] is not None), default=None),
+        chain_updates=len(chained), chain_updates_with_contact=sum(row["contacts"] > 0 for row in chained),
+        chain_contacts=sum(row["contacts"] for row in chained),
+        chain_uncertified_pairs=sum(row["uncertified_pairs"] for row in chained),
+        chain_minimum_distance_observed=min((row["minimum_distance_observed"] for row in chained
+                                             if row["minimum_distance_observed"] is not None), default=None),
+        chain_collider_minimum_signed_distance=min((v for row in chained for v in row["collider_start"] + row["collider_end"]), default=None),
+        chain_largest_vertex_move=max((row["largest_vertex_move"] for row in chained), default=None),
+        step_end_intersections=sum(row["static_intersections"] for row in rows if row["update"] is None),
+        step_end_inverted=sum(row["static_inverted"] for row in rows if row["update"] is None),
+        steps_not_converged=len({row["step"] for row in updates if not row["converged"]}),
+        seconds=time.time() - started)
+    (out / f"{scene_id}.summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print("SWEEP " + json.dumps(summary), flush=True)
+    return summary
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("config")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--scenes", nargs="*")
+    arguments = parser.parse_args(argv)
+    config = yaml.safe_load(Path(arguments.config).read_text())
+    for scene_id in arguments.scenes or config["scenes"]:
+        audit_scene(config, scene_id, Path(arguments.out).expanduser())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
