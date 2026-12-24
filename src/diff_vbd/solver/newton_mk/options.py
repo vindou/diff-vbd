@@ -16,6 +16,7 @@ from dataclasses import dataclass, fields
 
 INITIAL_GUESSES = ("previous", "adaptive")
 CAP_MODES = ("vertex", "uniform")
+RADIUS_SCOPES = ("step", "vertex")
 ON_NOT_CONVERGED = ("raise", "accept")
 
 #: Free-residual ratio below which the implicit step gradient is trusted.
@@ -37,6 +38,14 @@ class NewtonMkOptions:
     adaptive_radius_passes: float = 0.0
     #: Upper bound of the displacement-aware radius, in units of ``contact.d_hat``.
     query_radius_max_factor: float = 6.0
+    #: What the displacement-aware radius is chosen for. ``"step"``: one radius for the whole scene
+    #: and step, from the largest predicted displacement. ``"vertex"``: a radius per vertex at every
+    #: detection inside the kernel, from that vertex's own expected move (on a step's first detection
+    #: the way to its inertial target, later the displacement its previous update intended). A pair
+    #: is then detected within half the sum of its two primitives' radii and each vertex travels at
+    #: most ``gap_fraction / 2`` of its own radius, so slow or thin parts keep a small radius while
+    #: fast ones get a large one.
+    adaptive_radius_scope: str = "step"
     #: Margin of the travel cap, in units of ``contact.d_hat`` (experimental). One update moves no
     #: vertex further than ``gap_fraction / 2`` of (query radius - margin). With 0 a pair that no
     #: detection saw cannot touch, but it can come within ``d_hat``, where the contact energy acts,
@@ -126,6 +135,11 @@ class NewtonMkOptions:
                 f"query_radius_factor ({self.query_radius_factor})")
         if not 0.0 < self.gap_fraction < 1.0:
             raise ValueError("solver.newton_mk.gap_fraction must satisfy 0 < gap_fraction < 1")
+        if self.adaptive_radius_scope not in RADIUS_SCOPES:
+            raise ValueError(
+                f"solver.newton_mk.adaptive_radius_scope must be one of {RADIUS_SCOPES}, got {self.adaptive_radius_scope!r}")
+        if self.adaptive_radius_scope == "vertex" and self.cap_mode == "uniform":
+            raise ValueError("solver.newton_mk: adaptive_radius_scope 'vertex' cannot be combined with cap_mode 'uniform'")
         if self.cap_mode not in CAP_MODES:
             raise ValueError(f"solver.newton_mk.cap_mode must be one of {CAP_MODES}, got {self.cap_mode!r}")
         if self.initial_guess not in INITIAL_GUESSES:

@@ -68,6 +68,11 @@ class KernelSettings:
     cap_margin_factor: float = 0.0
     #: The travel cap shortens the whole update by one factor (``NewtonMkOptions.cap_mode: uniform``).
     cap_uniform: bool = False
+    #: Vertex-local query radii (``NewtonMkOptions.adaptive_radius_scope: vertex``): the number of
+    #: updates a vertex's expected move should fit into (0: one radius for all), and the largest
+    #: radius in units of ``contact.d_hat``.
+    local_radius_passes: float = 0.0
+    local_radius_max_factor: float = 0.0
 
 
 class KernelResult(NamedTuple):
@@ -93,6 +98,7 @@ class KernelResult(NamedTuple):
     #: that spent its whole budget of two or more passes, ``trial - displacement`` on free components
     #: is the iterate that pass started from: both ends of one accepted update from a single run.
     last_move: jnp.ndarray = None
+    widest_radius: jnp.ndarray = None  #: the largest query radius any vertex had in the step
 
 
 def pack_colliders(colliders):
@@ -154,7 +160,8 @@ def make_step(detector, settings: KernelSettings):
             problem.solver.eps, settings.near_separations, settings.probe_separations,
             LINE_SEARCH_ARMIJO, LINE_SEARCH_ROUNDING_ULP, STALL_IMPROVEMENT, STALL_RESOLUTION_ULP,
             settings.stop_ratio, settings.round_off_ratio, settings.stop_absolute,
-            settings.cap_margin_factor * p.d_hat, 1.0 if settings.cap_uniform else 0.0)])
+            settings.cap_margin_factor * p.d_hat, 1.0 if settings.cap_uniform else 0.0,
+            settings.local_radius_passes, settings.local_radius_max_factor * p.d_hat)])
         free = jnp.logical_not(problem.boundary_conditions.dirichlet_component_mask)
         free = jnp.broadcast_to(free if free.ndim == 2 else free[:, None], (n, 3)).astype(f64)
         m = space["C"].shape[0]
@@ -163,7 +170,7 @@ def make_step(detector, settings: KernelSettings):
         prims = int(tris.shape[0]) + int(edges.shape[0])
         nnz = space["Bc"].shape[0]
         # Work buffers. The handler lays them out with the same formulas and rejects a mismatch.
-        doubles = 11 * 3 * n + 3 * n + 4 * 9 * n + laws.state_stride(material_law) * nt + 144 * capacity + 9 * nnz + 2 * max(m, 1) + 32 + 4 * prims
+        doubles = 11 * 3 * n + 4 * n + 4 * 9 * n + laws.state_stride(material_law) * nt + 144 * capacity + 9 * nnz + 2 * max(m, 1) + 32 + 4 * prims
         ints = n + 5 * capacity + 2 * table + prims + 4
         entries, per_vertex = space["Rn"].shape[0], space["Wn"].shape[1]
         # Single precision: the float work rides at the end of the double work buffer.
@@ -201,6 +208,6 @@ def make_step(detector, settings: KernelSettings):
         return KernelResult(x, raw, info[0], info[1], stats[0], info[2], info[3] == 1, info[3] == 2, stats[3],
                             work[base:base + 32], info, stats[4], stats[5], stats[6] if own else threshold,
                             pair_vertices, pair_type, info[6],
-                            work[8 * 3 * n:10 * 3 * n].reshape(2, n, 3) if debug else None)
+                            work[8 * 3 * n:10 * 3 * n].reshape(2, n, 3) if debug else None, stats[7])
 
     return step

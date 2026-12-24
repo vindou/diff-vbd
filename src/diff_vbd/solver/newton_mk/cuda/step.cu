@@ -97,7 +97,7 @@ struct SA {
   const int *tets, *sverts, *tris, *edges, *rowptr, *cols, *slots, *diag, *nodes, *empty, *rnode, *rvert;
   double *x, *rows, *stats;
   int* info;
-  double *g, *gp, *d, *r, *z, *p, *hp, *y, *xt, *disp, *nrm, *ratios, *room, *dist, *proj, *jinv, *vb, *dj, *ts,
+  double *g, *gp, *d, *r, *z, *p, *hp, *y, *xt, *disp, *nrm, *ratios, *room, *dist, *rad, *proj, *jinv, *vb, *dj, *ts,
       *pblk, *vals, *rc, *S, *sph;
   int *flags, *pairs, *types, *head, *next, *cnt;
   unsigned long long* u64;  // 0 min squared distance, 1 triangle radius, 2 edge length, 3 min ratio (bit patterns)
@@ -529,7 +529,14 @@ __device__ void insert_item(const double* pos, const int* prims, int arity, int 
   next[i] = atomicExch(head + b, i);
 }
 
-__device__ void vt_item(const SA& a, const double* pos, long long gid, double band, double h) {
+// ``rad`` (vertex-local radii, or null): a pair is kept within half the sum of its two primitives'
+// radii, a primitive's radius being the largest of its vertices'. ``band`` is then the largest radius
+// any vertex can have, which the cells were sized for.
+__device__ __forceinline__ double prim_radius(const double* rad, int i0, int i1, int i2) {
+  return fmax(rad[i0], fmax(rad[i1], rad[i2]));
+}
+
+__device__ void vt_item(const SA& a, const double* pos, long long gid, double band, double h, const double* rad) {
   int s = (int)(gid / 27), o = (int)(gid % 27);
   int dx = o / 9 - 1, dy = (o / 3) % 3 - 1, dz = o % 3 - 1;
   const int mask = a.table - 1;
@@ -546,15 +553,20 @@ __device__ void vt_item(const SA& a, const double* pos, long long gid, double ba
   for (int t = head[dtc::hash3(x, y, z, mask)]; t >= 0; t = next[t]) {
     const long long* tc = cells + 3 * t;
     if (tc[0] != x || tc[1] != y || tc[2] != z) continue;
-    if (!dtc::sphere_near(p, spheres + 4 * t, 0.0, band)) continue;
+    if (!rad && !dtc::sphere_near(p, spheres + 4 * t, 0.0, band)) continue;
     int i0 = a.tris[3 * t], i1 = a.tris[3 * t + 1], i2 = a.tris[3 * t + 2];
+    if (rad) {
+      band = 0.5 * (rad[v] + prim_radius(rad, i0, i1, i2));
+      band_sq = band * band;
+      if (!dtc::sphere_near(p, spheres + 4 * t, 0.0, band)) continue;
+    }
     if (i0 == v || i1 == v || i2 == v) continue;
     double sq = dtc::point_triangle(p, dtc::ld(pos, i0), dtc::ld(pos, i1), dtc::ld(pos, i2));
     if (sq <= band_sq) dtc::emit(a.cnt, a.cap, a.pairs, a.types, 0, v, i0, i1, i2, sq, a.u64);
   }
 }
 
-__device__ void ee_item(const SA& a, const double* pos, long long gid, double band) {
+__device__ void ee_item(const SA& a, const double* pos, long long gid, double band, const double* rad) {
   int e = (int)(gid / 27), o = (int)(gid % 27);
   int dx = o / 9 - 1, dy = (o / 3) % 3 - 1, dz = o % 3 - 1;
   const int mask = a.table - 1;
@@ -573,8 +585,13 @@ __device__ void ee_item(const SA& a, const double* pos, long long gid, double ba
     if (b <= e) continue;
     const long long* bc = cells + 3 * b;
     if (bc[0] != x || bc[1] != y || bc[2] != z) continue;
-    if (!dtc::sphere_near(mid, spheres + 4 * b, ra, band)) continue;
+    if (!rad && !dtc::sphere_near(mid, spheres + 4 * b, ra, band)) continue;
     int b0 = a.edges[2 * b], b1 = a.edges[2 * b + 1];
+    if (rad) {
+      band = 0.5 * (fmax(rad[a0], rad[a1]) + fmax(rad[b0], rad[b1]));
+      band_sq = band * band;
+      if (!dtc::sphere_near(mid, spheres + 4 * b, ra, band)) continue;
+    }
     if (b0 == a0 || b0 == a1 || b1 == a0 || b1 == a1) continue;
     dtc::V3 q0 = dtc::ld(pos, b0), q1 = dtc::ld(pos, b1);
     if (!dtc::boxes_near(p0, p1, q0, q1, band)) continue;
@@ -690,7 +707,7 @@ __global__ void step_kernel(SA a) {
   // Line-search and stall constants come from the binding (kernel.py), which the JAX reference shares.
   const double ULP = 2.220446049250313e-16;
   const double armijo = prm[17], round_scale = prm[18] * ULP, stall_gain = prm[19], stall_scale = prm[20] * ULP;
-  const double band = fmax(qr, 1.0e-12);
+  const double band = fmax(local ? radius_max : qr, 1.0e-12);
   // Travel cap per update. Two vertices that each move at most this far close a gap by less than
   // relax * (qr - margin), so a pair no detection saw (further apart than qr) stays apart; with
   // margin = d_hat it also stays outside the contact energy's range, so the energy the line search
@@ -700,6 +717,17 @@ __global__ void step_kernel(SA a) {
   // one needs), which keeps the update on the line the search tested and moves a body in flight
   // without distorting it. 0: each vertex is clipped by itself.
   const bool cap_uniform = prm[25] != 0.0 && a.has_pairs && P.enabled;
+  // Vertex-local radii (prm[26] = N > 0, prm[27] = the largest radius): at every detection each
+  // vertex gets the radius at which the move it is expected to make fits into N updates, between qr
+  // and prm[27]. Expected move: on a step's first detection the way to the inertial target (or to
+  // the prescribed position); later the displacement the previous update intended before any
+  // truncation. A pair is detected within half the sum of its primitives' radii and a vertex travels
+  // at most relax / 2 of its own radius (less the margin), so two primitives no detection paired
+  // cannot close the gap between them: sum of their largest moves < relax * (their band - margin).
+  const double local_passes = a.has_pairs ? prm[26] : 0.0, radius_max = fmax(prm[27], qr);
+  const bool local = local_passes > 0.0;
+  const double* rad = local ? a.rad : nullptr;
+  const double cap_margin = prm[24];
 
   pbc::Args pa;
   pa.n = a.n; pa.nt = a.nt; pa.np = 0; pa.k = a.k; pa.m = a.m; pa.max_cg = a.max_cg; pa.nnz = a.nnz;
@@ -770,6 +798,21 @@ __global__ void step_kernel(SA a) {
       }
       if (tr > 0.0) atomicMax(a.u64 + 1, bits(tr));
       if (er > 0.0) atomicMax(a.u64 + 2, bits(er));
+      if (local) {
+        double widest = 0.0;
+        for (long long v = sid; v < a.n; v += stride) {
+          double sq = 0.0;
+          for (int i = 0; i < 3; ++i) {
+            const long long c = 3 * v + i;
+            const double move = first ? (a.freem[c] != 0.0 ? a.target[c] : a.presc[c]) - a.prev[c] : a.disp[c];
+            sq += move * move;
+          }
+          const double r = fmin(fmax(cap_margin + sqrt(sq) / (0.5 * relax * local_passes), qr), radius_max);
+          a.rad[v] = r;
+          widest = fmax(widest, r);
+        }
+        if (widest > 0.0) atomicMax(reinterpret_cast<unsigned long long*>(a.S + 7), bits(widest));
+      }
       grid.sync();
       MARK(0);
     }
@@ -801,8 +844,8 @@ __global__ void step_kernel(SA a) {
     double h_tri = 0.0;
     if (detect) {
       h_tri = band + unbits(a.u64[1]);
-      for (long long gid = wsid; gid < 27LL * a.ns; gid += stride) vt_item(a, anchor, gid, band, h_tri);
-      for (long long gid = wsid; gid < 27LL * a.ne; gid += stride) ee_item(a, anchor, gid, band);
+      for (long long gid = wsid; gid < 27LL * a.ns; gid += stride) vt_item(a, anchor, gid, band, h_tri, rad);
+      for (long long gid = wsid; gid < 27LL * a.ne; gid += stride) ee_item(a, anchor, gid, band, rad);
     }
 #ifndef NEWTON_MK_JOINT_NARROW
     // A barrier between the narrow phase and the tet rows (-DNEWTON_MK_JOINT_NARROW removes it; the
@@ -885,7 +928,8 @@ __global__ void step_kernel(SA a) {
         if (!P.enabled) r = 1.0;
         if (a.has_pairs) {
           double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
-          double scale = len > cap_limit ? cap_limit / (len > 0.0 ? len : 1.0) : 1.0;
+          const double limit = local ? 0.5 * relax * fmax(a.rad[v] - cap_margin, 0.0) : cap_limit;
+          double scale = len > limit ? limit / (len > 0.0 ? len : 1.0) : 1.0;
           if (!P.enabled) scale = 1.0;
           r *= scale;
         }
@@ -958,7 +1002,8 @@ __global__ void step_kernel(SA a) {
         if (!P.enabled) r = 1.0;
         if (a.has_pairs) {
           double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
-          double scale = len > cap_limit ? cap_limit / (len > 0.0 ? len : 1.0) : 1.0;
+          const double limit = local ? 0.5 * relax * fmax(a.rad[v] - cap_margin, 0.0) : cap_limit;
+          double scale = len > limit ? limit / (len > 0.0 ? len : 1.0) : 1.0;
           if (!P.enabled) scale = 1.0;
           r *= scale;
         }
@@ -1227,7 +1272,8 @@ __global__ void step_kernel(SA a) {
           r *= shrink;
         } else if (a.has_pairs) {
           double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
-          double scale = len > cap_limit ? cap_limit / (len > 0.0 ? len : 1.0) : 1.0;
+          const double limit = local ? 0.5 * relax * fmax(a.rad[v] - cap_margin, 0.0) : cap_limit;
+          double scale = len > limit ? limit / (len > 0.0 ? len : 1.0) : 1.0;
           if (!P.enabled) scale = 1.0;
           r *= scale;
         }
@@ -1278,7 +1324,8 @@ __global__ void step_kernel(SA a) {
     a.info[0] = k; a.info[1] = found_max; a.info[2] = detections; a.info[3] = converged ? 1 : (stalled ? 2 : 0);
     a.info[4] = 0; a.info[5] = stalled; a.info[6] = np; a.info[7] = nonfinite;
     a.stats[0] = min_sq; a.stats[1] = g0; a.stats[2] = gn_norm; a.stats[3] = last_free;
-    a.stats[4] = rms_start; a.stats[5] = free_guess; a.stats[6] = threshold; a.stats[7] = 0.0;
+    a.stats[4] = rms_start; a.stats[5] = free_guess; a.stats[6] = threshold;
+    a.stats[7] = local ? a.S[7] : qr;  // the largest query radius any vertex had in the step
   }
 }
 
@@ -1338,7 +1385,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
     if (info->element_count() != 8) return ffi::Error::InvalidArgument("step: info must hold 8 values");
   }
   a.law_kind = law_kind; a.tstride = law_kind ? LAW_STATE : SNH_STATE; a.law = law.typed_data();
-  if (prm.element_count() != 26) return ffi::Error::InvalidArgument("step: 26 parameters expected");
+  if (prm.element_count() != 28) return ffi::Error::InvalidArgument("step: 28 parameters expected");
   if (guess.element_count() != x0.element_count()) return ffi::Error::InvalidArgument("step: guess must have x0's shape");
   if (has_pairs && (table <= 0 || (table & (table - 1)))) return ffi::Error::InvalidArgument("step: table must be a power of two");
   if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != 16LL * a.nt ||
@@ -1361,7 +1408,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
   double* w = wd->typed_data();
   a.g = w; w += n3; a.gp = w; w += n3; a.d = w; w += n3; a.r = w; w += n3; a.z = w; w += n3; a.p = w; w += n3;
   a.hp = w; w += n3; a.y = w; w += n3; a.xt = w; w += n3; a.disp = w; w += n3; a.nrm = w; w += n3;
-  a.ratios = w; w += n; a.room = w; w += n; a.dist = w; w += n;
+  a.ratios = w; w += n; a.room = w; w += n; a.dist = w; w += n; a.rad = w; w += n;
   a.proj = w; w += 9 * n; a.jinv = w; w += 9 * n; a.vb = w; w += 9 * n; a.dj = w; w += 9 * n;
   a.ts = w; w += (size_t)a.tstride * (size_t)a.nt;
   a.pblk = w; w += 144 * (size_t)a.cap;

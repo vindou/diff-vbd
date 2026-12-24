@@ -128,7 +128,7 @@ def _make_start(options: NewtonMkOptions):
     Cached by options, so that every carry of a solver shares one compiled function.
     """
     adaptive = options.initial_guess == "adaptive"
-    passes = float(options.adaptive_radius_passes)
+    passes = float(options.adaptive_radius_passes) if options.adaptive_radius_scope == "step" else 0.0
     widest = options.query_radius_max_factor / options.query_radius_factor
     margin = float(options.cap_margin_factor)
 
@@ -184,7 +184,7 @@ def _make_finish(detector):
             result.passes.astype(f), result.converged.astype(f), result.stalled.astype(f), result.residual.astype(f),
             result.found.astype(f), result.min_sq.astype(f), jnp.all(jnp.isfinite(result.position)).astype(f),
             jnp.asarray(result.threshold, f), result.start_residual.astype(f), result.guess_residual.astype(f),
-            result.info[7].astype(f), jnp.asarray(query_radius, f)])
+            result.info[7].astype(f), jnp.asarray(result.widest_radius, f)])
         contact = None
         if detector is not None:
             old = problem.contact.state
@@ -227,7 +227,9 @@ class NewtonMkSolver:
                                      max_backtracks=o.max_backtracks, stall_passes=o.stall_passes,
                                      stop_ratio=o.stop_ratio, round_off_ratio=o.round_off_ratio,
                                      stop_absolute=o.stop_absolute, cap_margin_factor=o.cap_margin_factor,
-                                     cap_uniform=o.cap_mode == "uniform")
+                                     cap_uniform=o.cap_mode == "uniform",
+                                     local_radius_passes=o.adaptive_radius_passes if o.adaptive_radius_scope == "vertex" else 0.0,
+                                     local_radius_max_factor=o.query_radius_max_factor)
 
     def _device(self, problem, dtype) -> dict:
         d_hat = float(problem.contact.params.d_hat)
@@ -314,7 +316,7 @@ class NewtonMkSolver:
             problem = _without_pair_buffers(problem)
         target, guess, first, radius = carry.start_function(
             problem, state, carry.previous_velocity, prescribed_position, device["query_radius"], device["relaxation"])
-        if options.adaptive_radius_passes > 0.0 and carry.detector is not None:
+        if options.adaptive_radius_passes > 0.0 and options.adaptive_radius_scope == "step" and carry.detector is not None:
             device = {**device, "query_radius": radius}
         space = carry.space
         rebuilt = carry.since_rebuild is None or carry.since_rebuild >= options.coarse_rebuild_interval
