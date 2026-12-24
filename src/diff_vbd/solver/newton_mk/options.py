@@ -60,9 +60,11 @@ class NewtonMkOptions:
     #: Advancing (experimental; 0 turns it off). When the travel cap alone, and no contact, stopped
     #: vertices short of where an update meant to take them, the kernel detects again where they are
     #: and moves on along the rest of the same update, with DAT and the cap applied against the new
-    #: pair set and without another Newton solve, up to this many times per pass. A vertex DAT held
-    #: back at a collider or a pair stops for the pass. Free travel then costs detections, not Newton
-    #: passes, and a body in flight ends where the line search tested the energy.
+    #: pair set and without another Newton solve, up to this many times per pass. Advancing ends for
+    #: the pass as soon as DAT decides any vertex's move at a collider or a pair: the update has then
+    #: reached a contact its line search may not have seen, and the next Newton pass takes over. Free
+    #: travel then costs detections, not Newton passes, and a body in flight ends where the line
+    #: search tested the energy.
     advance_moves: int = 0
     #: Room, in separations, within which a vertex counts as resting on an analytic collider
     #: (the "tight" contact frame of the table).

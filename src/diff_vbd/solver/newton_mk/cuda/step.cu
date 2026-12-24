@@ -731,7 +731,7 @@ __global__ void step_kernel(SA a) {
   // stopped some vertices short of where the update meant to take them, the kernel detects again at
   // the position reached and moves on along what is left of the same update, DAT and cap applied
   // against the new pair set, without another Newton solve; again until no vertex is held back by
-  // the cap alone. A vertex whose move DAT decided, at a collider or pair, stops for the pass. Each such move is
+  // the cap alone, or until DAT decides some vertex's move at a collider or pair (the pass ends there). Each such move is
   // as safe as an update (fresh detection, same bounds), and a body in flight reaches the point the
   // line search tested. prm[29] > 0 (validation): the call ends after that many moves in all.
   const int advance_max = (a.has_pairs && !local && !cap_uniform) ? (int)prm[28] : 0;
@@ -1321,6 +1321,9 @@ __global__ void step_kernel(SA a) {
     while (subs < advance_max && !(move_budget > 0 && moves >= move_budget)) {
       const double pending = a.S[(subs & 1) ? 6 : 1];
       if (pending <= 0.0) break;
+      // A contact decided some vertex's move: the update has reached something the line search's
+      // energy may not have held (pairs come into range on the way), so the next Newton pass takes over.
+      if (a.S[15] > 0.0) break;
       double* slot = a.S + ((subs & 1) ? 1 : 6);
       ++subs;
       ++moves;
