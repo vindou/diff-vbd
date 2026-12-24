@@ -26,6 +26,16 @@ y_(b-1): each of those moves is exactly one accepted update from the state the a
 the repeatability, though the sequence is not the normal step's path (each pass starts a fresh kernel
 call). Rows carry ``mode``: ``replay`` or ``chain``.
 
+``pair: true`` closes what those two leave open. The kernel's work buffer still holds the last pass's
+trial and intended displacement when a call returns, and their difference is the iterate that pass
+started from (``KernelResult.last_move``, ``debug=True``). So the budget-b run alone gives both ends of
+its b-th update, x_(b-1) and x_b, from one run: a move the multi-pass kernel really made, repeatable or
+not. ``pair_gap`` is the distance of that recovered x_(b-1) from the budget-(b-1) run's result, which
+checks the recovery wherever the kernel repeats. A run that stopped before spending its budget is
+skipped and counted (``short``). Rows of this mode also carry what the kernel reports of its own pass
+(candidate pairs, share of vertices DAT cut, smallest truncation ratio) and of the step (smallest pair
+distance it saw, detections, worst pair count against the buffer's capacity). Mode ``pair``.
+
 Only ``initial_guess: previous`` is supported: there the first iterate is the step's start, so the
 moves audited are all the moves made. Configuration: the runner's format (``scenes``, ``steps``,
 ``solver.options``, ``solver.scene_options``).
@@ -68,7 +78,10 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
     d_hat = float(scene.contact["d_hat"])
     radius = float(config.get("sweep_radius_dhat", 1.0)) * d_hat
     steps = int(config.get("steps", scene.steps))
-    repeat, chain = bool(config.get("repeat", False)), bool(config.get("chain", False))
+    repeat, chain, pair = (bool(config.get(key, False)) for key in ("repeat", "chain", "pair"))
+    free = np.logical_not(np.asarray(problem.boundary_conditions.dirichlet_component_mask))
+    free = np.broadcast_to(free if free.ndim == 2 else free[:, None], np.asarray(state.position).shape)
+    short_runs = 0
     out.mkdir(parents=True, exist_ok=True)
     info = manifest.collect(precision="float64", seed=int(config.get("seed", 0)))
     info.update(scene=scene.summary(), kind="newton_sweep", resolved_options={name: getattr(options, name) for name in options.__dataclass_fields__})
@@ -83,19 +96,49 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
                                        detect_rebuild_function=result.carry.detect_rebuild_function,
                                        finish_function=result.carry.finish_function)
             setup = solver.prepare(problem, state, used)
+            prescribed = np.asarray(setup.prescribed_position)
+
+            def call(first, start, budget, debug=False):
+                return used.step_function(setup.problem, setup.space, first, setup.target, start,
+                                          setup.prescribed_position, 0.0, budget=budget, guess=setup.guess,
+                                          law=used.law, debug=debug, **setup.device)
 
             def kernel(first, start, budget):
-                return np.asarray(used.step_function(setup.problem, setup.space, first, setup.target, start,
-                                                     setup.prescribed_position, 0.0, budget=budget, guess=setup.guess,
-                                                     law=used.law, **setup.device).position)
+                return np.asarray(call(first, start, budget).position)
 
-            iterates, repeat_gaps = [np.asarray(state.position)], [None]
+            iterates, repeat_gaps, extra = [np.asarray(state.position)], [None], {}
+            pair_moves, short = [], 0
             for budget in range(1, report.passes + 1):
-                iterates.append(kernel(setup.first, state.position, budget))
+                if not pair:
+                    iterates.append(kernel(setup.first, state.position, budget))
+                else:
+                    run = call(setup.first, state.position, budget, debug=True)
+                    after = np.asarray(run.position)
+                    iterates.append(after)
+                    if int(run.passes) != budget:
+                        short += 1
+                    else:
+                        if budget == 1:
+                            before = iterates[0]
+                        else:
+                            trial, displacement = np.asarray(run.last_move)
+                            before = np.where(free, trial, prescribed) - displacement
+                        pair_moves.append(("pair", budget, before, after))
+                        kernel_row = np.asarray(run.rows)[budget - 1]
+                        extra[budget] = dict(
+                            pair_gap=float(np.abs(before - iterates[budget - 1]).max()),
+                            kernel_pairs=int(kernel_row[8]), kernel_truncated_fraction=float(kernel_row[5]),
+                            kernel_min_ratio=float(kernel_row[6]), kernel_step_length=float(kernel_row[3]),
+                            kernel_min_distance=float(np.sqrt(max(float(run.min_sq), 0.0))) if np.isfinite(float(run.min_sq)) else None,
+                            kernel_detections=int(run.detections), kernel_found=int(run.found),
+                            kernel_capacity=int(used.detector.capacity) if used.detector is not None else 0)
                 repeat_gaps.append(float(np.abs(kernel(setup.first, state.position, budget) - iterates[-1]).max()) if repeat else None)
             final = np.asarray(result.state.position)
             replay_gap = float(np.abs(iterates[-1] - final).max()) if report.passes else 0.0
             moves = [("replay", index, iterates[index - 1], iterates[index]) for index in range(1, len(iterates))]
+            if pair:
+                moves = pair_moves  # the replay pairs add nothing once both ends come from one run
+                short_runs += short
             if chain:
                 current = iterates[0]
                 for index in range(1, report.passes + 1):
@@ -106,8 +149,9 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
                 swept = collision.audit_swept(before, after, scene.tets, colliders=scene.colliders,
                                               radius=radius, surface_data=mesh)
                 row = dict(scene_id=scene_id, step=step, mode=mode, update=index, passes=int(report.passes), converged=bool(report.converged),
-                           replay_gap=replay_gap if mode == "replay" and index == len(iterates) - 1 else None,
+                           replay_gap=replay_gap if mode != "chain" and index == len(iterates) - 1 else None,
                            repeat_gap=repeat_gaps[index] if mode == "replay" else None,
+                           **(extra.get(index, {}) if mode == "pair" else {}),
                            collider_start=[c["start"] for c in swept["colliders"]], collider_end=[c["end"] for c in swept["colliders"]],
                            **{key: swept[key] for key in ("largest_vertex_move", "vertex_triangle_pairs", "edge_edge_pairs", "contacts",
                                                           "first_contact_time", "uncertified_pairs", "minimum_distance_observed",
@@ -123,7 +167,7 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
             state, carry = result.state, result.carry
 
     chained = [row for row in rows if row.get("mode") == "chain"]
-    updates = [row for row in rows if row.get("mode") == "replay"]
+    updates = [row for row in rows if row.get("mode") == ("pair" if pair else "replay")]
     observed = [row["minimum_distance_observed"] for row in updates if row["minimum_distance_observed"] is not None]
     collider = [value for row in updates for value in row["collider_start"] + row["collider_end"]]
     gaps = [row["replay_gap"] for row in updates if row["replay_gap"] is not None]
@@ -138,6 +182,11 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
         largest_vertex_move=max((row["largest_vertex_move"] for row in updates), default=None),
         replay_gap_max=max(gaps) if gaps else None,
         repeat_gap_max=max((row["repeat_gap"] for row in updates if row["repeat_gap"] is not None), default=None),
+        mode="pair" if pair else "replay", short_runs=short_runs,
+        pair_gap_max=max((row["pair_gap"] for row in updates if row.get("pair_gap") is not None), default=None),
+        kernel_min_distance=min((row["kernel_min_distance"] for row in updates if row.get("kernel_min_distance") is not None), default=None),
+        kernel_found_max=max((row["kernel_found"] for row in updates if "kernel_found" in row), default=None),
+        kernel_capacity=max((row["kernel_capacity"] for row in updates if "kernel_capacity" in row), default=None),
         chain_updates=len(chained), chain_updates_with_contact=sum(row["contacts"] > 0 for row in chained),
         chain_contacts=sum(row["contacts"] for row in chained),
         chain_uncertified_pairs=sum(row["uncertified_pairs"] for row in chained),

@@ -79,6 +79,11 @@ class KernelResult(NamedTuple):
     pair_vertices: jnp.ndarray = None  #: (capacity, 4) pairs of the kernel's last detection
     pair_type: jnp.ndarray = None  #: (capacity,)
     pair_count: jnp.ndarray = None  #: how many of them are valid
+    #: (2, V, 3), calls with ``debug=True`` only: the last pass's line-search trial and its intended
+    #: displacement from the pass's start, as the kernel left them in its work buffer. After a call
+    #: that spent its whole budget of two or more passes, ``trial - displacement`` on free components
+    #: is the iterate that pass started from: both ends of one accepted update from a single run.
+    last_move: jnp.ndarray = None
 
 
 def pack_colliders(colliders):
@@ -101,7 +106,8 @@ def make_step(detector, settings: KernelSettings):
     pass-level tests): ``x0`` is used as it is and ``threshold`` is the stop threshold.
 
     ``law`` is ``laws.law_record`` of the material's constitutive law when the caller holds it (the
-    solver makes it once per carry); without it the record is rebuilt inside every call.
+    solver makes it once per carry); without it the record is rebuilt inside every call. ``debug``
+    (validation runs only) also returns ``last_move``; the default call is unchanged.
 
     ``detector`` is the ``GpuDetector`` on scenes that track mesh pairs, otherwise ``None`` (the
     problem must then carry no pair buffers). ``space`` is ``coarse.coarse_space``'s dict with the
@@ -118,9 +124,9 @@ def make_step(detector, settings: KernelSettings):
     f64, i32 = jnp.float64, jnp.int32
     single = bool(settings.single)
 
-    @functools.partial(jax.jit, static_argnames=("budget",))
+    @functools.partial(jax.jit, static_argnames=("budget", "debug"))
     def step(problem, space, x0, target, step_start, prescribed, threshold, query_radius, relaxation, separation,
-             *, budget, guess=None, law=None):
+             *, budget, guess=None, law=None, debug=False):
         n = x0.shape[0]
         own = guess is not None
         if not has_pairs and problem.contact.state.pair_vertices.shape[0] > 0:
@@ -184,6 +190,7 @@ def make_step(detector, settings: KernelSettings):
         pair_type = integers[n + 4 * capacity:n + 5 * capacity]
         return KernelResult(x, raw, info[0], info[1], stats[0], info[2], info[3] == 1, info[3] == 2, stats[3],
                             work[base:base + 32], info, stats[4], stats[5], stats[6] if own else threshold,
-                            pair_vertices, pair_type, info[6])
+                            pair_vertices, pair_type, info[6],
+                            work[8 * 3 * n:10 * 3 * n].reshape(2, n, 3) if debug else None)
 
     return step

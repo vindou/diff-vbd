@@ -1,0 +1,13 @@
+# Swept audit of accepted Newton updates on the contact scenes: validation run, not a timing.
+name: sweep100-pair
+protocol: free_rollout
+scenes: [stack3, stack10, pile20, bowl, drop8k]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {}
+steps: 100
+sweep_radius_dhat: 1.0
+seed: 0
+pair: true
