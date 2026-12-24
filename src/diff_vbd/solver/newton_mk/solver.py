@@ -84,6 +84,8 @@ class StepReport(NamedTuple):
     #: passes in which the travel cap of the query radius shortened a vertex that no contact held.
     contact_limited_passes: int = 0
     radius_limited_passes: int = 0
+    #: Extra moves made along the rest of cap-limited updates (``advance_moves``), over the step.
+    advances: int = 0
 
 
 @dataclasses.dataclass
@@ -229,7 +231,8 @@ class NewtonMkSolver:
                                      stop_absolute=o.stop_absolute, cap_margin_factor=o.cap_margin_factor,
                                      cap_uniform=o.cap_mode == "uniform",
                                      local_radius_passes=o.adaptive_radius_passes if o.adaptive_radius_scope == "vertex" else 0.0,
-                                     local_radius_max_factor=o.query_radius_max_factor)
+                                     local_radius_max_factor=o.query_radius_max_factor,
+                                     advance_moves=o.advance_moves)
 
     def _device(self, problem, dtype) -> dict:
         d_hat = float(problem.contact.params.d_hat)
@@ -361,6 +364,7 @@ class NewtonMkSolver:
             pairs_found=int(found), rebuilt=bool(rebuilt), stalled=bool(stalled), query_radius=radius,
             contact_limited_passes=int(np.sum(rows[:passes, 10] > 0.0)),
             radius_limited_passes=int(np.sum(rows[:passes, 11] > 0.0)),
+            advances=int(np.sum(rows[:passes, 12])),
         )
         self.last_report = report
         if not report.converged and on_not_converged == "raise":

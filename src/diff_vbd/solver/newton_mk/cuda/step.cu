@@ -67,7 +67,7 @@ namespace psc {
 namespace ffi = xla::ffi;
 namespace cg = cooperative_groups;
 
-#define ROW_WIDTH 12
+#define ROW_WIDTH 13
 
 // -DNEWTON_MK_PHASES: thread 0 adds %globaltimer nanoseconds per phase to S[16..31] (a phase ends at
 // a grid barrier, so its clock spans the whole grid): 0 detection reset and radii, 1 insert + vertex
@@ -727,6 +727,16 @@ __global__ void step_kernel(SA a) {
   const bool local = local_passes > 0.0;
   const double* rad = local ? a.rad : nullptr;
   const double cap_margin = prm[24];
+  // Advancing (prm[28] = the most extra moves per pass, 0: none). When the travel cap, and no contact,
+  // stopped some vertices short of where the update meant to take them, the kernel detects again at
+  // the position reached and moves on along what is left of the same update, DAT and cap applied
+  // against the new pair set, without another Newton solve; again until no vertex is held back by
+  // the cap alone. A vertex DAT held back at a collider or pair stops for the pass. Each such move is
+  // as safe as an update (fresh detection, same bounds), and a body in flight reaches the point the
+  // line search tested. prm[29] > 0 (validation): the call ends after that many moves in all.
+  const int advance_max = (a.has_pairs && !local && !cap_uniform) ? (int)prm[28] : 0;
+  const int move_budget = (int)prm[29];
+  int moves = 0;
   const double band = fmax(local ? radius_max : qr, 1.0e-12);
 
   pbc::Args pa;
@@ -1281,6 +1291,12 @@ __global__ void step_kernel(SA a) {
         a.x[3 * v] = ax + r * dp[0];
         a.x[3 * v + 1] = ay + r * dp[1];
         a.x[3 * v + 2] = az + r * dp[2];
+        if (advance_max > 0) {
+          // xt: where the move started; disp: what is left of the update (nothing after a contact)
+          const double left = by_contact ? 0.0 : 1.0 - r;
+          a.xt[3 * v] = ax; a.xt[3 * v + 1] = ay; a.xt[3 * v + 2] = az;
+          a.disp[3 * v] = left * dp[0]; a.disp[3 * v + 1] = left * dp[1]; a.disp[3 * v + 2] = left * dp[2];
+        }
         if (r < 1.0) {
           cut += 1.0;
           if (by_contact) cut_contact += 1.0; else cut_radius += 1.0;
@@ -1294,13 +1310,101 @@ __global__ void step_kernel(SA a) {
     }
     grid.sync();
     MARK(12);
+    ++moves;
+    // ---- advancing along the rest of the update ----
+    // The count of vertices the cap alone held back alternates between S[1] and S[6], so that thread 0
+    // can clear the slot of the next move while nobody reads it; S[15] collects the contact stops.
+    int subs = 0;
+    bool overflow = false;
+    while (subs < advance_max && !(move_budget > 0 && moves >= move_budget)) {
+      const double pending = a.S[(subs & 1) ? 6 : 1];
+      if (pending <= 0.0) break;
+      double* slot = a.S + ((subs & 1) ? 1 : 6);
+      ++subs;
+      ++moves;
+      for (long long i = sid; i < 2LL * a.table; i += stride) a.head[i] = -1;
+      {
+        double tr = 0.0, er = 0.0;
+        for (long long t = sid; t < a.ntri; t += stride) {
+          dtc::V3 q0 = dtc::ld(a.x, a.tris[3 * t]), q1 = dtc::ld(a.x, a.tris[3 * t + 1]), q2 = dtc::ld(a.x, a.tris[3 * t + 2]);
+          dtc::V3 m = {(q0.x + q1.x + q2.x) / 3.0, (q0.y + q1.y + q2.y) / 3.0, (q0.z + q1.z + q2.z) / 3.0};
+          dtc::V3 d0 = dtc::sub(q0, m), d1 = dtc::sub(q1, m), d2 = dtc::sub(q2, m);
+          tr = fmax(tr, sqrt(fmax(dtc::dot(d0, d0), fmax(dtc::dot(d1, d1), dtc::dot(d2, d2)))));
+        }
+        for (long long e = sid; e < a.ne; e += stride) {
+          dtc::V3 d = dtc::sub(dtc::ld(a.x, a.edges[2 * e]), dtc::ld(a.x, a.edges[2 * e + 1]));
+          er = fmax(er, sqrt(dtc::dot(d, d)));
+        }
+        if (tr > 0.0) atomicMax(a.u64 + 1, bits(tr));
+        if (er > 0.0) atomicMax(a.u64 + 2, bits(er));
+      }
+      grid.sync();
+      const double hs_tri = band + unbits(a.u64[1]), hs_edge = band + unbits(a.u64[2]);
+      for (long long t = sid; t < a.ntri; t += stride)
+        insert_item(a.x, a.tris, 3, (int)t, hs_tri, a.table - 1, a.head, a.next, a.cells, a.sph);
+      for (long long e = sid; e < a.ne; e += stride)
+        insert_item(a.x, a.edges, 2, (int)e, hs_edge, a.table - 1, a.head + a.table, a.next + a.ntri,
+                    a.cells + 3 * (size_t)a.ntri, a.sph + 4 * (size_t)a.ntri);
+      grid.sync();
+      for (long long gid = wsid; gid < 27LL * a.ns; gid += stride) vt_item(a, a.x, gid, band, hs_tri, nullptr);
+      for (long long gid = wsid; gid < 27LL * a.ne; gid += stride) ee_item(a, a.x, gid, band, nullptr);
+      grid.sync();
+      {
+        const int found = a.cnt[0];
+        np = found < a.cap ? found : a.cap;
+        if (found > found_max) found_max = found;
+        const double sq = unbits(a.u64[0]);
+        if (sq < min_sq) min_sq = sq;
+        ++detections;
+        if (found > a.cap) { overflow = true; break; }
+      }
+      for (long long v = sid; v < a.n; v += stride)
+        a.ratios[v] = collider_ratio(a, a.x + 3 * v, a.disp + 3 * v, relax, sep);
+      grid.sync();
+      if (np > 0) {
+        for (long long e = sid; e < np; e += stride) dat_item(a, a.x, a.disp, (int)e, relax, sep);
+        grid.sync();
+      }
+      if (tid == 0) {
+        a.cnt[0] = 0; a.u64[0] = bits(inf_d()); a.u64[1] = 0ull; a.u64[2] = 0ull;
+        a.S[(subs & 1) ? 1 : 6] = 0.0;  // the slot the move after this one counts into
+      }
+      {
+        double stopped = 0.0, capped = 0.0;
+        for (long long v = sid; v < a.n; v += stride) {
+          double* dp = a.disp + 3 * v;
+          double r = fmin(fmax(a.ratios[v], 0.0), 1.0);
+          if (!P.enabled) r = 1.0;
+          const bool by_contact = r < 1.0;
+          const double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
+          if (P.enabled && len > cap_limit) r *= cap_limit / len;
+          const double left = by_contact ? 0.0 : 1.0 - r;
+          for (int i = 0; i < 3; ++i) {
+            const double xi = a.x[3 * v + i];
+            a.xt[3 * v + i] = xi;
+            a.x[3 * v + i] = xi + r * dp[i];
+            dp[i] *= left;
+          }
+          if (r < 1.0) {
+            if (by_contact) stopped += 1.0; else capped += 1.0;
+          }
+        }
+        pbc::block_add(stopped, a.S + 15);
+        pbc::block_add(capped, slot);
+      }
+      grid.sync();
+    }
+    if (overflow) break;
+    // What the pass ended with: contact stops in all its moves, and vertices the cap still held back.
+    const double cut_radius_end = advance_max > 0 ? a.S[(subs & 1) ? 6 : 1] : a.S[1];
+    const double cut_end = advance_max > 0 ? a.S[15] + cut_radius_end : a.S[14];
     if (tid == 0) {
       double* row = a.rows + ROW_WIDTH * (size_t)k;
       const double least = unbits(a.u64[3]);
       row[0] = free_rms; row[1] = grad_rms; row[2] = (double)kc; row[3] = alpha; row[4] = (double)backtracks;
-      row[5] = a.S[14] / (double)a.n; row[6] = least < 1.0 ? least : 1.0; row[7] = blocked_count / (double)a.n;
+      row[5] = cut_end / (double)a.n; row[6] = least < 1.0 ? least : 1.0; row[7] = blocked_count / (double)a.n;
       row[8] = (double)np; row[9] = (bad ? 1.0 : 0.0) + (descent ? 0.0 : 2.0);
-      row[10] = a.S[15] / (double)a.n; row[11] = a.S[1] / (double)a.n;
+      row[10] = a.S[15] / (double)a.n; row[11] = cut_radius_end / (double)a.n; row[12] = (double)subs;
       if (a.stall > 0) {
         // A pass counts when it does not improve the best residual by a tenth, DAT did not cut the step
         // (creeping up to a contact is slow progress, not a stall), and the step the line search took
@@ -1309,12 +1413,13 @@ __global__ void step_kernel(SA a) {
         // is ordinary slow progress (residuals rise and fall while contacts sort themselves out) and
         // resets the count.
         if (free_rms < stall_gain * best) { best = free_rms; flat = 0; }
-        else if (a.S[14] <= 0.0 && (exhausted || change <= stall_scale * fabs(f0))) ++flat;
+        else if (cut_end <= 0.0 && (exhausted || change <= stall_scale * fabs(f0))) ++flat;
         else flat = 0;
         a.info[5] = flat >= a.stall ? 1 : 0;
       }
     }
     ++k;
+    if (move_budget > 0 && moves >= move_budget) break;
     if (a.stall > 0) {
       grid.sync();
       if (a.info[5]) { stalled = 1; break; }
@@ -1322,7 +1427,7 @@ __global__ void step_kernel(SA a) {
   }
   if (tid == 0) {
     a.info[0] = k; a.info[1] = found_max; a.info[2] = detections; a.info[3] = converged ? 1 : (stalled ? 2 : 0);
-    a.info[4] = 0; a.info[5] = stalled; a.info[6] = np; a.info[7] = nonfinite;
+    a.info[4] = moves; a.info[5] = stalled; a.info[6] = np; a.info[7] = nonfinite;
     a.stats[0] = min_sq; a.stats[1] = g0; a.stats[2] = gn_norm; a.stats[3] = last_free;
     a.stats[4] = rms_start; a.stats[5] = free_guess; a.stats[6] = threshold;
     a.stats[7] = local ? a.S[7] : qr;  // the largest query radius any vertex had in the step
@@ -1385,7 +1490,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
     if (info->element_count() != 8) return ffi::Error::InvalidArgument("step: info must hold 8 values");
   }
   a.law_kind = law_kind; a.tstride = law_kind ? LAW_STATE : SNH_STATE; a.law = law.typed_data();
-  if (prm.element_count() != 28) return ffi::Error::InvalidArgument("step: 28 parameters expected");
+  if (prm.element_count() != 30) return ffi::Error::InvalidArgument("step: 30 parameters expected");
   if (guess.element_count() != x0.element_count()) return ffi::Error::InvalidArgument("step: guess must have x0's shape");
   if (has_pairs && (table <= 0 || (table & (table - 1)))) return ffi::Error::InvalidArgument("step: table must be a power of two");
   if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != 16LL * a.nt ||

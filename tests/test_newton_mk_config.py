@@ -70,6 +70,7 @@ class SelectionTests(unittest.TestCase):
             ({"cap_margin_factor": 1.5}, "cap_margin_factor"),
             ({"cap_mode": "body"}, "cap_mode"),
             ({"adaptive_radius_scope": "body"}, "adaptive_radius_scope"),
+            ({"advance_moves": 8, "cap_mode": "uniform"}, "advance_moves"),
             ({"adaptive_radius_scope": "vertex", "cap_mode": "uniform"}, "cannot be combined"),
         ):
             with self.assertRaisesRegex(ValueError, pattern, msg=str(block)):

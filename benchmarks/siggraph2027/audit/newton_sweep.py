@@ -106,17 +106,42 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
             setup = solver.prepare(problem, state, used)
             prescribed = np.asarray(setup.prescribed_position)
 
-            def call(first, start, budget, debug=False):
+            def call(first, start, budget, debug=False, move_budget=0.0):
                 return used.step_function(setup.problem, setup.space, first, setup.target, start,
                                           setup.prescribed_position, 0.0, budget=budget, guess=setup.guess,
-                                          law=used.law, debug=debug, **setup.device)
+                                          law=used.law, debug=debug, move_budget=move_budget, **setup.device)
 
             def kernel(first, start, budget):
                 return np.asarray(call(first, start, budget).position)
 
             iterates, repeat_gaps, extra = [np.asarray(state.position)], [None], {}
             pair_moves, short = [], 0
-            for budget in range(1, report.passes + 1):
+            advancing = options.advance_moves > 0
+            if advancing and not pair:
+                raise SystemExit("newton_sweep: advance_moves needs pair: true (the moves of a pass are not straight lines)")
+            # With advancing a pass is several moves; the kernel then ends a call after a given number
+            # of moves and leaves the position its last move started from in ``last_move[0]``.
+            for budget in range(1, (report.passes + report.advances if advancing else report.passes) + 1):
+                if advancing:
+                    run = call(setup.first, state.position, options.max_newton_passes, debug=True, move_budget=float(budget))
+                    after = np.asarray(run.position)
+                    iterates.append(after)
+                    if int(run.moves) != budget:
+                        short += 1
+                        continue
+                    before = np.asarray(run.last_move)[0]
+                    pair_moves.append(("pair", budget, before, after))
+                    kernel_row = np.asarray(run.rows)[int(run.passes) - 1]
+                    extra[budget] = dict(
+                        pair_gap=float(np.abs(before - iterates[budget - 1]).max()), kernel_pass=int(run.passes),
+                        kernel_pairs=int(kernel_row[8]), kernel_truncated_fraction=float(kernel_row[5]),
+                        kernel_contact_truncated_fraction=float(kernel_row[10]),
+                        kernel_radius_truncated_fraction=float(kernel_row[11]), kernel_advances=int(kernel_row[12]),
+                        kernel_min_ratio=float(kernel_row[6]), kernel_step_length=float(kernel_row[3]),
+                        kernel_min_distance=float(np.sqrt(max(float(run.min_sq), 0.0))) if np.isfinite(float(run.min_sq)) else None,
+                        kernel_detections=int(run.detections), kernel_found=int(run.found),
+                        kernel_capacity=int(used.detector.capacity) if used.detector is not None else 0)
+                    continue
                 if not pair:
                     iterates.append(kernel(setup.first, state.position, budget))
                 else:
@@ -184,7 +209,7 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
                              query_radius=float(report.query_radius), residual=float(report.residual),
                              threshold=float(report.threshold), start_residual=float(report.start_residual),
                              stalled=bool(report.stalled), contact_limited_passes=int(report.contact_limited_passes),
-                             radius_limited_passes=int(report.radius_limited_passes),
+                             radius_limited_passes=int(report.radius_limited_passes), advances=int(report.advances),
                              **(evaluator.residuals(final, setup.target, state.position, float(setup.device["query_radius"]))
                                 if evaluator is not None else {})))
             handle.write(json.dumps(rows[-1]) + "\n")

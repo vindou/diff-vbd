@@ -25,10 +25,11 @@ from diff_vbd.solver.newton_mk.library import register
 #: ``truncated_fraction`` is the share of vertices whose update was shortened; it is the sum of
 #: ``contact_truncated_fraction`` (DAT held the vertex back from a collider or a pair) and
 #: ``radius_truncated_fraction`` (only the travel cap of half the detection radius did).
-ROW_WIDTH = 12
+#: ``advances``: extra moves the pass made along the rest of its update (``advance_moves``).
+ROW_WIDTH = 13
 ROW_COLUMNS = ("free_rms", "grad_rms", "cg_iterations", "step_length", "line_search_evaluations", "truncated_fraction",
                "min_ratio", "blocked_fraction", "pairs", "direction_flags", "contact_truncated_fraction",
-               "radius_truncated_fraction")
+               "radius_truncated_fraction", "advances")
 
 
 #: Constants of the line search and the stall exit. The kernel receives them as parameters and the
@@ -73,6 +74,9 @@ class KernelSettings:
     #: radius in units of ``contact.d_hat``.
     local_radius_passes: float = 0.0
     local_radius_max_factor: float = 0.0
+    #: The most extra moves a pass makes along the rest of an update that the travel cap alone cut
+    #: short (``NewtonMkOptions.advance_moves``; 0: none).
+    advance_moves: int = 0
 
 
 class KernelResult(NamedTuple):
@@ -99,6 +103,9 @@ class KernelResult(NamedTuple):
     #: is the iterate that pass started from: both ends of one accepted update from a single run.
     last_move: jnp.ndarray = None
     widest_radius: jnp.ndarray = None  #: the largest query radius any vertex had in the step
+    #: Moves made: one per pass plus the advances. With ``advance_moves`` and ``debug=True``,
+    #: ``last_move[0]`` is the position the last move started from.
+    moves: jnp.ndarray = None
 
 
 def pack_colliders(colliders):
@@ -122,7 +129,8 @@ def make_step(detector, settings: KernelSettings):
 
     ``law`` is ``laws.law_record`` of the material's constitutive law when the caller holds it (the
     solver makes it once per carry); without it the record is rebuilt inside every call. ``debug``
-    (validation runs only) also returns ``last_move``; the default call is unchanged.
+    (validation runs only) also returns ``last_move``; the default call is unchanged. ``move_budget``
+    (validation runs only; 0: none) ends the call after that many moves.
 
     ``detector`` is the ``GpuDetector`` on scenes that track mesh pairs, otherwise ``None`` (the
     problem must then carry no pair buffers). ``space`` is ``coarse.coarse_space``'s dict with the
@@ -141,7 +149,7 @@ def make_step(detector, settings: KernelSettings):
 
     @functools.partial(jax.jit, static_argnames=("budget", "debug"))
     def step(problem, space, x0, target, step_start, prescribed, threshold, query_radius, relaxation, separation,
-             *, budget, guess=None, law=None, debug=False):
+             *, budget, guess=None, law=None, debug=False, move_budget=0.0):
         n = x0.shape[0]
         own = guess is not None
         if not has_pairs and problem.contact.state.pair_vertices.shape[0] > 0:
@@ -161,7 +169,8 @@ def make_step(detector, settings: KernelSettings):
             LINE_SEARCH_ARMIJO, LINE_SEARCH_ROUNDING_ULP, STALL_IMPROVEMENT, STALL_RESOLUTION_ULP,
             settings.stop_ratio, settings.round_off_ratio, settings.stop_absolute,
             settings.cap_margin_factor * p.d_hat, 1.0 if settings.cap_uniform else 0.0,
-            settings.local_radius_passes, settings.local_radius_max_factor * p.d_hat)])
+            settings.local_radius_passes, settings.local_radius_max_factor * p.d_hat,
+            float(settings.advance_moves), move_budget)])
         free = jnp.logical_not(problem.boundary_conditions.dirichlet_component_mask)
         free = jnp.broadcast_to(free if free.ndim == 2 else free[:, None], (n, 3)).astype(f64)
         m = space["C"].shape[0]
@@ -208,6 +217,6 @@ def make_step(detector, settings: KernelSettings):
         return KernelResult(x, raw, info[0], info[1], stats[0], info[2], info[3] == 1, info[3] == 2, stats[3],
                             work[base:base + 32], info, stats[4], stats[5], stats[6] if own else threshold,
                             pair_vertices, pair_type, info[6],
-                            work[8 * 3 * n:10 * 3 * n].reshape(2, n, 3) if debug else None, stats[7])
+                            work[8 * 3 * n:10 * 3 * n].reshape(2, n, 3) if debug else None, stats[7], info[4])
 
     return step

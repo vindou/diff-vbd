@@ -42,6 +42,7 @@ def summarise(path: Path) -> dict:
         radius_dhat_max=max((row.get("query_radius", 0.0) for row in ends), default=0.0),
         contact_limited_passes=sum(row.get("contact_limited_passes", 0) for row in ends),
         radius_limited_passes=sum(row.get("radius_limited_passes", 0) for row in ends),
+        advances=sum(row.get("advances", 0) for row in ends),
         pairs_max=max((row.get("kernel_found", 0) for row in updates), default=0),
         updates=len(updates), contacts=sum(row["contacts"] for row in updates),
         uncertified=sum(row["uncertified_pairs"] for row in updates),
@@ -64,11 +65,11 @@ def main(argv=None) -> int:
         for path in sorted(Path(folder).glob("*.updates.jsonl")):
             out.append(dict(run=Path(folder).name, **summarise(path)))
     d_hat = 0.0075
-    print("| run | scene | steps | passes | max | capped | inverted steps | radius max (d_hat) | contact-limited passes | radius-limited passes | pairs max |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| run | scene | steps | passes | max | capped | inverted steps | radius max (d_hat) | contact-limited passes | radius-limited passes | advances | pairs max |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in out:
         print(f"| {r['run']} | {r['scene']} | {r['steps']} | {r['passes']} | {r['passes_max']} | {r['not_converged']} | {r['inverted_steps']} | "
-              f"{r['radius_dhat_max'] / d_hat:.2f} | {r['contact_limited_passes']} | {r['radius_limited_passes']} | {r['pairs_max']} |")
+              f"{r['radius_dhat_max'] / d_hat:.2f} | {r['contact_limited_passes']} | {r['radius_limited_passes']} | {r['advances']} | {r['pairs_max']} |")
     print()
     print("| run | scene | updates | contacts | uncertified | step-end intersections | updates with unseen entry | unseen pairs | energy rose / measured | none | contact | radius | both | rose with unseen | largest rise | converged steps | above threshold | largest ratio | residual disagreement |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")

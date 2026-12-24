@@ -57,6 +57,13 @@ class NewtonMkOptions:
     #: different factors. ``"uniform"``: the whole update is shortened by the factor its furthest
     #: vertex needs, which stays on the line the line search tested.
     cap_mode: str = "vertex"
+    #: Advancing (experimental; 0 turns it off). When the travel cap alone, and no contact, stopped
+    #: vertices short of where an update meant to take them, the kernel detects again where they are
+    #: and moves on along the rest of the same update, with DAT and the cap applied against the new
+    #: pair set and without another Newton solve, up to this many times per pass. A vertex DAT held
+    #: back at a collider or a pair stops for the pass. Free travel then costs detections, not Newton
+    #: passes, and a body in flight ends where the line search tested the energy.
+    advance_moves: int = 0
     #: Room, in separations, within which a vertex counts as resting on an analytic collider
     #: (the "tight" contact frame of the table).
     near_separations: float = 0.1
@@ -120,7 +127,8 @@ class NewtonMkOptions:
                      "coarse_rebuild_interval", "stop_ratio", "max_newton_passes", "max_cg", "forcing",
                      "max_backtracks", "pair_capacity", "pair_capacity_max"):
             positive(name)
-        for name in ("stop_absolute", "round_off_ratio", "stall_passes", "coarse_cells", "adaptive_radius_passes"):
+        for name in ("stop_absolute", "round_off_ratio", "stall_passes", "coarse_cells", "adaptive_radius_passes",
+                     "advance_moves"):
             if getattr(self, name) < 0.0:
                 raise ValueError(f"solver.newton_mk.{name} must not be negative")
         if self.pair_capacity > self.pair_capacity_max:
@@ -140,6 +148,9 @@ class NewtonMkOptions:
                 f"solver.newton_mk.adaptive_radius_scope must be one of {RADIUS_SCOPES}, got {self.adaptive_radius_scope!r}")
         if self.adaptive_radius_scope == "vertex" and self.cap_mode == "uniform":
             raise ValueError("solver.newton_mk: adaptive_radius_scope 'vertex' cannot be combined with cap_mode 'uniform'")
+        if self.advance_moves > 0 and (self.cap_mode == "uniform" or self.adaptive_radius_scope == "vertex"):
+            raise ValueError("solver.newton_mk.advance_moves cannot be combined with cap_mode 'uniform' or "
+                             "adaptive_radius_scope 'vertex'")
         if self.cap_mode not in CAP_MODES:
             raise ValueError(f"solver.newton_mk.cap_mode must be one of {CAP_MODES}, got {self.cap_mode!r}")
         if self.initial_guess not in INITIAL_GUESSES:
