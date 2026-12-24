@@ -78,6 +78,12 @@ class StepReport(NamedTuple):
     #: (``_at_rounding_floor``). The second case puts no bound on ``residual``: read it before relying
     #: on the state (``gradient.step_is_trusted`` does, for the implicit gradient).
     stalled: bool = False
+    #: The contact query radius the step used (``adaptive_radius_passes`` changes it per step).
+    query_radius: float = 0.0
+    #: Passes in which DAT shortened the update of at least one vertex at a collider or a pair, and
+    #: passes in which the travel cap of the query radius shortened a vertex that no contact held.
+    contact_limited_passes: int = 0
+    radius_limited_passes: int = 0
 
 
 @dataclasses.dataclass
@@ -115,19 +121,30 @@ class NewtonMkCarry:
 
 @functools.lru_cache(maxsize=8)
 def _make_start(options: NewtonMkOptions):
-    """``(problem, state, previous velocity, prescribed) -> (target, guess, first iterate)``, compiled.
+    """``(problem, state, previous velocity, prescribed, radius, relaxation) -> (target, guess, first
+    iterate, radius of this step)``, compiled.
 
+    The radius comes back unchanged unless ``adaptive_radius_passes`` is set (see the option).
     Cached by options, so that every carry of a solver shares one compiled function.
     """
     adaptive = options.initial_guess == "adaptive"
+    passes = float(options.adaptive_radius_passes)
+    widest = options.query_radius_max_factor / options.query_radius_factor
+    margin = float(options.cap_margin_factor)
 
     @jax.jit
-    def start(problem, state, previous_velocity, prescribed_position):
+    def start(problem, state, previous_velocity, prescribed_position, query_radius, relaxation):
         locked = problem.boundary_conditions.dirichlet_component_mask
         target = predict_inertial_target(problem, state)
         guess = jnp.where(locked, prescribed_position, adaptive_initial_guess(problem, state, previous_velocity))
         first = guess if adaptive else jnp.where(locked, prescribed_position, state.position)
-        return target, guess, first
+        radius = query_radius
+        if passes > 0.0:
+            move = jnp.where(locked, prescribed_position, target) - state.position
+            travel = jnp.sqrt(jnp.max(jnp.sum(move * move, axis=-1)))
+            radius = jnp.clip(margin * problem.contact.params.d_hat + travel / (0.5 * relaxation * passes),
+                              query_radius, widest * query_radius)
+        return target, guess, first, radius
 
     return start
 
@@ -155,7 +172,7 @@ def _make_finish(detector):
 
     ``numbers`` packs what the host reads into one array (every separate scalar read costs about
     0.3 ms): passes, converged, stalled, residual, pairs found, smallest squared distance, positions
-    finite, threshold, start residual, guess residual, residual not finite. ``contact`` is the problem's contact data with
+    finite, threshold, start residual, guess residual, residual not finite, query radius. ``contact`` is the problem's contact data with
     the pair set of the kernel's last detection (``None`` without a detector).
     """
 
@@ -167,7 +184,7 @@ def _make_finish(detector):
             result.passes.astype(f), result.converged.astype(f), result.stalled.astype(f), result.residual.astype(f),
             result.found.astype(f), result.min_sq.astype(f), jnp.all(jnp.isfinite(result.position)).astype(f),
             jnp.asarray(result.threshold, f), result.start_residual.astype(f), result.guess_residual.astype(f),
-            result.info[7].astype(f)])
+            result.info[7].astype(f), jnp.asarray(query_radius, f)])
         contact = None
         if detector is not None:
             old = problem.contact.state
@@ -209,7 +226,7 @@ class NewtonMkSolver:
                                      probe_separations=o.probe_separations, forcing=o.forcing, max_cg=o.max_cg,
                                      max_backtracks=o.max_backtracks, stall_passes=o.stall_passes,
                                      stop_ratio=o.stop_ratio, round_off_ratio=o.round_off_ratio,
-                                     stop_absolute=o.stop_absolute)
+                                     stop_absolute=o.stop_absolute, cap_margin_factor=o.cap_margin_factor)
 
     def _device(self, problem, dtype) -> dict:
         d_hat = float(problem.contact.params.d_hat)
@@ -294,7 +311,10 @@ class NewtonMkSolver:
             )
         if carry.detector is None:
             problem = _without_pair_buffers(problem)
-        target, guess, first = carry.start_function(problem, state, carry.previous_velocity, prescribed_position)
+        target, guess, first, radius = carry.start_function(
+            problem, state, carry.previous_velocity, prescribed_position, device["query_radius"], device["relaxation"])
+        if options.adaptive_radius_passes > 0.0 and carry.detector is not None:
+            device = {**device, "query_radius": radius}
         space = carry.space
         rebuilt = carry.since_rebuild is None or carry.since_rebuild >= options.coarse_rebuild_interval
         if rebuilt:
@@ -316,7 +336,7 @@ class NewtonMkSolver:
         velocity, time, numbers, rows, contact = carry.finish_function(
             setup.problem, state, setup.prescribed_velocity, setup.device["query_radius"], result)
         numbers, rows = jax.device_get((numbers, rows))
-        passes, converged, stalled, residual, found, min_sq, finite, threshold, rms_start, free_guess, lost = (
+        passes, converged, stalled, residual, found, min_sq, finite, threshold, rms_start, free_guess, lost, radius = (
             float(value) for value in numbers)
         passes, found = int(passes), int(found)
         # The overflow and intersection checks come first: a step that overflowed is run again.
@@ -335,7 +355,9 @@ class NewtonMkSolver:
             cg_iterations=int(np.sum(rows[:passes, 2])),
             residual=float(residual), threshold=float(threshold),
             start_residual=float(rms_start), guess_residual=float(free_guess),
-            pairs_found=int(found), rebuilt=bool(rebuilt), stalled=bool(stalled),
+            pairs_found=int(found), rebuilt=bool(rebuilt), stalled=bool(stalled), query_radius=radius,
+            contact_limited_passes=int(np.sum(rows[:passes, 10] > 0.0)),
+            radius_limited_passes=int(np.sum(rows[:passes, 11] > 0.0)),
         )
         self.last_report = report
         if not report.converged and on_not_converged == "raise":

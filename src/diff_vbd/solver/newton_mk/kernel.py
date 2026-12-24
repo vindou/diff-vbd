@@ -22,9 +22,13 @@ from diff_vbd.solver.newton_mk.kernels import next_power_of_two
 from diff_vbd.solver.newton_mk.library import register
 
 #: Columns of the kernel's per-pass rows.
-ROW_WIDTH = 10
+#: ``truncated_fraction`` is the share of vertices whose update was shortened; it is the sum of
+#: ``contact_truncated_fraction`` (DAT held the vertex back from a collider or a pair) and
+#: ``radius_truncated_fraction`` (only the travel cap of half the detection radius did).
+ROW_WIDTH = 12
 ROW_COLUMNS = ("free_rms", "grad_rms", "cg_iterations", "step_length", "line_search_evaluations", "truncated_fraction",
-               "min_ratio", "blocked_fraction")
+               "min_ratio", "blocked_fraction", "pairs", "direction_flags", "contact_truncated_fraction",
+               "radius_truncated_fraction")
 
 
 #: Constants of the line search and the stall exit. The kernel receives them as parameters and the
@@ -59,6 +63,9 @@ class KernelSettings:
     stop_ratio: float = 1.0e-6
     round_off_ratio: float = 0.0
     stop_absolute: float = 0.0
+    #: Length, in units of ``contact.d_hat``, taken off the query radius before the travel cap is
+    #: made from it (``NewtonMkOptions.cap_margin_factor``).
+    cap_margin_factor: float = 0.0
 
 
 class KernelResult(NamedTuple):
@@ -144,7 +151,8 @@ def make_step(detector, settings: KernelSettings):
             query_radius, relaxation, separation, threshold, settings.forcing, settings.hybrid_fraction,
             problem.solver.eps, settings.near_separations, settings.probe_separations,
             LINE_SEARCH_ARMIJO, LINE_SEARCH_ROUNDING_ULP, STALL_IMPROVEMENT, STALL_RESOLUTION_ULP,
-            settings.stop_ratio, settings.round_off_ratio, settings.stop_absolute)])
+            settings.stop_ratio, settings.round_off_ratio, settings.stop_absolute,
+            settings.cap_margin_factor * p.d_hat)])
         free = jnp.logical_not(problem.boundary_conditions.dirichlet_component_mask)
         free = jnp.broadcast_to(free if free.ndim == 2 else free[:, None], (n, 3)).astype(f64)
         m = space["C"].shape[0]

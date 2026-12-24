@@ -36,6 +36,13 @@ skipped and counted (``short``). Rows of this mode also carry what the kernel re
 (candidate pairs, share of vertices DAT cut, smallest truncation ratio) and of the step (smallest pair
 distance it saw, detections, worst pair count against the buffer's capacity). Mode ``pair``.
 
+``properties: true`` (with ``pair``) adds the two properties that feasibility does not imply
+(``properties.py``): for every audited update the step's energy at both ends with complete pair sets
+and at the end with the pair set the pass could see, the pairs that came within ``d_hat`` from beyond
+the query radius, and for every step the reference residual at the final state with a pair set
+detected there. Rows also carry the kernel's split of its truncation count (contact, radius only)
+and the step's query radius.
+
 Only ``initial_guess: previous`` is supported: there the first iterate is the step's start, so the
 moves audited are all the moves made. Configuration: the runner's format (``scenes``, ``steps``,
 ``solver.options``, ``solver.scene_options``).
@@ -53,7 +60,7 @@ import yaml
 
 from benchmarks.siggraph2027 import manifest, scene as scene_module
 from benchmarks.siggraph2027.adapters import newton_mk
-from benchmarks.siggraph2027.audit import collision
+from benchmarks.siggraph2027.audit import collision, properties
 
 
 def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
@@ -79,6 +86,7 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
     radius = float(config.get("sweep_radius_dhat", 1.0)) * d_hat
     steps = int(config.get("steps", scene.steps))
     repeat, chain, pair = (bool(config.get(key, False)) for key in ("repeat", "chain", "pair"))
+    evaluator = properties.Evaluator(problem, options) if config.get("properties", False) else None
     free = np.logical_not(np.asarray(problem.boundary_conditions.dirichlet_component_mask))
     free = np.broadcast_to(free if free.ndim == 2 else free[:, None], np.asarray(state.position).shape)
     short_runs = 0
@@ -128,6 +136,8 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
                         extra[budget] = dict(
                             pair_gap=float(np.abs(before - iterates[budget - 1]).max()),
                             kernel_pairs=int(kernel_row[8]), kernel_truncated_fraction=float(kernel_row[5]),
+                            kernel_contact_truncated_fraction=float(kernel_row[10]),
+                            kernel_radius_truncated_fraction=float(kernel_row[11]),
                             kernel_min_ratio=float(kernel_row[6]), kernel_step_length=float(kernel_row[3]),
                             kernel_min_distance=float(np.sqrt(max(float(run.min_sq), 0.0))) if np.isfinite(float(run.min_sq)) else None,
                             kernel_detections=int(run.detections), kernel_found=int(run.found),
@@ -156,6 +166,10 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
                            **{key: swept[key] for key in ("largest_vertex_move", "vertex_triangle_pairs", "edge_edge_pairs", "contacts",
                                                           "first_contact_time", "uncertified_pairs", "minimum_distance_observed",
                                                           "minimum_distance_certified", "iterations")})
+                if evaluator is not None and mode == "pair":
+                    used_radius = float(setup.device["query_radius"])
+                    row.update(properties.activation_entries(before, after, mesh, d_hat, used_radius))
+                    row.update(evaluator.energies(before, after, setup.target, state.position, used_radius))
                 rows.append(row)
                 handle.write(json.dumps(row) + "\n")
                 handle.flush()
@@ -166,7 +180,13 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
                              converged=bool(report.converged), static_intersections=static["intersections"],
                              static_inverted=static["inverted_tets"], minimum_jacobian=static["minimum_jacobian"],
                              largest_step_move=float(np.abs(final - iterates[0]).max()),
-                             largest_speed_after=float(np.abs(np.asarray(result.state.velocity)).max())))
+                             largest_speed_after=float(np.abs(np.asarray(result.state.velocity)).max()),
+                             query_radius=float(report.query_radius), residual=float(report.residual),
+                             threshold=float(report.threshold), start_residual=float(report.start_residual),
+                             stalled=bool(report.stalled), contact_limited_passes=int(report.contact_limited_passes),
+                             radius_limited_passes=int(report.radius_limited_passes),
+                             **(evaluator.residuals(final, setup.target, state.position, float(setup.device["query_radius"]))
+                                if evaluator is not None else {})))
             handle.write(json.dumps(rows[-1]) + "\n")
             state, carry = result.state, result.carry
 
@@ -205,10 +225,43 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
         minimum_jacobian=min(row["minimum_jacobian"] for row in rows if row["update"] is None),
         passes_total=sum(row["passes"] for row in rows if row["update"] is None),
         passes_max=max(row["passes"] for row in rows if row["update"] is None),
+        query_radius_max=max(row["query_radius"] for row in rows if row["update"] is None),
+        contact_limited_passes=sum(row["contact_limited_passes"] for row in rows if row["update"] is None),
+        radius_limited_passes=sum(row["radius_limited_passes"] for row in rows if row["update"] is None),
+        **_property_summary(rows, updates),
         seconds=time.time() - started)
     (out / f"{scene_id}.summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print("SWEEP " + json.dumps(summary), flush=True)
     return summary
+
+
+def _property_summary(rows, updates) -> dict:
+    """Descent and convergence counts (empty without ``properties``)."""
+    measured = [row for row in updates if "energy_before" in row]
+    if not measured:
+        return {}
+    # An update raised the energy when the rise exceeds the rounding the line search itself allows.
+    rounding = lambda row: 64.0 * np.finfo(float).eps * abs(row["energy_before"])
+    rose = [row for row in measured if row["energy_after"] > row["energy_before"] + rounding(row)]
+    rose_seen = [row for row in measured if row["energy_after_seen"] > row["energy_before"] + rounding(row)]
+    ends = [row for row in rows if row["update"] is None and "reference_free_residual" in row]
+    converged = [row for row in ends if row["converged"] and row["passes"] > 0 and row["threshold"] > 0.0]
+    ratios = [row["reference_free_residual"] / row["threshold"] for row in converged]
+    return dict(
+        property_updates=len(measured),
+        updates_entered_unseen=sum(row["entered_unseen"] > 0 for row in measured),
+        pairs_entered_unseen=sum(row["entered_unseen"] for row in measured),
+        unseen_minimum_distance=min((row["unseen_minimum_distance"] for row in measured
+                                     if row["unseen_minimum_distance"] is not None), default=None),
+        updates_energy_rose=len(rose), updates_energy_rose_with_unseen=sum(row["entered_unseen"] > 0 for row in rose),
+        updates_seen_energy_rose=len(rose_seen),
+        largest_relative_energy_rise=max(((row["energy_after"] - row["energy_before"]) / max(abs(row["energy_before"]), 1e-300)
+                                          for row in rose), default=0.0),
+        largest_missing_energy=max((row["energy_after"] - row["energy_after_seen"] for row in measured), default=0.0),
+        converged_steps_checked=len(converged),
+        converged_steps_above_threshold=sum(ratio > 1.0 for ratio in ratios),
+        converged_steps_above_10x_threshold=sum(ratio > 10.0 for ratio in ratios),
+        largest_reference_residual_over_threshold=max(ratios, default=None))
 
 
 def main(argv=None) -> int:

@@ -67,7 +67,7 @@ namespace psc {
 namespace ffi = xla::ffi;
 namespace cg = cooperative_groups;
 
-#define ROW_WIDTH 10
+#define ROW_WIDTH 12
 
 // -DNEWTON_MK_PHASES: thread 0 adds %globaltimer nanoseconds per phase to S[16..31] (a phase ends at
 // a grid barrier, so its clock spans the whole grid): 0 detection reset and radii, 1 insert + vertex
@@ -691,7 +691,11 @@ __global__ void step_kernel(SA a) {
   const double ULP = 2.220446049250313e-16;
   const double armijo = prm[17], round_scale = prm[18] * ULP, stall_gain = prm[19], stall_scale = prm[20] * ULP;
   const double band = fmax(qr, 1.0e-12);
-  const double cap_limit = 0.5 * relax * qr;
+  // Travel cap per update. Two vertices that each move at most this far close a gap by less than
+  // relax * (qr - margin), so a pair no detection saw (further apart than qr) stays apart; with
+  // margin = d_hat it also stays outside the contact energy's range, so the energy the line search
+  // compares misses no term. margin = prm[24] (0: the cap is half the radius).
+  const double cap_limit = 0.5 * relax * fmax(qr - prm[24], 0.0);
 
   pbc::Args pa;
   pa.n = a.n; pa.nt = a.nt; pa.np = 0; pa.k = a.k; pa.m = a.m; pa.max_cg = a.max_cg; pa.nnz = a.nnz;
@@ -1192,11 +1196,15 @@ __global__ void step_kernel(SA a) {
       MARK(11);
     }
     {
-      double cut = 0.0, least = 1.0;
+      // ``cut`` splits into two disjoint counts: vertices DAT held back from a collider or a pair
+      // (whatever the travel cap did after that), and vertices only the travel cap held back, which
+      // is the detection radius and no contact.
+      double cut = 0.0, least = 1.0, cut_contact = 0.0, cut_radius = 0.0;
       for (long long v = sid; v < a.n; v += stride) {
         const double* dp = a.disp + 3 * v;
         double r = fmin(fmax(a.ratios[v], 0.0), 1.0);
         if (!P.enabled) r = 1.0;
+        const bool by_contact = r < 1.0;
         if (a.has_pairs) {
           double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
           double scale = len > cap_limit ? cap_limit / (len > 0.0 ? len : 1.0) : 1.0;
@@ -1207,10 +1215,15 @@ __global__ void step_kernel(SA a) {
         a.x[3 * v] = ax + r * dp[0];
         a.x[3 * v + 1] = ay + r * dp[1];
         a.x[3 * v + 2] = az + r * dp[2];
-        if (r < 1.0) cut += 1.0;
+        if (r < 1.0) {
+          cut += 1.0;
+          if (by_contact) cut_contact += 1.0; else cut_radius += 1.0;
+        }
         least = fmin(least, r);
       }
       pbc::block_add(cut, a.S + 14);
+      pbc::block_add(cut_contact, a.S + 15);
+      pbc::block_add(cut_radius, a.S + 1);
       if (least < 1.0) atomicMin(a.u64 + 3, bits(least > 0.0 ? least : 0.0));
     }
     grid.sync();
@@ -1221,6 +1234,7 @@ __global__ void step_kernel(SA a) {
       row[0] = free_rms; row[1] = grad_rms; row[2] = (double)kc; row[3] = alpha; row[4] = (double)backtracks;
       row[5] = a.S[14] / (double)a.n; row[6] = least < 1.0 ? least : 1.0; row[7] = blocked_count / (double)a.n;
       row[8] = (double)np; row[9] = (bad ? 1.0 : 0.0) + (descent ? 0.0 : 2.0);
+      row[10] = a.S[15] / (double)a.n; row[11] = a.S[1] / (double)a.n;
       if (a.stall > 0) {
         // A pass counts when it does not improve the best residual by a tenth, DAT did not cut the step
         // (creeping up to a contact is slow progress, not a stall), and the step the line search took
@@ -1304,7 +1318,7 @@ static ffi::Error StepImpl(cudaStream_t stream, int32_t budget, int32_t max_cg, 
     if (info->element_count() != 8) return ffi::Error::InvalidArgument("step: info must hold 8 values");
   }
   a.law_kind = law_kind; a.tstride = law_kind ? LAW_STATE : SNH_STATE; a.law = law.typed_data();
-  if (prm.element_count() != 24) return ffi::Error::InvalidArgument("step: 24 parameters expected");
+  if (prm.element_count() != 25) return ffi::Error::InvalidArgument("step: 25 parameters expected");
   if (guess.element_count() != x0.element_count()) return ffi::Error::InvalidArgument("step: guess must have x0's shape");
   if (has_pairs && (table <= 0 || (table & (table - 1)))) return ffi::Error::InvalidArgument("step: table must be a power of two");
   if ((long long)rowptr.element_count() != a.n + 1 || (long long)slots.element_count() != 16LL * a.nt ||

@@ -1,0 +1,14 @@
+# Displacement-aware query radius: the step's predicted travel in 8 updates, at most 6 d_hat. Validation, not a timing.
+name: props-adversarial-adaptive-n8-max6
+protocol: free_rollout
+scenes: [adv_impact_v10, adv_impact_v30, adv_headon_v20, adv_graze, adv_edge_cross, adv_corner_face, adv_crush_g10, adv_ball_v30, adv_thin_plate]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {adaptive_radius_passes: 8.0, query_radius_max_factor: 6.0}
+steps: 60
+sweep_radius_dhat: 1.0
+seed: 0
+pair: true
+properties: true

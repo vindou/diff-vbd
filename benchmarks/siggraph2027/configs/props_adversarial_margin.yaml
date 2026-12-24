@@ -1,0 +1,14 @@
+# As props_adversarial_default with the travel cap that keeps unseen pairs outside d_hat. Validation, not a timing.
+name: props-adversarial-margin
+protocol: free_rollout
+scenes: [adv_impact_v10, adv_impact_v30, adv_headon_v20, adv_graze, adv_edge_cross, adv_corner_face, adv_crush_g10, adv_ball_v30, adv_thin_plate]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {cap_margin_factor: 1.0}
+steps: 60
+sweep_radius_dhat: 1.0
+seed: 0
+pair: true
+properties: true

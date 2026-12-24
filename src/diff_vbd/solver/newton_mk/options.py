@@ -26,6 +26,22 @@ class NewtonMkOptions:
     #: Contact query radius in units of ``contact.d_hat``. Sets the candidate pair set and DAT's
     #: per-detection travel bound; it does not enter the energy.
     query_radius_factor: float = 1.5
+    #: Displacement-aware query radius (experimental; 0 turns it off and every step uses
+    #: ``query_radius_factor``). One update moves no vertex further than ``gap_fraction / 2`` of the
+    #: query radius while mesh pairs are tracked, so a step whose vertices travel far needs at least
+    #: travel / (that bound) Newton passes. With a value N > 0 the radius of each step is the one at
+    #: which the largest predicted displacement of the step (inertial target minus position; the
+    #: prescribed displacement on held components) fits into N updates, kept between
+    #: ``query_radius_factor`` and ``query_radius_max_factor``.
+    adaptive_radius_passes: float = 0.0
+    #: Upper bound of the displacement-aware radius, in units of ``contact.d_hat``.
+    query_radius_max_factor: float = 6.0
+    #: Margin of the travel cap, in units of ``contact.d_hat`` (experimental). One update moves no
+    #: vertex further than ``gap_fraction / 2`` of (query radius - margin). With 0 a pair that no
+    #: detection saw cannot touch, but it can come within ``d_hat``, where the contact energy acts,
+    #: during an update whose line search did not hold its term. With 1 such a pair also stays outside
+    #: ``d_hat``, so the energy of every accepted update is complete, at the price of a shorter cap.
+    cap_margin_factor: float = 0.0
     #: Room, in separations, within which a vertex counts as resting on an analytic collider
     #: (the "tight" contact frame of the table).
     near_separations: float = 0.1
@@ -85,17 +101,23 @@ class NewtonMkOptions:
             if not getattr(self, name) > 0:
                 raise ValueError(f"solver.newton_mk.{name} must be positive, got {getattr(self, name)!r}")
 
-        for name in ("query_radius_factor", "near_separations", "probe_separations",
+        for name in ("query_radius_factor", "query_radius_max_factor", "near_separations", "probe_separations",
                      "coarse_rebuild_interval", "stop_ratio", "max_newton_passes", "max_cg", "forcing",
                      "max_backtracks", "pair_capacity", "pair_capacity_max"):
             positive(name)
-        for name in ("stop_absolute", "round_off_ratio", "stall_passes", "coarse_cells"):
+        for name in ("stop_absolute", "round_off_ratio", "stall_passes", "coarse_cells", "adaptive_radius_passes"):
             if getattr(self, name) < 0.0:
                 raise ValueError(f"solver.newton_mk.{name} must not be negative")
         if self.pair_capacity > self.pair_capacity_max:
             raise ValueError(
                 f"solver.newton_mk.pair_capacity ({self.pair_capacity}) must not exceed pair_capacity_max "
                 f"({self.pair_capacity_max})")
+        if not 0.0 <= self.cap_margin_factor < self.query_radius_factor:
+            raise ValueError("solver.newton_mk.cap_margin_factor must satisfy 0 <= cap_margin_factor < query_radius_factor")
+        if self.adaptive_radius_passes > 0.0 and self.query_radius_max_factor < self.query_radius_factor:
+            raise ValueError(
+                f"solver.newton_mk.query_radius_max_factor ({self.query_radius_max_factor}) must not be below "
+                f"query_radius_factor ({self.query_radius_factor})")
         if not 0.0 < self.gap_fraction < 1.0:
             raise ValueError("solver.newton_mk.gap_fraction must satisfy 0 < gap_fraction < 1")
         if self.initial_guess not in INITIAL_GUESSES:
