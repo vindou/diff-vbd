@@ -1,0 +1,14 @@
+# Smoke test of the runner: not a timing configuration.
+name: smoke
+protocol: free_rollout
+scenes: [stack3, drop1k, bar5k, bowl]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {}
+steps: 6
+repetitions: 2
+diagnostics: true
+save_trajectory: true
+seed: 0
