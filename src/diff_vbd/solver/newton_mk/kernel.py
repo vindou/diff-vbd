@@ -23,8 +23,9 @@ from diff_vbd.solver.newton_mk.library import register
 
 #: Columns of the kernel's per-pass rows.
 #: ``truncated_fraction`` is the share of vertices whose update was shortened; it is the sum of
-#: ``contact_truncated_fraction`` (DAT held the vertex back from a collider or a pair) and
-#: ``radius_truncated_fraction`` (only the travel cap of half the detection radius did).
+#: ``contact_truncated_fraction`` (DAT at a collider or a pair decided the vertex's move) and
+#: ``radius_truncated_fraction`` (the travel cap of half the detection radius decided it, whether
+#: or not DAT had shortened the move before).
 #: ``advances``: extra moves the pass made along the rest of its update (``advance_moves``).
 ROW_WIDTH = 13
 ROW_COLUMNS = ("free_rms", "grad_rms", "cg_iterations", "step_length", "line_search_evaluations", "truncated_fraction",

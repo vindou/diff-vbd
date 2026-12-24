@@ -731,7 +731,7 @@ __global__ void step_kernel(SA a) {
   // stopped some vertices short of where the update meant to take them, the kernel detects again at
   // the position reached and moves on along what is left of the same update, DAT and cap applied
   // against the new pair set, without another Newton solve; again until no vertex is held back by
-  // the cap alone. A vertex DAT held back at a collider or pair stops for the pass. Each such move is
+  // the cap alone. A vertex whose move DAT decided, at a collider or pair, stops for the pass. Each such move is
   // as safe as an update (fresh detection, same bounds), and a body in flight reaches the point the
   // line search tested. prm[29] > 0 (validation): the call ends after that many moves in all.
   const int advance_max = (a.has_pairs && !local && !cap_uniform) ? (int)prm[28] : 0;
@@ -1269,22 +1269,24 @@ __global__ void step_kernel(SA a) {
       shrink = reached > cap_limit ? cap_limit / reached : 1.0;
     }
     {
-      // ``cut`` splits into two disjoint counts: vertices DAT held back from a collider or a pair
-      // (whatever the travel cap did after that), and vertices only the travel cap held back, which
-      // is the detection radius and no contact.
+      // ``cut`` splits into two disjoint counts by the bound that decided the vertex's move: DAT at a
+      // collider or a pair (the travel cap then left the move as DAT had it), or the travel cap, which
+      // is the detection radius and no contact (whether or not DAT had shortened the move before).
       double cut = 0.0, least = 1.0, cut_contact = 0.0, cut_radius = 0.0;
       for (long long v = sid; v < a.n; v += stride) {
         const double* dp = a.disp + 3 * v;
         double r = fmin(fmax(a.ratios[v], 0.0), 1.0);
         if (!P.enabled) r = 1.0;
-        const bool by_contact = r < 1.0;
+        bool by_contact = r < 1.0;
         if (cap_uniform) {
+          if (shrink < 1.0) by_contact = false;
           r *= shrink;
         } else if (a.has_pairs) {
           double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
           const double limit = local ? 0.5 * relax * fmax(a.rad[v] - cap_margin, 0.0) : cap_limit;
           double scale = len > limit ? limit / (len > 0.0 ? len : 1.0) : 1.0;
           if (!P.enabled) scale = 1.0;
+          if (scale < 1.0) by_contact = false;
           r *= scale;
         }
         const double ax = anchor[3 * v], ay = anchor[3 * v + 1], az = anchor[3 * v + 2];
@@ -1375,9 +1377,9 @@ __global__ void step_kernel(SA a) {
           double* dp = a.disp + 3 * v;
           double r = fmin(fmax(a.ratios[v], 0.0), 1.0);
           if (!P.enabled) r = 1.0;
-          const bool by_contact = r < 1.0;
+          bool by_contact = r < 1.0;
           const double len = r * sqrt(dp[0] * dp[0] + dp[1] * dp[1] + dp[2] * dp[2]);
-          if (P.enabled && len > cap_limit) r *= cap_limit / len;
+          if (P.enabled && len > cap_limit) { r *= cap_limit / len; by_contact = false; }
           const double left = by_contact ? 0.0 : 1.0 - r;
           for (int i = 0; i < 3; ++i) {
             const double xi = a.x[3 * v + i];
