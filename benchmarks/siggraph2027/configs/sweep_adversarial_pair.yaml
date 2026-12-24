@@ -1,0 +1,13 @@
+# Swept audit of every Newton update on the adversarial contact scenes (final.md §3.4): validation, not a timing.
+name: sweep-adversarial-pair
+protocol: free_rollout
+scenes: [adv_impact_v10, adv_impact_v30, adv_impact_v100, adv_plane_v100, adv_headon_v20, adv_edge_cross, adv_edge_parallel, adv_corner_face, adv_graze, adv_thin_plate, adv_crush_g10, adv_crush_g100, adv_ball_v30, adv_bowl_v30, adv_fold]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {}
+steps: 60
+sweep_radius_dhat: 1.0
+seed: 0
+pair: true

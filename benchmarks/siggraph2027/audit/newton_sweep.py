@@ -162,8 +162,12 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
             # The step's own result, as a static check of the state the rollout continues from.
             static = collision.audit_static(final, scene.tets, rest_positions=scene.rest_positions, colliders=scene.colliders,
                                             radius=radius, surface_data=mesh)
-            rows.append(dict(scene_id=scene_id, step=step, update=None, static_intersections=static["intersections"],
-                             static_inverted=static["inverted_tets"]))
+            rows.append(dict(scene_id=scene_id, step=step, update=None, mode="step_end", passes=int(report.passes),
+                             converged=bool(report.converged), static_intersections=static["intersections"],
+                             static_inverted=static["inverted_tets"], minimum_jacobian=static["minimum_jacobian"],
+                             largest_step_move=float(np.abs(final - iterates[0]).max()),
+                             largest_speed_after=float(np.abs(np.asarray(result.state.velocity)).max())))
+            handle.write(json.dumps(rows[-1]) + "\n")
             state, carry = result.state, result.carry
 
     chained = [row for row in rows if row.get("mode") == "chain"]
@@ -196,7 +200,11 @@ def audit_scene(config: dict, scene_id: str, out: Path) -> dict:
         chain_largest_vertex_move=max((row["largest_vertex_move"] for row in chained), default=None),
         step_end_intersections=sum(row["static_intersections"] for row in rows if row["update"] is None),
         step_end_inverted=sum(row["static_inverted"] for row in rows if row["update"] is None),
-        steps_not_converged=len({row["step"] for row in updates if not row["converged"]}),
+        steps_not_converged=sum(not row["converged"] for row in rows if row["update"] is None),
+        steps_with_inverted=sum(row["static_inverted"] > 0 for row in rows if row["update"] is None),
+        minimum_jacobian=min(row["minimum_jacobian"] for row in rows if row["update"] is None),
+        passes_total=sum(row["passes"] for row in rows if row["update"] is None),
+        passes_max=max(row["passes"] for row in rows if row["update"] is None),
         seconds=time.time() - started)
     (out / f"{scene_id}.summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print("SWEEP " + json.dumps(summary), flush=True)

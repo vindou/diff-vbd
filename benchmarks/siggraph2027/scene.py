@@ -172,6 +172,10 @@ BUILDERS = {name: (lambda name=name: from_table(name)) for name in
 
 
 def build(scene_id: str) -> CanonicalScene:
+    if scene_id.startswith("adv_") and scene_id not in BUILDERS:
+        from benchmarks.siggraph2027 import adversarial  # imports this module, so not at the top
+
+        BUILDERS.update(adversarial.BUILDERS)
     if scene_id not in BUILDERS:
         raise KeyError(f"unknown scene {scene_id!r}; known: {', '.join(BUILDERS)}")
     return BUILDERS[scene_id]()

@@ -1,0 +1,13 @@
+# The travel-limited adversarial scenes with the detection radius at 12 d_hat (default 1.5): validation, not a timing.
+name: sweep-adversarial-radius12
+protocol: free_rollout
+scenes: [adv_impact_v10, adv_impact_v30, adv_impact_v100, adv_headon_v20, adv_graze, adv_thin_plate]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {query_radius_factor: 12.0}
+steps: 60
+sweep_radius_dhat: 1.0
+seed: 0
+pair: true
