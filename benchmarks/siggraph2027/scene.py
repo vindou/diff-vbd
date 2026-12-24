@@ -128,6 +128,9 @@ def tet_jacobians(rest_positions: np.ndarray, tets: np.ndarray, positions: np.nd
 
 def from_table(name: str) -> CanonicalScene:
     """A scene of the megakernel speed table (``benchmarks.newton_mk.scenes``) in canonical form."""
+    import jax
+
+    jax.config.update("jax_enable_x64", True)  # the scenes are float64; without this JAX builds them in float32
     from benchmarks.newton_mk import scenes
 
     spec = scenes.SCENES[name]

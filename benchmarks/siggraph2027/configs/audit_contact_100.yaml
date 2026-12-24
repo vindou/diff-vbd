@@ -1,0 +1,14 @@
+# Trajectories for the collision audit: correctness run, no timed repetitions.
+name: audit100
+protocol: free_rollout
+scenes: [stack3, stack10, pile20, bowl, drop8k]
+solver:
+  id: newton_mk
+  variant: default
+  scene_options: none
+  options: {}
+steps: 100
+repetitions: 0
+diagnostics: true
+save_trajectory: true
+seed: 0
