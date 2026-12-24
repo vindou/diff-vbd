@@ -707,7 +707,6 @@ __global__ void step_kernel(SA a) {
   // Line-search and stall constants come from the binding (kernel.py), which the JAX reference shares.
   const double ULP = 2.220446049250313e-16;
   const double armijo = prm[17], round_scale = prm[18] * ULP, stall_gain = prm[19], stall_scale = prm[20] * ULP;
-  const double band = fmax(local ? radius_max : qr, 1.0e-12);
   // Travel cap per update. Two vertices that each move at most this far close a gap by less than
   // relax * (qr - margin), so a pair no detection saw (further apart than qr) stays apart; with
   // margin = d_hat it also stays outside the contact energy's range, so the energy the line search
@@ -728,6 +727,7 @@ __global__ void step_kernel(SA a) {
   const bool local = local_passes > 0.0;
   const double* rad = local ? a.rad : nullptr;
   const double cap_margin = prm[24];
+  const double band = fmax(local ? radius_max : qr, 1.0e-12);
 
   pbc::Args pa;
   pa.n = a.n; pa.nt = a.nt; pa.np = 0; pa.k = a.k; pa.m = a.m; pa.max_cg = a.max_cg; pa.nnz = a.nnz;
